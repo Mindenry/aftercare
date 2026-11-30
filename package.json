@@ -1,0 +1,29 @@
+{
+  "name": "aftercare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AFTERCARE - enterprise warranty and field service operations platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "npm run start:dev -w @aftercare/api",
+    "dev:web": "npm run dev -w @aftercare/web",
+    "build": "npm run build -w @aftercare/shared && npm run build -w @aftercare/db && npm run build -w @aftercare/api && npm run build -w @aftercare/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run generate -w @aftercare/db",
+    "db:migrate": "npm run migrate -w @aftercare/db",
+    "db:seed": "npm run seed -w @aftercare/db",
+    "docker:up": "docker compose up -d mysql redis s3",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "typescript": "^6.0.3"
+  }
+}
