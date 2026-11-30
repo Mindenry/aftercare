@@ -15,8 +15,9 @@ const props = withDefaults(
     spellcheck?: boolean
     maxlength?: number
     autofocus?: boolean
+    size?: 'md' | 'lg'
   }>(),
-  { type: 'text' },
+  { type: 'text', size: 'md' },
 )
 
 const model = defineModel<string | number | undefined>({ default: '' })
@@ -24,8 +25,8 @@ const field = useFieldControl()
 
 const controlId = computed(() => props.id ?? field?.id)
 const describedBy = computed(() => field?.describedBy.value)
-const isInvalid = computed(() => props.invalid ?? field?.invalid.value ?? false)
-const isRequired = computed(() => props.required ?? field?.required ?? false)
+const isInvalid = computed(() => props.invalid === true || (field?.invalid.value ?? false))
+const isRequired = computed(() => props.required === true || (field?.required ?? false))
 
 function onInput(event: Event): void {
   model.value = (event.target as HTMLInputElement).value
@@ -47,7 +48,8 @@ function onInput(event: Event): void {
     :autofocus="autofocus"
     :aria-invalid="isInvalid || undefined"
     :aria-describedby="describedBy"
-    class="h-9 w-full rounded-[var(--ac-radius-sm)] border border-line-control bg-surface px-3 text-[14px] text-ink transition-colors duration-[var(--ac-duration-fast)] hover:border-line-strong focus:border-ink disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted aria-[invalid=true]:border-danger-fg"
+    class="w-full rounded-[var(--ac-radius-sm)] border border-line-control bg-surface px-3 text-[14px] text-ink transition-colors duration-[var(--ac-duration-fast)] hover:border-line-strong focus:border-ink disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted aria-[invalid=true]:border-danger-fg"
+    :class="size === 'lg' ? 'h-11' : 'h-9'"
     @input="onInput"
   />
 </template>

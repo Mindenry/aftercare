@@ -56,7 +56,8 @@ export class AuthService {
   ) {}
 
   private get secureCookies(): boolean {
-    return this.config.get<boolean>('COOKIE_SECURE') ?? false;
+    const nodeEnv = this.config.get<string>('NODE_ENV');
+    return this.config.get<boolean>('COOKIE_SECURE') === true || nodeEnv === 'production';
   }
 
   get cookieSecurity(): boolean {

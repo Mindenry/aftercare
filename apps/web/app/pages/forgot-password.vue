@@ -49,7 +49,7 @@ async function submit(): Promise<void> {
 
 <template>
   <div>
-    <h1 class="ac-display text-[30px] leading-[1.12] text-ink">Reset your password</h1>
+    <h1 class="ac-display ac-text-display-sm text-ink">Reset your password</h1>
 
     <div v-if="accepted" class="mt-4 space-y-4">
       <div
@@ -68,7 +68,7 @@ async function submit(): Promise<void> {
         registered.
       </p>
 
-      <form class="mt-6 space-y-4" novalidate @submit.prevent="submit">
+      <form class="mt-6 space-y-4 ac-auth-form" novalidate @submit.prevent="submit">
         <div
           v-if="formError"
           class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] leading-5 text-danger-fg"
@@ -99,7 +99,7 @@ async function submit(): Promise<void> {
 
         <button
           type="button"
-          class="rounded text-[12px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          class="ac-target rounded text-[12px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
           @click="showOrganization = !showOrganization"
         >
           I belong to more than one organisation

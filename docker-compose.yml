@@ -18,7 +18,7 @@ x-app-env: &app-env
   SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-168}
   CSRF_SECRET: ${CSRF_SECRET:-dev-only-csrf-secret-change-me}
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
-  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  COOKIE_SECURE: ${COOKIE_SECURE:-true}
   RATE_LIMIT_TTL: ${RATE_LIMIT_TTL:-60}
   RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
   S3_ENDPOINT: http://s3:8333
@@ -119,10 +119,10 @@ services:
     stop_grace_period: 30s
     restart: unless-stopped
 
-  # Same image, worker entry point. apps/api/src/worker.ts is owned by FORGE and
-  # is not present yet, so this service is profile-gated: the default stack stays
-  # healthy, and `docker compose --profile worker up -d worker` starts it once the
-  # entry exists. Intentionally no port and no host-mounted data.
+  # Same image, worker entry point (apps/api/src/worker.ts). Profile-gated so a
+  # development host does not run a second outbox consumer next to `npm run
+  # worker:dev`. Start it with: docker compose --profile worker up -d worker
+  # Intentionally no port and no host-mounted data.
   worker:
     build:
       context: .

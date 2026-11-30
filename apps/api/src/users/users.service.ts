@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { SessionUser } from '@aftercare/shared';
 import { and, asc, desc, eq, inArray, like, or, sql } from 'drizzle-orm';
 import {
+  permissions as permissionsTable,
+  rolePermissions,
   roles,
   sessions,
   userRoles,
@@ -10,6 +12,7 @@ import {
 } from '@aftercare/db';
 import { ApiException } from '../common/api-error';
 import { DB } from '../common/platform/tokens';
+import { assertCanGrantRole } from '../common/role-policy';
 import { markAudited } from '../common/async-context';
 import { AuditService } from '../audit/audit.service';
 import { TenancyService } from '../tenancy/tenancy.service';
@@ -228,6 +231,20 @@ export class UsersService {
     }
     if (!user.isPlatformAdmin && fullRoles.some((role) => role.key === 'PLATFORM_ADMIN')) {
       throw new ApiException('FORBIDDEN', 403, 'Only a platform admin can grant PLATFORM_ADMIN');
+    }
+
+    // B-01/F-05: every granted role must sit at or below the caller's ceiling.
+    const permissionRows = await this.db
+      .select({ roleId: rolePermissions.roleId, key: permissionsTable.key })
+      .from(rolePermissions)
+      .innerJoin(permissionsTable, eq(rolePermissions.permissionId, permissionsTable.id))
+      .where(inArray(rolePermissions.roleId, fullRoles.map((role) => role.id)));
+    for (const role of fullRoles) {
+      assertCanGrantRole(
+        user,
+        role.key,
+        permissionRows.filter((row) => row.roleId === role.id).map((row) => row.key),
+      );
     }
 
     if (beforeRoles.includes('ORG_OWNER') && !fullRoles.some((role) => role.key === 'ORG_OWNER')) {

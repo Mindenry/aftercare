@@ -35,6 +35,11 @@ export type RedisClient = Redis;
           endpoint: config.getOrThrow<string>('S3_ENDPOINT'),
           region: config.getOrThrow<string>('S3_REGION'),
           forcePathStyle: config.get<boolean>('S3_FORCE_PATH_STYLE') ?? true,
+          // F-07: only add a checksum when an operation requires one. The SDK
+          // default added x-amz-checksum-crc32 to presigned PUTs, which S3
+          // rejected with BadDigest for browser uploads.
+          requestChecksumCalculation: 'WHEN_REQUIRED',
+          responseChecksumValidation: 'WHEN_REQUIRED',
           credentials: {
             accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY'),
             secretAccessKey: config.getOrThrow<string>('S3_SECRET_KEY'),

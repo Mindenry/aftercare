@@ -17,7 +17,7 @@ useHead({ title: computed(() => title.value) })
 <template>
   <div class="mx-auto max-w-[720px] py-6">
     <p class="ac-eyebrow">Customer portal</p>
-    <h1 class="ac-display mt-1 text-[30px] leading-tight text-ink">{{ title }}</h1>
+    <h1 class="mt-1 font-sans text-[20px] font-semibold leading-[28px] tracking-[-0.015em] text-ink">{{ title }}</h1>
     <p class="ac-mono mt-1 text-[11px] text-muted">{{ route.path }}</p>
 
     <UiCard class="mt-6" title="Scheduled for phase 2" description="The route and portal shell exist. The working screen does not yet.">
@@ -27,9 +27,8 @@ useHead({ title: computed(() => title.value) })
         </div>
         <div class="space-y-2 text-[13px] leading-6 text-ink-2">
           <p>
-            Product registration, request tracking, appointments and reports are specified in
-            <code class="ac-mono text-[12px]">docs/design/SCREENS.md</code> and will be built against
-            the portal endpoints in the follow-up assignment.
+            Product registration and request tracking are being prepared. This page will show
+            the full record when it is available.
           </p>
           <p class="text-[12px] text-muted">
             No sample products or visits are shown, so nothing here can be mistaken for your data.

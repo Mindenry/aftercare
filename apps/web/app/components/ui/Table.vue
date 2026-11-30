@@ -24,7 +24,7 @@ const props = withDefaults(
     emptyTitle?: string
     emptyDescription?: string
   }>(),
-  { loadingRows: 5, density: 'default', emptyTitle: 'Nothing here yet' },
+  { loadingRows: 8, density: 'default', emptyTitle: 'Nothing here yet' },
 )
 
 const emit = defineEmits<{ sort: [payload: { key: string; order: 'asc' | 'desc' }] }>()
@@ -56,7 +56,12 @@ function onSort(column: TableColumn): void {
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-[var(--ac-radius-md)] border border-line-default bg-surface">
+  <div
+    class="overflow-x-auto rounded-[var(--ac-radius-md)] border border-line-default bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    tabindex="0"
+    role="region"
+    :aria-label="caption ?? 'Data table'"
+  >
     <table class="w-full border-collapse text-[13px]">
       <caption class="sr-only">{{ caption ?? 'Data table' }}</caption>
 
@@ -102,9 +107,9 @@ function onSort(column: TableColumn): void {
               v-for="column in columns"
               :key="column.key"
               class="px-3"
-              :class="density === 'compact' ? 'py-1.5' : 'py-2.5'"
+              :class="density === 'compact' ? 'py-1' : 'py-[7.5px]'"
             >
-              <UiSkeleton :width="column.key === columns[0]?.key ? '55%' : '75%'" height="12px" />
+              <UiSkeleton :width="column.key === columns[0]?.key ? '55%' : '75%'" height="16px" />
             </td>
           </tr>
         </template>
@@ -122,7 +127,7 @@ function onSort(column: TableColumn): void {
               :class="[
                 alignClass[column.align ?? 'left'],
                 column.mono ? 'ac-mono text-[12px]' : '',
-                density === 'compact' ? 'py-1.5' : 'py-2.5',
+                density === 'compact' ? 'py-1' : 'py-[7.5px]',
               ]"
             >
               <slot

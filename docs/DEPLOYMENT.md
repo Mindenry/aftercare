@@ -1,7 +1,9 @@
 # Deploying AFTERCARE
 
-Version 1.0, 2026-11-30. Covers local development, the Docker stack, environment
-variables, database lifecycle, backups, and the failure modes seen in this repo.
+Version 1.1, 2026-11-30. Phase 2 adds the verified worker profile, the blocking
+E2E job and the production cookie check. Covers local development, the Docker
+stack, environment variables, database lifecycle, backups, and the failure modes
+seen in this repo.
 
 Everything below was run against this repository on Windows with Docker Desktop
 (Engine 29.9, Compose 5.7) and Node 26.13 on the host. Container images use Node
@@ -66,26 +68,32 @@ all three data services to be healthy before it starts, and web waits for the AP
 health check.
 
 The `worker` service shares the API image and runs `node dist/worker.js`. It is
-profile-gated because `apps/api/src/worker.ts` (owned by FORGE) does not exist yet:
+profile-gated so a development host does not run a second outbox consumer next to
+`npm run worker:dev`:
 
 ```powershell
-docker compose --profile worker up -d worker   # after the worker entry lands
+docker compose --profile worker up -d worker
+docker compose --profile worker ps worker
+docker compose --profile worker logs --tail 20 worker
 ```
 
-Until then, starting it fails with `Cannot find module '/app/apps/api/dist/worker.js'`.
-That is expected, not a compose defect.
+The worker has no port. Its health check reads `/proc/1/cmdline` and confirms the
+process is the worker entry, and its log ends with `AFTERCARE outbox worker is
+running`. Verified healthy on 2026-11-30 with the queue `aftercare-outbox`.
 
 ### Images
 
-| Image | Dockerfile | Build context | Measured size |
-|---|---|---|---|
-| `aftercare/api:local` | `apps/api/Dockerfile` | repository root | 571 MB |
-| `aftercare/web:local` | `apps/web/Dockerfile` | repository root | 245 MB |
+| Image | Dockerfile | Build context | Cold build | Measured size |
+|---|---|---|---|---|
+| `aftercare/api:local` | `apps/api/Dockerfile` | repository root | 36 s | 574 MB |
+| `aftercare/web:local` | `apps/web/Dockerfile` | repository root | 25 s | 245 MB |
+| `aftercare/api:local` (worker) | same as API | repository root | 1 s cached | 574 MB |
 
-Both are multi-stage. The API image installs production dependencies only into the
-runtime layer, runs as the unprivileged `node` user (uid 1000), and ships a
-`HEALTHCHECK` against `/health/live`. The web image ships only the Nuxt Nitro
-`.output`.
+Cold-build times are `docker compose build --no-cache api` and `--no-cache web` on
+this machine; the worker reuses the API image. Both images are multi-stage. The API
+image installs production dependencies only into the runtime layer, runs as the
+unprivileged `node` user (uid 1000), and ships a `HEALTHCHECK` against
+`/health/live`. The web image ships only the Nuxt Nitro `.output`.
 
 Build directly when debugging:
 
@@ -112,7 +120,7 @@ commit `.env`.
 | `REDIS_URL` | `redis://127.0.0.1:6379` | Auth + TLS; private network only |
 | `SESSION_SECRET` | dev placeholder (32+ chars) | 32+ random bytes from a secret store |
 | `CSRF_SECRET` | dev placeholder (16+ chars) | Random, distinct from the session secret |
-| `COOKIE_SECURE` | `false` | `true` behind HTTPS |
+| `COOKIE_SECURE` | `false` in `.env` for plain HTTP | `true`; also forced on whenever `NODE_ENV=production` |
 | `CORS_ORIGINS` | `http://localhost:3000` | Exact public origin(s), comma separated |
 | `S3_ENDPOINT` | `http://127.0.0.1:8333` (`http://s3:8333` in compose) | AWS or MinIO endpoint |
 | `S3_BUCKET` | `aftercare` | Bucket with private ACL and lifecycle rules |
@@ -209,11 +217,17 @@ it the dump's `DROP TABLE IF EXISTS` statements still replace every table presen
 in the dump, but unrelated tables are left alone. Restore uses the MySQL root
 account because the application account cannot create arbitrary schemas.
 
-Verified on 2026-11-30 against the running dev stack: a probe table with 3 rows was
-backed up, the database was restored into a scratch schema, and the result had 78
-base tables, the 3 probe rows (`alpha`, `beta`, `gamma`) and all 14 seeded users.
-The probe schema, table and S3 object were removed afterwards. See
-`docs/OPERATIONS.md` §5 for the procedure and evidence format.
+Verified on 2026-11-30 against the running dev stack (phase 2): a probe table with
+3 rows was backed up, the dump was 202.6 KB with 16 S3 objects (59,295 bytes), and
+the restore into a scratch schema produced 78 base tables, the 3 probe rows
+(`one`, `two`, `three`) and all 22 users present in the source database. The probe
+schema, table and backup folder were removed afterwards. See `docs/OPERATIONS.md`
+§5 for the procedure and evidence format.
+
+`COOKIE_SECURE` is derived as `NODE_ENV=production || COOKIE_SECURE=true`. Verified
+with a production-mode API container: both `aftercare_session` and `aftercare_csrf`
+carried `Secure` even when `COOKIE_SECURE=false`. The compose default is `true`; the
+repository `.env` keeps `false` so plain-HTTP local login works.
 
 ### Scheduling
 
@@ -238,18 +252,41 @@ restore monthly.
 ## 7. CI
 
 `.github/workflows/ci.yml` runs on pushes to `main`, pull requests and manual
-dispatch:
+dispatch. Two jobs:
 
-1. `npm ci`, build `@aftercare/shared` and `@aftercare/db`
-2. typecheck shared, db and api
-3. start MySQL 8.4 and Redis 7.4 service containers plus a SeaweedFS container
-4. migrate and seed, run db tests, run API tests against the live services
-5. build API and web
-6. `docker compose config --quiet`
+1. **Build, typecheck and test** — `npm ci`; build shared/db; typecheck shared, db,
+   api and web; start MySQL 8.4 and Redis 7.4 services plus a SeaweedFS container;
+   migrate and seed; build the API; start it on `127.0.0.1:3101` with
+   `NODE_ENV=test`; run the API suite (unit, integration and live HTTP, 11 files /
+   105 tests), the web unit suite (2 files / 25 tests) and the web production
+   build; validate `docker compose config`.
+2. **E2E (blocking)** — its own MySQL/Redis/SeaweedFS, shared/db/api build, migrate
+   and seed, Chromium install, then `npx playwright test`. Playwright starts the API
+   on 3101 and the Nuxt server on 3100 from `playwright.config.ts`. There is no
+   `continue-on-error` and no `--pass-with-no-tests`; a failing spec fails the
+   workflow and the HTML report is uploaded.
 
-The separate E2E job installs Chromium, runs `playwright test
---pass-with-no-tests`, and is `continue-on-error: true` until suites exist. Remove
-that flag when the first suite lands.
+The API suite includes live HTTP tests, so CI starts a real API process before
+running it; `NODE_ENV=test` is what disables throttling for suite traffic.
+
+Verified locally on 2026-11-30 before this document was updated:
+
+| Check | Result |
+|---|---|
+| Typecheck shared/db/api/web | all exit 0 |
+| API suite (unit, integration, live) | 11 files, 105/105 tests |
+| Web unit suite | 2 files, 25/25 tests |
+| API + web production build | both exit 0 |
+| `db:seed` with `SEED_DEMO_PASSWORD` set | exit 0, idempotent |
+| Full E2E against a private API/web pair | 13 passed, 4 skipped, 0 failed |
+| actionlint 1.7.12 | exit 0 |
+| `docker compose config --quiet` | exit 0 |
+
+The four skips are intentional in the current specs. The commands above ran
+locally with the repository `.env` present. CI has no `.env`; the workflow sets
+every required variable explicitly, including `SEED_DEMO_PASSWORD` (the seed's
+only `requireEnv` besides `DATABASE_URL`). CI itself has not been executed on
+GitHub from this machine.
 
 Locally, lint the workflow the same way CI does:
 
@@ -260,7 +297,8 @@ docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest
 ## 8. Production notes
 
 - Terminate TLS at a reverse proxy (Caddy, nginx, ALB) and forward to `web:3000`
-  and `api:3001`. Set `COOKIE_SECURE=true` and an exact `CORS_ORIGINS`.
+  and `api:3001`. Set `COOKIE_SECURE=true` and an exact `CORS_ORIGINS`; cookies are
+  also forced secure whenever `NODE_ENV=production`.
 - Run the proxy on the same origin as the web app so session cookies and the
   double-submit CSRF cookie stay first-party.
 - Run at least two API replicas behind the proxy, one worker replica per queue
@@ -283,7 +321,7 @@ docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest
 | `Access denied for user` during backup | `.env` password differs from the running container | Recreate the mysql container after changing credentials |
 | `docker compose config` warns about `.env` | `env_file` is optional by design | Safe to ignore; copy `.env.example` to silence |
 | Web build fails on `@aftercare/shared` | Shared package not built | `npm run build -w @aftercare/shared` |
-| `Cannot find module dist/worker.js` | Worker entry not implemented yet | Run api/web only; worker stays profile-gated |
+| `Cannot find module dist/worker.js` | The image predates the worker entry, or the profile was not used | Rebuild the API image; start with `docker compose --profile worker up -d worker` |
 | `npm ci` fails after a dependency edit | Lockfile out of sync | Restore the lockfile; do not run `npm install` |
 | PowerShell blocks the scripts | Execution policy | `pwsh -ExecutionPolicy Bypass -File scripts/backup.ps1` |
 | SeaweedFS unhealthy | Port 8333 busy or volume locked | `docker compose logs s3`, free the port, restart the service |

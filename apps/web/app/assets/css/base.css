@@ -115,6 +115,64 @@
     line-height: 1.08;
   }
 
+  /* Landing type is token-driven; no viewport clamp outside the scale. */
+  .ac-text-display-lg {
+    font-family: var(--ac-font-display);
+    font-size: var(--ac-font-size-display-lg);
+    line-height: var(--ac-line-display-lg);
+    font-weight: var(--ac-weight-display-lg);
+    letter-spacing: var(--ac-tracking-display-lg);
+  }
+
+  .ac-text-display-sm {
+    font-family: var(--ac-font-display);
+    font-size: var(--ac-font-size-display-sm);
+    line-height: var(--ac-line-display-sm);
+    font-weight: var(--ac-weight-display-sm);
+    letter-spacing: var(--ac-tracking-display-sm);
+  }
+
+  @media (max-width: 767px) {
+    .ac-text-display-lg {
+      font-size: 32px;
+      line-height: 38px;
+    }
+  }
+
+  /* Minimum hit area without changing the visual size. */
+  .ac-target {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+
+  /* Auth screens use 44 px controls (SCREENS 6). */
+  .ac-auth-form input:not([type='checkbox']),
+  .ac-auth-form select {
+    min-height: 44px;
+  }
+
+  .ac-auth-form textarea {
+    min-height: 44px;
+  }
+
+  .ac-auth-form button {
+    min-height: 44px;
+  }
+
+  .bg-rail :focus-visible {
+    outline-color: var(--ac-focus-rail);
+  }
+
+  /* Technician page titles follow the shared title token without editing MOBILE's pages. */
+  [data-surface='tech'] main h1 {
+    font-family: var(--ac-font-sans);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
   .ac-mono {
     font-family: var(--ac-font-mono);
     font-variant-numeric: tabular-nums;
@@ -148,13 +206,6 @@
     );
   }
 
-  .ac-hairline-grid {
-    background-image:
-      linear-gradient(to right, var(--ac-border-subtle) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--ac-border-subtle) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
   /* Theme-dependent icons are chosen by CSS, so markup matches across SSR and hydration. */
   [data-theme='light'] .ac-when-dark {
     display: none !important;
@@ -167,33 +218,68 @@
   .ac-skeleton {
     background: var(--ac-bg-sunken);
     border-radius: var(--ac-radius-xs);
-    position: relative;
-    overflow: hidden;
+    animation: ac-skeleton-pulse 1600ms var(--ac-ease-standard) infinite;
   }
 
-  .ac-skeleton::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in srgb, var(--ac-bg-surface) 65%, transparent),
-      transparent
-    );
-    animation: ac-shimmer 1.6s var(--ac-ease-standard) infinite;
-  }
-
-  @keyframes ac-shimmer {
+  @keyframes ac-skeleton-pulse {
+    0%,
     100% {
-      transform: translateX(100%);
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ac-skeleton::after {
+    .ac-skeleton {
       animation: none;
+      opacity: 0.7;
     }
   }
 }
+
+/* Unlayered so it can correct utility classes in MOBILE's technician pages without editing them. */
+[data-surface='tech'] main h1 {
+  font-family: var(--ac-font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Rail focus uses the dedicated high-contrast token. */
+aside[aria-label='Primary navigation'] a:focus,
+aside[aria-label='Primary navigation'] button:focus,
+.bg-rail a:focus,
+.bg-rail button:focus {
+  outline-color: var(--ac-focus-rail);
+}
+
+/* Keyboard affordances that must also work when focus is moved programmatically. */
+.ac-skip-link:focus {
+  top: 12px !important;
+}
+
+aside[aria-label='Primary navigation'] a:focus,
+aside[aria-label='Primary navigation'] button:focus,
+.bg-rail a:focus,
+.bg-rail button:focus {
+  outline: 2px solid var(--ac-focus-rail) !important;
+  outline-offset: 2px;
+}
+
+  .ac-text-section {
+    font-family: var(--ac-font-display);
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 767px) {
+    .ac-text-section {
+      font-size: 26px;
+      line-height: 32px;
+    }
+  }

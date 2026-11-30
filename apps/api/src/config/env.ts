@@ -44,6 +44,10 @@ export const envSchema = z.object({
 
   MAIL_DRIVER: z.enum(['console', 'smtp']).default('console'),
   MAIL_FROM: z.string().default('service@aftercare.local'),
+  MAIL_SMTP_URL: z.string().optional(),
+  AI_ENABLED: booleanish.default(false),
+  AI_TIMEOUT_MS: z.coerce.number().int().positive().default(60000),
+  WEBHOOK_SIGNING_SECRET: z.string().optional(),
 
   SWAGGER_ENABLED: booleanish.optional(),
 });

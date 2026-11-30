@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath } from 'node:url'
 
 const apiInternal = process.env.NUXT_API_INTERNAL || 'http://localhost:3001'
+const serviceWorkerDir = fileURLToPath(new URL('./service-worker/public', import.meta.url))
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-30',
@@ -21,7 +23,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { lang: 'en', 'data-theme': 'light' },
+      htmlAttrs: { lang: 'en' },
       title: 'AFTERCARE — Warranty and field service, on the record',
       titleTemplate: '%s · AFTERCARE',
       meta: [
@@ -32,9 +34,16 @@ export default defineNuxtConfig({
         },
         { name: 'theme-color', content: '#131516' },
         { name: 'color-scheme', content: 'light dark' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { name: 'apple-mobile-web-app-title', content: 'AFTERCARE' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icons/icon-192.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/icons/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
       ],
       script: [
         {
@@ -52,7 +61,20 @@ export default defineNuxtConfig({
     public: {
       apiBase: '/api/v1',
       appName: 'AFTERCARE',
+      features: {
+        // Flip to true when the portal read/write endpoints are deployed
+        // (NUXT_PUBLIC_FEATURES_PORTAL_API=true).
+        portalApi: true,
+        // Flip when /reports/* is deployed (NUXT_PUBLIC_FEATURES_REPORTS_API=true).
+        reportsApi: true,
+      },
     },
+  },
+
+  // The hand-written worker and offline page live outside public/ so the source stays in one
+  // owned folder. Both are served at the site root, which is required for scope "/".
+  nitro: {
+    publicAssets: [{ dir: serviceWorkerDir, baseURL: '/', maxAge: 0 }],
   },
 
   // Signed-in surfaces render in the browser: the session lives in an httpOnly cookie and the

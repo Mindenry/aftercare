@@ -100,3 +100,9 @@
   --spacing-rail: var(--ac-layout-rail);
   --spacing-topbar: var(--ac-layout-topbar);
 }
+
+/* The fallback face sits immediately after Instrument Sans so a blocked font keeps metrics. */
+:root {
+  --ac-font-sans: 'Instrument Sans', 'Instrument Sans Fallback', ui-sans-serif, system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+}

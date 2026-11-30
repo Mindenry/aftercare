@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
-import { Bell, ChevronDown, LogOut, Menu, Moon, Sun, UserRound } from '@lucide/vue'
+import { Bell, ChevronDown, LogOut, Menu, Moon, Search, Sun, UserRound } from '@lucide/vue'
 import type { NavGroup } from '~/utils/navigation'
 
 const props = defineProps<{
@@ -15,6 +15,7 @@ const { toggle } = useTheme()
 
 const drawerOpen = ref(false)
 const userMenuOpen = ref(false)
+const commandOpen = ref(false)
 const userMenu = ref<HTMLElement | null>(null)
 
 onClickOutside(userMenu, () => {
@@ -51,6 +52,37 @@ function isActive(to: string): boolean {
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 
+const activeItem = computed(() => topNavItems.value.find((item) => isActive(item.to)))
+const crumbLabel = computed(() => activeItem.value?.label ?? (props.surface === 'console' ? 'Dashboard' : props.section ?? 'Workspace'))
+const roleLabel = computed(() => {
+  const role = auth.user?.roles[0]
+  if (!role) return ''
+  const labels: Record<string, string> = {
+    ORG_OWNER: 'Owner',
+    ORG_ADMIN: 'Administrator',
+    SERVICE_MANAGER: 'Service manager',
+    CS_AGENT: 'Service agent',
+    DISPATCHER: 'Dispatcher',
+    TECHNICIAN: 'Technician',
+    WAREHOUSE_MANAGER: 'Warehouse manager',
+    INVENTORY_STAFF: 'Inventory staff',
+    WARRANTY_OFFICER: 'Warranty officer',
+    CUSTOMER: 'Customer',
+    PLATFORM_ADMIN: 'Platform administrator',
+  }
+  return labels[role] ?? statusLabel(role)
+})
+
+function onGlobalKey(event: KeyboardEvent): void {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    commandOpen.value = true
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onGlobalKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
+
 async function signOut(): Promise<void> {
   userMenuOpen.value = false
   await auth.logout()
@@ -59,7 +91,7 @@ async function signOut(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-canvas">
+  <div class="min-h-dvh bg-canvas" :data-surface="surface">
     <a href="#main" class="ac-skip-link">Skip to content</a>
 
     <!-- Primary rail: operations and technician surfaces -->
@@ -71,6 +103,12 @@ async function signOut(): Promise<void> {
       <div class="flex h-14 items-center px-4 xl:px-5">
         <UiLogo tone="rail" :compact="true" class="xl:hidden" :to="homeRoute" />
         <UiLogo tone="rail" class="hidden xl:inline-flex" :to="homeRoute" />
+      </div>
+
+      <div v-if="auth.user" class="mx-2 mb-2 hidden border-y border-rail-line px-2 py-2.5 xl:block">
+        <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-rail-muted">Workspace</p>
+        <p class="mt-1 truncate text-[12px] font-medium text-on-rail">{{ auth.user.organizationName }}</p>
+        <p class="truncate text-[10px] text-rail-muted">{{ roleLabel }}</p>
       </div>
 
       <nav class="flex-1 overflow-y-auto px-2 pb-4 pt-2 xl:px-3" aria-label="Workspace">
@@ -85,7 +123,7 @@ async function signOut(): Promise<void> {
             <li v-for="item in group.items" :key="item.to">
               <NuxtLink
                 :to="item.to"
-                class="group relative flex h-9 items-center gap-2.5 rounded-[var(--ac-radius-sm)] px-2 text-[13px] transition-colors"
+                class="group relative flex h-9 items-center gap-2.5 rounded-[var(--ac-radius-sm)] px-2 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ac-focus-rail)]"
                 :class="
                   isActive(item.to)
                     ? 'bg-rail-active text-on-rail'
@@ -114,26 +152,45 @@ async function signOut(): Promise<void> {
       </nav>
 
       <div class="border-t border-rail-line p-2 xl:p-3">
+        <div v-if="auth.user" class="hidden items-center gap-2 px-1 py-1.5 xl:flex">
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-rail-hover text-[11px] font-semibold text-on-rail">
+            {{ auth.initials || 'A' }}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-[12px] font-medium text-on-rail">{{ auth.displayName }}</p>
+            <p class="truncate text-[10px] text-rail-muted">{{ roleLabel }}</p>
+          </div>
+          <button
+            type="button"
+            class="grid size-8 shrink-0 place-items-center rounded-[var(--ac-radius-sm)] text-rail-muted transition-colors hover:bg-rail-hover hover:text-on-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ac-focus-rail)]"
+            aria-label="Sign out"
+            title="Sign out"
+            @click="signOut"
+          >
+            <LogOut class="size-4" aria-hidden="true" />
+          </button>
+        </div>
+
         <button
           type="button"
-          class="flex w-full items-center gap-2.5 rounded-[var(--ac-radius-sm)] px-2 py-2 text-left text-rail-muted transition-colors hover:bg-rail-hover hover:text-on-rail"
+          class="flex w-full items-center gap-2.5 rounded-[var(--ac-radius-sm)] px-2 py-2 text-left text-rail-muted transition-colors hover:bg-rail-hover hover:text-on-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ac-focus-rail)] xl:hidden"
+          aria-label="Sign out"
           @click="signOut"
         >
           <LogOut class="size-4 shrink-0" aria-hidden="true" />
-          <span class="hidden text-[13px] xl:inline">Sign out</span>
         </button>
       </div>
     </aside>
 
     <div :class="hasRail ? 'lg:pl-16 xl:pl-[var(--ac-layout-rail)]' : ''">
       <header
-        class="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur"
-        style="height: var(--ac-layout-topbar)"
+        class="sticky top-0 z-30 border-b border-line bg-surface"
+        :style="{ height: surface === 'portal' ? '64px' : 'var(--ac-layout-topbar)' }"
       >
         <div class="flex h-full items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
-            class="-ml-1 grid size-8 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover lg:hidden"
+            class="-ml-1 grid size-9 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover lg:hidden"
             aria-label="Open navigation"
             @click="drawerOpen = true"
           >
@@ -143,9 +200,38 @@ async function signOut(): Promise<void> {
           <UiLogo v-if="surface === 'portal'" class="mr-2" />
 
           <div class="min-w-0 flex-1">
-            <p v-if="section" class="truncate text-[12px] font-medium text-muted">{{ section }}</p>
-            <p v-else class="truncate text-[13px] font-medium text-ink-2">AFTERCARE</p>
+            <template v-if="surface === 'portal'">
+              <p v-if="section" class="hidden text-[12px] font-medium text-muted sm:block">
+                {{ section }}
+              </p>
+              <p v-else class="truncate text-[13px] font-medium text-ink-2">AFTERCARE</p>
+            </template>
+            <template v-else>
+              <p class="hidden truncate text-[10px] font-semibold uppercase tracking-[0.1em] text-muted sm:block">
+                {{ section }}
+              </p>
+              <p class="truncate text-[13px] font-medium text-ink">{{ crumbLabel }}</p>
+            </template>
           </div>
+
+          <button
+            type="button"
+            class="ml-auto hidden h-9 w-[236px] items-center gap-2 rounded-[var(--ac-radius-sm)] border border-line bg-sunken px-2.5 text-left text-[12px] text-muted transition-colors hover:border-line-control hover:text-ink xl:flex"
+            @click="commandOpen = true"
+          >
+            <Search class="size-3.5 shrink-0" aria-hidden="true" />
+            <span class="flex-1">Search or jump to</span>
+            <kbd class="rounded border border-line bg-surface px-1 py-0.5 text-[10px]">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="grid size-9 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink xl:hidden"
+            aria-label="Search"
+            @click="commandOpen = true"
+          >
+            <Search class="size-4" aria-hidden="true" />
+          </button>
 
           <!-- Portal destinations live in the top bar, per the screen spec. -->
           <nav
@@ -157,7 +243,7 @@ async function signOut(): Promise<void> {
               v-for="item in topNavItems"
               :key="item.to"
               :to="item.to"
-              class="relative flex h-14 items-center px-3 text-[13px] transition-colors"
+              class="relative flex h-16 items-center px-3 text-[13px] transition-colors"
               :class="isActive(item.to) ? 'text-ink' : 'text-muted hover:text-ink'"
               :aria-current="isActive(item.to) ? 'page' : undefined"
             >
@@ -172,7 +258,7 @@ async function signOut(): Promise<void> {
 
           <button
             type="button"
-            class="grid size-8 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            class="grid size-9 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
             aria-label="Toggle colour theme"
             @click="toggle"
           >
@@ -182,10 +268,10 @@ async function signOut(): Promise<void> {
 
           <button
             type="button"
-            class="relative grid size-8 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            class="relative grid size-9 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
             aria-label="Notifications"
             disabled
-            title="Notifications arrive with phase 2"
+            title="Notifications are not available yet"
           >
             <Bell class="size-4" aria-hidden="true" />
           </button>
@@ -244,6 +330,7 @@ async function signOut(): Promise<void> {
 
       <main
         id="main"
+        tabindex="-1"
         class="pb-24 pt-6 sm:pt-8"
         :class="surface === 'tech' ? 'pb-28 lg:pb-10' : ''"
       >
@@ -261,6 +348,27 @@ async function signOut(): Promise<void> {
         </div>
       </footer>
     </div>
+
+    <!-- Portal bottom tabs on small screens -->
+    <nav
+      v-if="surface === 'portal'"
+      class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      aria-label="Customer portal"
+    >
+      <ul class="flex h-16">
+        <li v-for="item in topNavItems.slice(0, 4)" :key="item.to" class="flex-1">
+          <NuxtLink
+            :to="item.to"
+            class="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px]"
+            :class="isActive(item.to) ? 'text-accent-text' : 'text-muted'"
+            :aria-current="isActive(item.to) ? 'page' : undefined"
+          >
+            <component :is="item.icon" class="size-5" aria-hidden="true" />
+            {{ item.label }}
+          </NuxtLink>
+        </li>
+      </ul>
+    </nav>
 
     <!-- Technician bottom tabs on small screens -->
     <nav
@@ -309,5 +417,7 @@ async function signOut(): Promise<void> {
         </div>
       </nav>
     </UiDrawer>
+
+    <UiCommandPalette v-model:open="commandOpen" :nav="nav" :surface="surface" />
   </div>
 </template>

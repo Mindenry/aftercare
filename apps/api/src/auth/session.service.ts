@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import {
   organizations,
@@ -51,12 +51,22 @@ export class SessionService {
     private readonly config: ConfigService,
   ) {}
 
-  static hashToken(token: string): string {
-    return createHash('sha256').update(token).digest('hex');
-  }
-
   static newToken(): string {
     return randomBytes(32).toString('hex');
+  }
+
+  /** SESSION_SECRET peppers the stored session hash. */
+  private hashToken(token: string): string {
+    return createHmac('sha256', this.config.get<string>('SESSION_SECRET') ?? '')
+      .update(token)
+      .digest('hex');
+  }
+
+  /** CSRF_SECRET derives the double-submit token instead of a bare random. */
+  issueCsrfToken(): string {
+    return createHmac('sha256', this.config.get<string>('CSRF_SECRET') ?? '')
+      .update(randomBytes(32))
+      .digest('hex');
   }
 
   get ttlHours(): number {
@@ -69,14 +79,14 @@ export class SessionService {
     userAgent?: string | null,
   ): Promise<{ sessionId: string; token: string; csrfToken: string; expiresAt: Date }> {
     const token = SessionService.newToken();
-    const csrfToken = SessionService.newToken();
+    const csrfToken = this.issueCsrfToken();
     const expiresAt = new Date(Date.now() + this.ttlHours * 3600 * 1000);
     const sessionId = newId();
 
     await this.db.insert(sessions).values({
       id: sessionId,
       userId,
-      tokenHash: SessionService.hashToken(token),
+      tokenHash: this.hashToken(token),
       ip: ip ?? null,
       userAgent: userAgent?.slice(0, 512) ?? null,
       expiresAt,
@@ -95,7 +105,7 @@ export class SessionService {
     ip?: string | null,
     userAgent?: string | null,
   ): Promise<AuthenticatedSession | null> {
-    const tokenHash = SessionService.hashToken(token);
+    const tokenHash = this.hashToken(token);
     const [row] = await this.db
       .select({
         sessionId: sessions.id,
@@ -133,7 +143,12 @@ export class SessionService {
 
   async buildSessionUser(row: UserRow & { organizationName: string }): Promise<SessionUser> {
     const roleRows = await this.db
-      .select({ roleId: roles.id, key: roles.key })
+      .select({
+        roleId: roles.id,
+        key: roles.key,
+        isSystem: roles.isSystem,
+        organizationId: roles.organizationId,
+      })
       .from(userRoles)
       .innerJoin(roles, eq(userRoles.roleId, roles.id))
       .where(eq(userRoles.userId, row.id));
@@ -141,8 +156,13 @@ export class SessionService {
     const roleKeys = roleRows.map((entry) => entry.key);
     const permissionKeys = new Set<string>();
 
-    for (const key of roleKeys) {
-      const granted = ROLE_PERMISSIONS[key as Role];
+    // B-01: only the seeded system roles (is_system and no organisation) map to
+    // the baseline grants. An organisation role named ORG_OWNER must not
+    // inherit ORG_OWNER permissions; it only gets rows from role_permissions.
+    for (const entry of roleRows) {
+      if (!entry.isSystem || entry.organizationId !== null) continue;
+      if (entry.key === 'PLATFORM_ADMIN' && !row.isPlatformAdmin) continue;
+      const granted = ROLE_PERMISSIONS[entry.key as Role];
       if (granted) for (const permission of granted) permissionKeys.add(permission);
     }
 

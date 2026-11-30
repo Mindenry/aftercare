@@ -19,10 +19,10 @@ const tones: Record<string, string> = {
 
 <template>
   <span
-    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[var(--ac-radius-xs)] border font-medium"
+    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border font-medium"
     :class="[
       tones[tone],
-      size === 'sm' ? 'px-1.5 py-0.5 text-[11px] leading-4' : 'px-2 py-1 text-[12px] leading-4',
+      size === 'sm' ? 'px-1.5 py-0 text-[11px] leading-4' : 'px-2 py-0.5 text-[12px] leading-4',
     ]"
   >
     <slot />

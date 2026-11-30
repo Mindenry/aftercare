@@ -55,7 +55,7 @@ Default errors on every authenticated endpoint, not repeated in every table: `40
 | Parameter | Type | Default | Rules |
 |---|---|---|---|
 | `page` | integer | 1 | 1-based |
-| `pageSize` | integer | 25 | one of 10, 25, 50, 100 |
+| `pageSize` | integer | 25 | 1..100, clamped; `meta.pageSize` echoes the effective value |
 | `sort` | string | resource default | whitelisted field per resource; unknown field is `400` |
 | `order` | `asc` or `desc` | `desc` | applied to `sort` |
 | `search` | string | - | resource-specific fields, case-insensitive prefix or full-text as noted |
@@ -118,7 +118,7 @@ Stock correctness never depends on Redis: every movement is validated against a 
 | `POST /ai/chat` | 20/minute per user |
 | `GET /public/knowledge*` | 60/minute per IP |
 
-Responses include `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and, on `429`, `Retry-After`.
+Responses include `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset` and, on `429`, `Retry-After`. CORS must expose these headers so browser clients can read them.
 
 ### 2.7 Permissions and ownership
 
@@ -287,7 +287,9 @@ Registration creates a new organization; joining an existing organization happen
 | PUT | `/roles/:id/permissions` | `role:assign` | `{ permissions: string[] }` | `Role` | `409 CONFLICT` system role |
 | GET | `/permissions` | `role:read` | - | `Page<{ key, resource, action, description }>` | - |
 
-Role creation reuses `role:assign` because `@aftercare/shared` defines no dedicated role write permission. Only organization-scoped, non-system roles can be created or edited. System keys are exactly the `ROLES` values.
+Invitations may grant organization-scoped roles and non-platform system roles. `PLATFORM_ADMIN` is never invitable, and an `ORG_ADMIN` cannot grant `ORG_OWNER`; only an owner can create another owner.
+
+Role creation reuses `role:assign` because `@aftercare/shared` defines no dedicated role write permission. Only organization-scoped, non-system roles can be created or edited. A custom role key cannot equal a system role key from `ROLES`; that rule prevents a custom role from inheriting a system role's permission set. System keys are exactly the `ROLES` values.
 
 ### 4.5 Files
 
@@ -396,7 +398,7 @@ Warranty rules enforced by the API:
 | GET | `/cases` | `case:read` | `?status,priority,severity,category,assignedTo,customerUserId,productId,slaStatus,from,to,search; page,sort` | `Page<Case>` | - |
 | POST | `/cases` | `case:create` | `{ customerUserId, productId?, registrationId?, subject, description, category, priority, severity?, source?, assigneeUserId?, attachmentFileIds? }` | `CaseDetail`; starts SLA | `404`; `409 CONFLICT` duplicate open case for the same product and category within 24 h |
 | GET | `/cases/:id` | `case:read` | `?include=comments,attachments,history,workOrders,sla` | `CaseDetail` | `404` |
-| PATCH | `/cases/:id` | `case:write` | `{ subject?, description?, priority?, severity?, category?, assignedTo? }` + `If-Match` | `Case` | `412`; `409 CONFLICT` closed case; `409` assignee lacks `case:read` |
+| PATCH | `/cases/:id` | `case:write` | `{ subject?, description?, priority?, severity?, category? }` + `If-Match` | `Case` | `412`; `409 CONFLICT` closed case |
 | POST | `/cases/:id/transition` | `case:write`; `case:close` for `CLOSED`, `case:escalate` for `ESCALATED` | `{ to, reason?, note? }` + `If-Match` | `Case` with new `version` | `409 INVALID_TRANSITION`; `412`; `403` role not allowed |
 | POST | `/cases/:id/assign` | `case:assign` | `{ assigneeUserId, note? }` + `If-Match` | `Case` | `404`; `409 CONFLICT` assignee inactive |
 | GET | `/cases/:id/history` | `case:read` | `?page` | `Page<StatusHistory>` | - |
@@ -412,10 +414,11 @@ Case creation in one transaction: number from the organization counter, `service
 Rules:
 
 - `source` defaults to `PORTAL` for `/portal` and `PHONE` for staff, unless supplied.
+- Status and assignment are not PATCH fields. Status changes go through `/cases/:id/transition`; assignment goes through `/cases/:id/assign` with `case:assign`.
 - A case in `CLOSED` or `CANCELLED` rejects edits and comments with `409 CONFLICT`; transitions are the only way out, and only to the states allowed by `CASE_TRANSITIONS`.
 - Comment visibility is `INTERNAL` or `CUSTOMER`. Portal users can post only `CUSTOMER` and can read only `CUSTOMER`.
 - Attachments are additive rows. File deletion is an orphan cleanup concern, not a case operation.
-- `assignedTo` must be a user in the organization with `case:read`.
+- `assigneeUserId` on create and the assignment target must be an active user in the organization with `case:read`.
 - A customer-visible comment or a transition to `TRIAGED` records `first_response_at` once.
 
 ### 4.10 Work orders
@@ -490,7 +493,7 @@ Work-order rules:
 | PUT | `/technicians/:id/availability` | `technician:write` | `{ days: [{ weekday, startTime, endTime, isAvailable }] }` | `Availability[]` | `400` weekday outside 0 to 6 or end before start |
 | GET | `/technicians/:id/time-off` | `technician:read` | `?from,to,status` | `Page<TimeOff>` | - |
 | POST | `/technicians/:id/time-off` | `technician:write` | `{ startAt, endAt, reason?, status? }` | `TimeOff`; default `APPROVED` | `409 CONFLICT` overlaps an appointment |
-| PATCH | `/technicians/:id/time-off/:timeOffId` | `technician:write` | `{ status: "PENDING" \| "APPROVED" \| "CANCELLED" }` | `TimeOff` | `409 CONFLICT` cancelling past time off |
+| PATCH | `/technicians/:id/time-off/:timeOffId` | `technician:write` | `{ status: "PENDING" \| "APPROVED" \| "REJECTED" }` | `TimeOff` | `409 CONFLICT` changing past time off |
 | DELETE | `/technicians/:id/time-off/:timeOffId` | `technician:write` | - | `204` | `409 CONFLICT` approved time off in the past |
 | GET | `/territories` | `dispatch:read` | `?search; page` | `Page<Territory>` | - |
 | POST | `/territories` | `dispatch:write` | `{ name, region?, centerLat, centerLng, radiusKm }` | `Territory` | `400` radius outside 1 to 500 |
@@ -786,13 +789,7 @@ Every admin request carries the target organization explicitly and is audited wi
 
 The role side of every transition comes from `CASE_TRANSITIONS` and `WORK_ORDER_TRANSITIONS` in `packages/shared`. The API applies both the route permission below and the role map. A role that is not listed for the edge gets `403 FORBIDDEN`; a target that is not an edge gets `409 INVALID_TRANSITION`.
 
-A transition is allowed only when both checks pass. Where a shared role map grants a role an edge that the role's permission list does not cover, the permission wins. Known gaps in the current shared files:
-
-- `CASE_TRANSITIONS` lets `CS_AGENT` close and escalate on some edges, but `ROLE_PERMISSIONS` gives `CS_AGENT` neither `case:close` nor `case:escalate`.
-- `WORK_ORDER_TRANSITIONS` lets `DISPATCHER` accept a job (`ASSIGNED` to `ACCEPTED`), but `DISPATCHER` has no `work_order:execute`.
-- `WORK_ORDER_TRANSITIONS` lists the operations roles on some technician edges; `SERVICE_MANAGER` has `work_order:inspect` but not `work_order:execute`.
-
-These are product decisions for ATLAS. Do not widen a permission to make a map edge reachable. Either narrow the map or grant the permission deliberately and record the decision.
+A transition is allowed only when both checks pass. As of 2026-11-30 the shared maps and `ROLE_PERMISSIONS` are aligned: `CS_AGENT` has `case:close` and `case:escalate`, `SERVICE_MANAGER` has `work_order:execute`, and `DISPATCHER` is no longer listed on `ASSIGNED` to `ACCEPTED`. A script over every edge in `CASE_TRANSITIONS` and `WORK_ORDER_TRANSITIONS` reports 0 role/permission violations. The API still checks both the route permission and the role map; a future map change that outruns a permission grant must be resolved in shared before release.
 
 ### 5.1 Case transitions
 
@@ -890,8 +887,36 @@ These are known gaps that do not block implementation but must be resolved befor
 3. `service_feedback` has no unique constraint on work order; the service enforces one feedback per work order and per customer.
 4. `warranty_policies` has no product-model mapping. Policy selection is explicit or from the organization default; see ADR-0005.
 5. Email delivery depends on an SMTP provider that is not yet chosen. The API records failed deliveries instead of pretending they were sent.
-6. `packages/shared` exports `PRODUCT_STATUSES` as `ACTIVE`, `DISCONTINUED`, `RECALLED`, while `DATA_MODEL_CONTRACT.md` defines `products.status` as `IN_STOCK`, `SOLD`, `RETURNED`, `SCRAPPED`. This contract follows the data model for physical units. ATLAS must reconcile the shared enum before FORGE validates product DTOs against it; the enum reads like a model-lifecycle enum and has no matching column.
+6. Resolved 2026-11-30: `packages/shared` now exports `PRODUCT_STATUSES` for physical units (`IN_STOCK`, `SOLD`, `RETURNED`, `SCRAPPED`) and `PRODUCT_MODEL_STATUSES` for catalog models (`ACTIVE`, `DISCONTINUED`, `RECALLED`). `products.status` uses the unit enum. `product_models` has no status column in v1, so the model enum is reserved for a future column; it is not accepted by any endpoint.
 7. `product_documents.visibility` has no enum in the data model. v1 uses `INTERNAL` and `PUBLIC`, with customers seeing `PUBLIC` only.
 8. `service_contracts.contract_number` is marked unique without organization scope. v1 treats it as unique per organization; VAULT should add `unique(organization_id, contract_number)` rather than a global unique.
 9. `inventory_transfers` has no line table and no draft persistence. v1 creates transfers directly in `IN_TRANSIT`; a draft workflow needs a line table in a later release.
 
+
+## 10. Phase 2b implementation notes (2026-11-30)
+
+This section records what the phase 2b build actually implements where it differs from the tables above. The tables remain the target; these are the shipped deltas.
+
+- Inventory implements warehouses, locations, parts, balances, the append-only movement ledger (`RECEIPT`, `ISSUE`, `RETURN`, `ADJUSTMENT`), reservations (`RESERVE`, `RELEASE`, `CONSUME`), transfers (`IN_TRANSIT` then `RECEIVED`), low-stock and reorder suggestions. Suppliers and purchase requests are **not** implemented in this wave; their contract rows are deferred.
+- `POST /inventory/movements`, reservations, transfers and transfer receipt require `Idempotency-Key`. Balances are locked with `SELECT ... FOR UPDATE`; oversell returns `409 INSUFFICIENT_STOCK`.
+- Transfer lines are reconstructed from `TRANSFER_OUT` / `TRANSFER_IN` movements, as ADR-0004 describes. There is no line table.
+- SLA implements calendars, holidays, policies, escalation rules and instances with business-minute due dates in the calendar timezone. `POST /sla/sweep` is an operational manual trigger; the worker runs the same sweep every poll (AT_RISK at 75%, BREACHED after due, escalation notification once per transition).
+- Reports implement `overview`, `cases`, `work-orders`, `sla`, `warranty`, `inventory`, `technicians`, `customers` and CSV export. Export is generated synchronously and stored through the file adapter; `jobId` is the file id. `format=xlsx` returns `400 VALIDATION_FAILED` because no spreadsheet writer is installed. `GET /reports/exports/:jobId` returns the short-lived URL.
+- Audit implements `GET /audit-logs`, `GET /audit-logs/:id`, `POST /audit-logs/export` and an added `GET /audit-logs/exports/:jobId` so the export is retrievable.
+- Customer portal implements every `/portal/*` row in section 4.20 plus `GET /portal/summary` (open cases, active warranties, open work orders) for the dashboard.
+- Knowledge implements categories, articles, publish/archive, documents, document versions, public list/detail and `POST /knowledge/articles/:id/link-case`. Because the schema has no case-article join table, linking attaches the article's first knowledge document to the case through `case_attachments`; the link is idempotent and audited.
+- Public knowledge requires an `organization` slug query parameter on both public routes. This keeps the public surface tenant-scoped without a new table.
+- AI implements providers, models, chat, sessions, executions, feedback, tools, usage and an added `GET /ai/readiness`. With `AI_ENABLED=false` or no active provider, chat returns `503 SERVICE_UNAVAILABLE` and `details.retryable=false`. The adapter supports OpenAI-compatible and Anthropic shapes over `fetch` with a 60-second cap.
+- Notifications implement webhook endpoints (`GET/POST/PATCH/DELETE`, rotate secret) and an added `POST /webhooks/:id/test` for a signed test delivery. The outbox worker consumes `email.send` and fans other events out to subscribed webhooks with HMAC-SHA256 over `<timestamp>.<body>`.
+
+### Fix wave 3 (2026-11-30)
+
+- `GET /products/:id` checks ownership for customer sessions and filters `include=registrations,warranty` to the caller's registrations; another customer's product returns `404`.
+- Knowledge list/detail for `CUSTOMER` is constrained in SQL to `status = PUBLISHED` and `visibility = PUBLIC`; draft and internal rows return `404`. Staff queries keep their filters.
+- File `presign` and `complete` accept `case:create`, `work_order:write` and `work_order:execute`. Entity ownership still applies: a customer is limited to its own case, and a technician to a work order assigned to that technician profile.
+- `GET /warranty/registrations/:id/eligibility` takes a product registration id. It now resolves that registration (with customer scope) before evaluating, so an owned registration returns `200` and a foreign one `404`.
+- Webhook URLs are validated at save and again before every delivery: the host is resolved with DNS, and loopback (except an explicit local test receiver in non-production), private, link-local, CGNAT, multicast and IPv6 ULA/link-local addresses are rejected. `POST /webhooks` is mounted.
+- Rate-limited responses return `RATE_LIMITED` with `message = "Too many requests"` and `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset` plus `retry-after`. Normal responses use the same `x-ratelimit-*` names.
+- `SESSION_SECRET` peppers the stored session token hash and `CSRF_SECRET` derives CSRF tokens, so neither configured secret is unused. Role and permission changes already write audit rows (`role.created`, `role.updated`, `user.roles_replaced`).
+
+- `POST /files/complete` is an uploader action: it returns the row created by that upload before any entity attachment exists, and only the user who presigned the upload may complete it (`404` otherwise). Entity visibility still gates metadata and download after attachment.

@@ -2,6 +2,10 @@
 useHead({
   htmlAttrs: { lang: 'en' },
 })
+
+onMounted(() => {
+  useTheme().restore()
+})
 </script>
 
 <template>

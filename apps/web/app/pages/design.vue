@@ -89,6 +89,8 @@ function notify(tone: 'success' | 'danger' | 'info'): void {
 
 <template>
   <div class="min-h-dvh bg-canvas">
+    <a href="#main" class="ac-skip-link">Skip to content</a>
+
     <header class="border-b border-line">
       <div class="ac-container flex h-16 items-center justify-between gap-4">
         <div class="flex items-center gap-4">
@@ -101,17 +103,17 @@ function notify(tone: 'success' | 'danger' | 'info'): void {
       </div>
     </header>
 
-    <main id="main" class="ac-container space-y-10 py-10">
+    <main id="main" tabindex="-1" class="ac-container space-y-10 py-10">
       <div>
-        <h1 class="ac-display text-[34px] leading-tight text-ink">Shared UI kit</h1>
+        <h1 class="ac-display ac-text-display-sm text-ink">Shared UI kit</h1>
         <p class="mt-2 max-w-[62ch] text-[13px] leading-6 text-ink-2">
           Preview route for PIXEL review. Every table row and toast below is labelled example data.
-          No API call is made from this page.
+          No live data is read from this page.
         </p>
       </div>
 
       <section class="space-y-3">
-        <h2 class="text-[15px] font-semibold text-ink">Buttons</h2>
+        <h2 class="text-[16px] font-semibold leading-6 text-ink">Buttons</h2>
         <div class="flex flex-wrap items-center gap-2">
           <UiButton>Primary</UiButton>
           <UiButton variant="secondary">Secondary</UiButton>
@@ -130,7 +132,7 @@ function notify(tone: 'success' | 'danger' | 'info'): void {
       </section>
 
       <section class="grid gap-5 lg:grid-cols-2">
-        <h2 class="sr-only">Form controls</h2>
+        <h2 class="text-[16px] font-semibold leading-6 text-ink">Form controls</h2>
         <div class="space-y-4 rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4">
           <UiField label="Email" hint="Helper text sits under the control." :error="showError ? 'Enter a valid email address.' : undefined" required>
             <UiInput v-model="emailValue" type="email" :invalid="showError" />
@@ -156,7 +158,7 @@ function notify(tone: 'success' | 'danger' | 'info'): void {
 
         <div class="space-y-4 rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4">
           <div>
-            <h2 class="text-[15px] font-semibold text-ink">Badges and status pills</h2>
+            <h2 class="text-[16px] font-semibold leading-6 text-ink">Badges and status pills</h2>
             <div class="mt-3 flex flex-wrap gap-2">
               <UiBadge>Neutral</UiBadge>
               <UiBadge tone="accent">Accent</UiBadge>
@@ -175,7 +177,7 @@ function notify(tone: 'success' | 'danger' | 'info'): void {
           </div>
 
           <div>
-            <h2 class="text-[15px] font-semibold text-ink">Overlays</h2>
+            <h2 class="text-[16px] font-semibold leading-6 text-ink">Overlays</h2>
             <div class="mt-3 flex flex-wrap gap-2">
               <UiButton variant="secondary" @click="dialogOpen = true">Open dialog</UiButton>
               <UiButton variant="secondary" @click="drawerOpen = true">Open drawer</UiButton>
@@ -185,7 +187,7 @@ function notify(tone: 'success' | 'danger' | 'info'): void {
           </div>
 
           <div>
-            <h2 class="text-[15px] font-semibold text-ink">Loading</h2>
+            <h2 class="text-[16px] font-semibold leading-6 text-ink">Loading</h2>
             <div class="mt-3 space-y-2">
               <UiSkeleton width="60%" height="14px" />
               <UiSkeleton width="90%" height="14px" />
@@ -198,7 +200,7 @@ function notify(tone: 'success' | 'danger' | 'info'): void {
       <section class="space-y-3">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 class="text-[15px] font-semibold text-ink">Table, sorting and pagination</h2>
+            <h2 class="text-[16px] font-semibold leading-6 text-ink">Table, sorting and pagination</h2>
             <p class="text-[12px] text-muted">Example data only. Sort by clicking a column header.</p>
           </div>
           <UiBadge tone="warning">Example data</UiBadge>

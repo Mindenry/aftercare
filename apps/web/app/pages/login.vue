@@ -15,6 +15,7 @@ const showOrganization = ref(false)
 const showPassword = ref(false)
 const submitting = ref(false)
 const formError = ref('')
+const isDev = import.meta.dev
 const fieldErrors = reactive<{ email?: string; password?: string; organizationSlug?: string }>({})
 
 const apiState = ref<'checking' | 'ready' | 'down'>('checking')
@@ -134,31 +135,32 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <h1 class="ac-display text-[32px] leading-[1.1] text-ink">Sign in</h1>
-    <p class="mt-2 text-[13px] leading-6 text-ink-2">
-      Pick up the service record where you left it.
+    <h1 class="ac-display ac-text-display-sm text-ink">Sign in</h1>
+    <p class="mt-2 max-w-[34ch] text-[13px] leading-6 text-ink-2">
+      Use the work email your organisation has on file. One sign-in opens the console,
+      customer portal or field workspace your role allows.
     </p>
 
     <div
       v-if="apiState === 'down'"
-      class="mt-5 rounded-[var(--ac-radius-md)] border border-warning-line bg-warning-bg p-3 text-[12px] leading-5 text-warning-fg"
+      class="mt-5 rounded-[var(--ac-radius-sm)] border border-warning-line bg-warning-bg p-3 text-[12px] leading-5 text-warning-fg"
       role="status"
     >
-      <p class="font-semibold">The API is not reachable.</p>
+      <p class="font-semibold">AFTERCARE can't be reached right now.</p>
       <p class="mt-0.5">
-        The web shell is running, but sign-in needs the API on port 3001. Start it, then retry.
+        Check your connection and try again. Nothing was submitted and no session was created.
       </p>
       <UiButton variant="secondary" size="sm" class="mt-2" @click="probeApi">
         Retry connection
       </UiButton>
     </div>
 
-    <p v-else-if="apiState === 'ready'" class="mt-4 flex items-center gap-1.5 text-[11px] text-muted">
+    <p v-else-if="apiState === 'ready' && isDev" class="mt-4 flex items-center gap-1.5 text-[11px] text-muted">
       <span class="size-1.5 rounded-full bg-success-fg" aria-hidden="true" />
       API online<span v-if="apiLatency !== null" class="ac-mono"> · {{ apiLatency }} ms</span>
     </p>
 
-    <form class="mt-6 space-y-4" novalidate @submit.prevent="submit">
+    <form class="ac-auth-form mt-7 space-y-4" novalidate @submit.prevent="submit">
       <div
         v-if="formError"
         class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] leading-5 text-danger-fg"
@@ -176,6 +178,7 @@ onBeforeUnmount(() => {
           placeholder="you@company.com"
           :invalid="Boolean(fieldErrors.email)"
           :disabled="submitting"
+          size="lg"
         />
       </UiField>
 
@@ -189,6 +192,7 @@ onBeforeUnmount(() => {
             class="pr-10"
             :invalid="Boolean(fieldErrors.password)"
             :disabled="submitting"
+            size="lg"
           />
           <button
             type="button"
@@ -216,19 +220,20 @@ onBeforeUnmount(() => {
             placeholder="meridian-home-services"
             :invalid="Boolean(fieldErrors.organizationSlug)"
             :disabled="submitting"
+            size="lg"
           />
         </UiField>
       </div>
 
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <button
           type="button"
-          class="rounded text-[12px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          class="ac-target rounded text-[12px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
           @click="showOrganization = !showOrganization"
         >
-          Signing in to a different organisation?
+          Use a different organisation
         </button>
-        <NuxtLink to="/forgot-password" class="text-[12px] text-link underline-offset-4 hover:underline">
+        <NuxtLink to="/forgot-password" class="ac-target text-[12px] text-link underline-offset-4 hover:underline">
           Forgot password?
         </NuxtLink>
       </div>
@@ -238,17 +243,14 @@ onBeforeUnmount(() => {
       </UiButton>
     </form>
 
-    <div class="my-6 flex items-center gap-3" aria-hidden="true">
-      <span class="h-px flex-1 bg-line" />
-      <span class="text-[11px] text-muted">or</span>
-      <span class="h-px flex-1 bg-line" />
-    </div>
+    <p class="mt-5 text-[12px] leading-5 text-ink-2">
+      New to AFTERCARE?
+      <NuxtLink to="/register" class="ac-target text-link underline-offset-4 hover:underline">Create an organisation</NuxtLink>
+    </p>
 
-    <UiButton to="/register" variant="secondary" block>Create an organisation</UiButton>
-
-    <p class="mt-6 text-[11px] leading-5 text-muted">
-      Sessions use an httpOnly cookie and a CSRF token. AFTERCARE never stores your password in the
-      browser.
+    <p class="mt-8 border-t border-line pt-4 text-[11px] leading-5 text-muted">
+      Access is managed by your organisation. If your account is suspended, contact your service
+      manager.
     </p>
   </div>
 </template>

@@ -2,9 +2,17 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { SessionUser } from '@aftercare/shared';
 import { createHash } from 'node:crypto';
 import { and, desc, eq, or, sql } from 'drizzle-orm';
-import { invitations, roles, users, type Database } from '@aftercare/db';
+import {
+  invitations,
+  permissions as permissionsTable,
+  rolePermissions,
+  roles,
+  users,
+  type Database,
+} from '@aftercare/db';
 import { ApiException } from '../common/api-error';
 import { DB } from '../common/platform/tokens';
+import { assertCanGrantRole } from '../common/role-policy';
 import { newId } from '../common/ids';
 import { markAudited } from '../common/async-context';
 import { AuditService } from '../audit/audit.service';
@@ -72,6 +80,15 @@ export class InvitationsService {
         field: 'roleId',
       });
     }
+
+    // B-01/F-05: invitations obey the same ceiling as assignment. A custom
+    // role is bounded by the permissions it actually carries.
+    const permissionKeys = await this.db
+      .select({ key: permissionsTable.key })
+      .from(rolePermissions)
+      .innerJoin(permissionsTable, eq(rolePermissions.permissionId, permissionsTable.id))
+      .where(eq(rolePermissions.roleId, role.id));
+    assertCanGrantRole(user, role.key, permissionKeys.map((row) => row.key));
 
     const [activeUser] = await this.db
       .select({ id: users.id })

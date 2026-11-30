@@ -16,6 +16,9 @@ permissions:
 env:
   NODE_VERSION: "22"
   NODE_ENV: test
+  API_PORT: "3101"
+  API_URL: http://127.0.0.1:3101
+  E2E_BASE_URL: http://127.0.0.1:3100
   DATABASE_URL: mysql://aftercare:aftercare_dev@127.0.0.1:3306/aftercare
   MYSQL_ROOT_PASSWORD: aftercare_root_dev
   MYSQL_DATABASE: aftercare
@@ -25,21 +28,25 @@ env:
   QUEUE_PREFIX: aftercare-ci
   SESSION_SECRET: ci-only-session-secret-at-least-32-bytes
   CSRF_SECRET: ci-only-csrf-secret
+  CORS_ORIGINS: http://127.0.0.1:3100
+  COOKIE_SECURE: "false"
   S3_ENDPOINT: http://127.0.0.1:8333
   S3_REGION: ap-southeast-1
   S3_BUCKET: aftercare-ci
   S3_ACCESS_KEY: aftercare_dev
   S3_SECRET_KEY: aftercare_dev_secret
   S3_FORCE_PATH_STYLE: "true"
-  COOKIE_SECURE: "false"
   MAIL_DRIVER: console
   AI_ENABLED: "false"
+  # packages/db/src/seed/index.ts requires this; e2e/auth.setup.ts logs in with
+  # the same demo password. A clean checkout has no .env, so CI must set it.
+  SEED_DEMO_PASSWORD: "Aftercare!2026"
 
 jobs:
   build-and-test:
-    name: Build and test
+    name: Build, typecheck and test
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
 
     services:
       mysql:
@@ -84,11 +91,12 @@ jobs:
           npm run build -w @aftercare/shared
           npm run build -w @aftercare/db
 
-      - name: Typecheck
+      - name: Typecheck all workspaces
         run: |
           npm run typecheck -w @aftercare/shared
           npm run typecheck -w @aftercare/db
           npm run typecheck -w @aftercare/api
+          npm run typecheck -w @aftercare/web
 
       # SeaweedFS instead of a GitHub service container: the image needs its own
       # S3 arguments, and a step makes failures easier to read.
@@ -113,14 +121,33 @@ jobs:
           npm run db:migrate
           npm run db:seed
 
-      - name: Unit tests (shared contracts, db schema)
-        run: npm run test -w @aftercare/db
-
-      - name: API tests (MySQL, Redis, S3)
-        run: npm run test -w @aftercare/api
-
       - name: Build API
         run: npm run build -w @aftercare/api
+
+      # The API suite includes live HTTP tests that need a real process. Start
+      # one on the test port before running the suite; NODE_ENV=test skips the
+      # throttler for suite traffic.
+      - name: Start API for tests
+        run: |
+          node apps/api/dist/main.js > /tmp/api.log 2>&1 &
+          echo $! > /tmp/api.pid
+          for attempt in $(seq 1 60); do
+            echo "waiting for API (attempt $attempt)"
+            if curl -fsS "$API_URL/health/ready" >/dev/null; then
+              echo "API ready on $API_URL"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become ready" >&2
+          cat /tmp/api.log
+          exit 1
+
+      - name: API tests (unit, integration, live HTTP)
+        run: npm run test -w @aftercare/api
+
+      - name: Web unit tests
+        run: npm run test -w @aftercare/web
 
       - name: Build web
         run: npm run build -w @aftercare/web
@@ -128,14 +155,41 @@ jobs:
       - name: Validate docker compose file
         run: docker compose config --quiet
 
+      - name: Stop API
+        if: always()
+        run: |
+          if [ -f /tmp/api.pid ]; then kill "$(cat /tmp/api.pid)" || true; fi
+
   e2e:
-    name: E2E (non-blocking until suites exist)
+    name: E2E (blocking)
     needs: build-and-test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # Playwright suites are not written yet. This job stays green and visible;
-    # remove continue-on-error once the first end-to-end suite lands.
-    continue-on-error: true
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: aftercare_root_dev
+          MYSQL_DATABASE: aftercare
+          MYSQL_USER: aftercare
+          MYSQL_PASSWORD: aftercare_dev
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -paftercare_root_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
 
     steps:
       - name: Checkout
@@ -150,8 +204,45 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build shared, db and API
+        run: |
+          npm run build -w @aftercare/shared
+          npm run build -w @aftercare/db
+          npm run build -w @aftercare/api
+
+      - name: Start S3-compatible storage
+        run: |
+          docker run -d --name aftercare-s3 -p 8333:8333 \
+            chrislusf/seaweedfs:latest server -dir=/data -s3 -s3.port=8333
+          for attempt in $(seq 1 30); do
+            echo "waiting for SeaweedFS (attempt $attempt)"
+            if curl -fsS http://127.0.0.1:8333/status >/dev/null; then
+              echo "SeaweedFS is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "SeaweedFS did not become ready" >&2
+          docker logs aftercare-s3
+          exit 1
+
+      - name: Apply migrations and seed
+        run: |
+          npm run db:migrate
+          npm run db:seed
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      # Playwright starts the API and the Nuxt dev server from playwright.config.ts
+      # (API_URL/E2E_BASE_URL above). Failures fail the workflow.
       - name: Run Playwright
-        run: npx playwright test --pass-with-no-tests
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

@@ -1,134 +1,392 @@
 <script setup lang="ts">
-import { CalendarDays, CircleCheck, MapPin, RefreshCw, WifiOff } from '@lucide/vue'
+import {
+  ArrowRight,
+  CalendarDays,
+  CircleAlert,
+  CloudOff,
+  MapPin,
+  RefreshCw,
+  Wrench,
+} from '@lucide/vue'
+import type { TodayPayload, WorkOrderSummary } from '~/composables/useOfflineCore'
+import { describeScheduleError, type TechErrorCopy } from '~/composables/useOfflineErrors'
 
 definePageMeta({ layout: 'tech', requiresAuth: true, surface: 'tech' })
 useHead({ title: 'Today' })
 
 const auth = useAuthStore()
+const offline = useOfflineStore()
+const connection = useConnection()
 const api = useApi()
+const { push } = useToasts()
 
-const today = ref('')
-const probe = ref<{ ok: boolean; latencyMs: number; at: string } | null>(null)
-const checking = ref(false)
+const loading = ref(true)
+const refreshing = ref(false)
+const loadError = ref<TechErrorCopy | null>(null)
+const pullDistance = ref(0)
+const page = ref<HTMLElement | null>(null)
+const todayLabel = ref('')
+let touchStart: number | null = null
 
-async function checkConnection(): Promise<void> {
-  checking.value = true
-  const result = await api.probe()
-  probe.value = {
-    ok: result.ok,
-    latencyMs: result.latencyMs,
-    at: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date()),
+const today = computed(() => offline.today)
+const todayJobs = computed(() => today.value?.workOrders ?? [])
+const laterJobs = computed(() => {
+  const known = new Set(todayJobs.value.map((job) => job.id))
+  return offline.jobs
+    .filter((job) => !known.has(job.id) && !['COMPLETED', 'CANCELLED'].includes(job.status))
+    .sort((a, b) => (a.scheduledStart ?? '').localeCompare(b.scheduledStart ?? ''))
+})
+const nextJob = computed(
+  () =>
+    todayJobs.value
+      .filter((job) => !['COMPLETED', 'CANCELLED'].includes(job.status))
+      .sort((a, b) => (a.scheduledStart ?? '').localeCompare(b.scheduledStart ?? ''))[0] ?? null,
+)
+const otherToday = computed(() =>
+  todayJobs.value.filter(
+    (job) => job.id !== nextJob.value?.id && !['COMPLETED', 'CANCELLED'].includes(job.status),
+  ),
+)
+const stale = computed(() => {
+  const stamp = offline.lastSyncAt ?? today.value?.workOrders?.[0]?.updatedAt
+  if (!stamp) return false
+  return Date.now() - new Date(stamp).getTime() > 12 * 60 * 60 * 1000
+})
+
+const syncLabel = computed(() => {
+  if (offline.syncing) return 'Syncing'
+  if (!connection.online) return offline.pending > 0 ? `Offline · ${offline.pending} queued` : 'Offline'
+  if (offline.counts.conflict > 0) return `${offline.counts.conflict} conflict`
+  if (offline.pending > 0) return `${offline.pending} queued`
+  if (offline.lastSyncAt) {
+    return `Synced ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(offline.lastSyncAt))}`
   }
-  checking.value = false
+  return 'Not synced'
+})
+
+const syncTone = computed(() => {
+  if (!connection.online) return 'text-warning-fg'
+  if (offline.counts.conflict > 0) return 'text-danger-fg'
+  if (offline.pending > 0 || offline.syncing) return 'text-info-fg'
+  return 'text-success-fg'
+})
+
+const syncDot = computed(() => {
+  if (!connection.online) return 'bg-warning-fg'
+  if (offline.counts.conflict > 0) return 'bg-danger-fg'
+  if (offline.pending > 0 || offline.syncing) return 'bg-info-fg'
+  return 'bg-success-fg'
+})
+
+const daySummary = computed(() => {
+  const count = todayJobs.value.filter((job) => job.status !== 'CANCELLED').length
+  return `${count} ${count === 1 ? 'job' : 'jobs'}`
+})
+
+const cachedJobCount = computed(() => offline.jobs.length)
+const pendingCount = computed(() => offline.pending)
+const conflictCount = computed(() => offline.counts.conflict)
+const hasUsableData = computed(() => Boolean(today.value) || offline.jobs.length > 0)
+const errorBlocked = computed(() => Boolean(loadError.value) && !hasUsableData.value)
+
+async function refresh(): Promise<void> {
+  if (refreshing.value) return
+  refreshing.value = true
+  loadError.value = null
+
+  if (!navigator.onLine) {
+    await offline.hydrate()
+    refreshing.value = false
+    loading.value = false
+    if (hasUsableData.value) {
+      push({ title: 'Showing saved jobs', message: 'Reconnect to refresh the schedule.', tone: 'warning' })
+    } else {
+      loadError.value = {
+        title: 'You are offline',
+        message: "Today's jobs are not saved on this device. Reconnect and try again.",
+        requestId: null,
+      }
+    }
+    return
+  }
+
+  try {
+    const payload = await api.get<TodayPayload>('/technicians/me/today', { suppressAuthRedirect: true })
+    await offline.cacheToday(payload)
+    const mine = await api.page<WorkOrderSummary>('/work-orders', {
+      query: { mine: 'true', pageSize: 50 },
+    })
+    await offline.cacheJobs(mine.data)
+    await offline.markSyncedAt()
+    loadError.value = null
+    void offline.sync()
+  } catch (error) {
+    loadError.value = describeScheduleError(error)
+  } finally {
+    refreshing.value = false
+    loading.value = false
+  }
 }
 
-onMounted(() => {
-  today.value = new Intl.DateTimeFormat('en-GB', {
+function onTouchStart(event: TouchEvent): void {
+  if (window.scrollY <= 0 && event.touches[0]) touchStart = event.touches[0].clientY
+}
+
+function onTouchMove(event: TouchEvent): void {
+  if (touchStart === null || !event.touches[0] || window.scrollY > 0) return
+  const delta = event.touches[0].clientY - touchStart
+  if (delta <= 0) return
+  pullDistance.value = Math.min(88, delta * 0.5)
+  if (delta > 12) event.preventDefault()
+}
+
+function onTouchEnd(): void {
+  if (pullDistance.value > 52) void refresh()
+  pullDistance.value = 0
+  touchStart = null
+}
+
+function onWorkerMessage(event: MessageEvent): void {
+  if (event.data?.type === 'AFTERCARE_SYNC') void offline.sync()
+}
+
+onMounted(async () => {
+  todayLabel.value = new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(new Date())
-  void checkConnection()
+
+  connection.start()
+  await offline.hydrate()
+  await refresh()
+  void offline.refreshStorage()
+
+  page.value?.addEventListener('touchstart', onTouchStart, { passive: true })
+  page.value?.addEventListener('touchmove', onTouchMove, { passive: false })
+  page.value?.addEventListener('touchend', onTouchEnd, { passive: true })
+  navigator.serviceWorker?.addEventListener('message', onWorkerMessage)
+
+  window.addEventListener('online', () => void offline.sync())
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && navigator.onLine) void offline.sync()
+  })
+})
+
+onBeforeUnmount(() => {
+  page.value?.removeEventListener('touchstart', onTouchStart)
+  page.value?.removeEventListener('touchmove', onTouchMove)
+  page.value?.removeEventListener('touchend', onTouchEnd)
+  navigator.serviceWorker?.removeEventListener('message', onWorkerMessage)
 })
 </script>
 
 <template>
-  <div class="mx-auto max-w-[640px] space-y-5">
+  <div ref="page" class="mx-auto max-w-[640px] space-y-5">
+    <div
+      class="flex items-center justify-center overflow-hidden text-[12px] text-muted transition-[height]"
+      :style="{ height: `${pullDistance}px` }"
+      aria-hidden="true"
+    >
+      <RefreshCw class="mr-1.5 size-3.5" :class="pullDistance > 52 ? 'animate-spin' : ''" />
+      {{ pullDistance > 52 ? 'Release to refresh' : 'Pull to refresh' }}
+    </div>
+
     <header class="flex items-start justify-between gap-3">
-      <div>
-        <p class="ac-eyebrow">{{ today || 'Field schedule' }}</p>
+      <div class="min-w-0">
+        <p class="ac-eyebrow">{{ todayLabel || 'Field schedule' }}</p>
         <h1 class="ac-display mt-1 text-[28px] leading-tight text-ink">Today</h1>
         <p class="mt-1 text-[12px] text-muted">
-          {{ auth.displayName || 'Technician' }} · no jobs scheduled
+          {{ auth.displayName || 'Technician' }} · {{ daySummary }}
         </p>
       </div>
 
-      <div class="flex items-center gap-1.5 rounded-full border border-line px-2 py-1 text-[11px]">
-        <span
-          class="size-1.5 rounded-full"
-          :class="probe?.ok ? 'bg-success-fg' : probe ? 'bg-danger-fg' : 'bg-muted'"
-          aria-hidden="true"
-        />
-        <span class="text-ink-2">
-          <template v-if="probe?.ok">Synced {{ probe.at }}</template>
-          <template v-else-if="probe">Offline</template>
-          <template v-else>Checking</template>
-        </span>
+      <div class="flex shrink-0 items-center gap-2">
+        <NuxtLink
+          to="/tech/sync"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px]"
+          :aria-label="`Sync status: ${syncLabel}`"
+        >
+          <span class="size-1.5 rounded-full" :class="syncDot" aria-hidden="true" />
+          <span :class="syncTone">{{ syncLabel }}</span>
+        </NuxtLink>
+        <NuxtLink
+          to="/tech/profile"
+          class="grid size-11 place-items-center rounded-full border border-line-control bg-surface text-[12px] font-semibold text-ink"
+          :aria-label="`Account: ${auth.displayName || 'technician'}`"
+        >
+          {{ auth.initials || 'A' }}
+        </NuxtLink>
       </div>
     </header>
 
-    <UiPhaseNote
-      body="The technician shell is live and responsive. Today’s route, checklist, parts and signature screens connect in phase 2; this page shows no invented visits."
+    <div
+      v-if="!connection.online"
+      class="flex items-start gap-2.5 rounded-[var(--ac-radius-md)] border border-warning-line bg-warning-bg px-3 py-2.5 text-warning-fg"
+      role="status"
+    >
+      <CloudOff class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <p class="text-[12px] leading-5">
+        Offline. Showing jobs saved on this device. Completed work is queued and sends when you
+        reconnect.
+      </p>
+    </div>
+
+    <div
+      v-else-if="stale"
+      class="flex items-start gap-2.5 rounded-[var(--ac-radius-md)] border border-warning-line bg-warning-bg px-3 py-2.5 text-warning-fg"
+      role="status"
+    >
+      <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <p class="text-[12px] leading-5">
+        Saved jobs are over 12 hours old. Refresh before starting a job.
+      </p>
+    </div>
+
+    <UiErrorState
+      v-if="loadError"
+      :title="loadError.title"
+      :message="loadError.message"
+      :request-id="loadError.requestId"
+      :compact="hasUsableData"
+      @retry="refresh"
     />
 
-    <!-- Next job -->
-    <section
-      class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4"
-      aria-labelledby="next-job-heading"
-    >
-      <div class="flex items-center justify-between gap-3">
-        <p id="next-job-heading" class="ac-eyebrow">Next up</p>
-        <UiButton variant="quiet" size="sm" disabled title="Available when jobs load from the API">
-          Start job
-        </UiButton>
+    <template v-if="loading && !today && !loadError">
+      <div class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4">
+        <UiSkeleton width="38%" height="10px" />
+        <UiSkeleton width="72%" height="20px" class="mt-3" />
+        <UiSkeleton width="52%" height="14px" class="mt-2" />
       </div>
+      <UiSkeleton v-for="n in 3" :key="n" height="56px" />
+    </template>
 
-      <div class="mt-4 flex flex-col items-start gap-3">
-        <div class="grid size-11 place-items-center rounded-[var(--ac-radius-md)] border border-line bg-sunken text-muted">
-          <CalendarDays class="size-5" aria-hidden="true" />
+    <template v-else-if="!errorBlocked">
+      <section
+        v-if="nextJob"
+        class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4"
+        aria-labelledby="next-job-heading"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <p id="next-job-heading" class="ac-eyebrow">Next up</p>
+          <UiStatusPill :tone="statusTone(nextJob.status)">{{ statusLabel(nextJob.status) }}</UiStatusPill>
         </div>
-        <div>
-          <p class="text-[15px] font-semibold text-ink">No job assigned</p>
-          <p class="mt-0.5 max-w-[42ch] text-[13px] leading-6 text-ink-2">
-            Dispatch will place the next visit here with the address, warranty state and reserved
-            parts.
+
+        <NuxtLink :to="`/tech/jobs/${nextJob.id}`" class="mt-3 block">
+          <p class="ac-mono text-[12px] text-muted">
+            {{ formatTime(nextJob.scheduledStart) }} – {{ formatTime(nextJob.scheduledEnd) }} ·
+            {{ nextJob.woNumber }}
           </p>
-        </div>
-      </div>
-    </section>
+          <p class="mt-1 text-[17px] font-semibold leading-6 text-ink">{{ nextJob.title }}</p>
+          <p class="mt-1 flex items-start gap-1.5 text-[13px] leading-5 text-ink-2">
+            <MapPin class="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
+            <span>{{ nextJob.serviceAddress }}{{ nextJob.serviceCity ? `, ${nextJob.serviceCity}` : '' }}</span>
+          </p>
+        </NuxtLink>
 
-    <!-- Later -->
-    <section class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface" aria-labelledby="later-heading">
-      <h2 id="later-heading" class="border-b border-line px-4 py-2.5 text-[12px] font-semibold text-ink">
-        Later today
-      </h2>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <UiButton :to="`/tech/jobs/${nextJob.id}`" size="lg" class="min-h-11 flex-1">
+            Open job
+            <ArrowRight class="size-4" aria-hidden="true" />
+          </UiButton>
+          <UiButton
+            v-if="nextJob.serviceLat && nextJob.serviceLng"
+            :to="`https://www.google.com/maps/dir/?api=1&destination=${nextJob.serviceLat},${nextJob.serviceLng}`"
+            variant="secondary"
+            size="lg"
+            class="min-h-11"
+            aria-label="Navigate to the service address"
+          >
+            <MapPin class="size-4" aria-hidden="true" />
+            Navigate
+          </UiButton>
+        </div>
+      </section>
+
       <UiEmptyState
-        title="Nothing later"
-        description="Additional visits appear as 64px rows with time, job type, customer and status."
-        compact
-      />
-    </section>
+        v-else-if="!loadError"
+        title="No jobs today"
+        description="Dispatch will add work here. Pull down to refresh."
+      >
+        <template #icon>
+          <CalendarDays class="size-5" aria-hidden="true" />
+        </template>
+        <template #action>
+          <UiButton variant="secondary" size="sm" :loading="refreshing" @click="refresh">
+            <RefreshCw class="size-3.5" aria-hidden="true" />
+            Refresh
+          </UiButton>
+        </template>
+      </UiEmptyState>
 
-    <!-- Connection -->
-    <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="connection-heading">
-      <h2 id="connection-heading" class="text-[13px] font-semibold text-ink">Connection</h2>
-      <p class="mt-0.5 text-[12px] leading-5 text-muted">
-        Offline queueing and replay arrive with the sync module. This check talks to the live API.
-      </p>
+      <section
+        v-if="otherToday.length > 0"
+        class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface"
+        aria-labelledby="today-heading"
+      >
+        <h2 id="today-heading" class="border-b border-line px-4 py-2.5 text-[12px] font-semibold text-ink">
+          Later today
+        </h2>
+        <ul class="divide-y divide-line">
+          <li v-for="job in otherToday" :key="job.id">
+            <NuxtLink
+              :to="`/tech/jobs/${job.id}`"
+              class="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-hover"
+            >
+              <span class="ac-mono w-12 shrink-0 text-[12px] text-muted">{{ formatTime(job.scheduledStart) }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-[13px] font-medium text-ink">{{ job.title }}</span>
+                <span class="mt-0.5 block truncate text-[11px] text-muted">{{ job.woNumber }}</span>
+              </span>
+              <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
 
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-[13px]">
-          <CircleCheck v-if="probe?.ok" class="size-4 text-success-fg" aria-hidden="true" />
-          <WifiOff v-if="probe && !probe.ok" class="size-4 text-danger-fg" aria-hidden="true" />
-          <span v-if="probe?.ok" class="text-success-fg">API reachable</span>
-          <span v-else-if="probe" class="text-danger-fg">API unreachable</span>
-          <span v-else class="text-muted">Checking the API…</span>
-          <span v-if="probe?.ok" class="ac-mono text-[11px] text-muted">{{ probe.latencyMs }} ms</span>
-        </div>
+      <section
+        v-if="laterJobs.length > 0"
+        class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface"
+        aria-labelledby="later-heading"
+      >
+        <h2 id="later-heading" class="border-b border-line px-4 py-2.5 text-[12px] font-semibold text-ink">
+          Assigned, not today
+        </h2>
+        <ul class="divide-y divide-line">
+          <li v-for="job in laterJobs" :key="job.id">
+            <NuxtLink
+              :to="`/tech/jobs/${job.id}`"
+              class="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-hover"
+            >
+              <span class="ac-mono w-12 shrink-0 text-[12px] text-muted">{{ monthDay(job.scheduledStart) }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-[13px] font-medium text-ink">{{ job.title }}</span>
+                <span class="mt-0.5 block truncate text-[11px] text-muted">{{ job.woNumber }}</span>
+              </span>
+              <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
 
-        <UiButton variant="secondary" size="sm" :loading="checking" @click="checkConnection">
-          <RefreshCw class="size-3.5" aria-hidden="true" />
-          Check now
-        </UiButton>
-      </div>
-
-      <div class="mt-3 flex items-start gap-2 rounded-[var(--ac-radius-sm)] border border-line bg-sunken px-3 py-2">
-        <MapPin class="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
-        <p class="text-[11px] leading-5 text-muted">
-          Navigation and call buttons activate on a real job, using the service address and
-          technician phone from the API.
+      <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="device-heading">
+        <h2 id="device-heading" class="text-[13px] font-semibold text-ink">On this device</h2>
+        <p class="mt-0.5 text-[12px] leading-5 text-muted">
+          {{ cachedJobCount }} jobs cached · {{ pendingCount }} waiting to send<template
+            v-if="conflictCount > 0"
+          >, {{ conflictCount }} in conflict</template>
         </p>
-      </div>
-    </section>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <UiButton to="/tech/jobs" variant="secondary" size="sm">
+            <Wrench class="size-3.5" aria-hidden="true" />
+            All my jobs
+          </UiButton>
+          <UiButton to="/tech/sync" variant="quiet" size="sm">
+            <RefreshCw class="size-3.5" aria-hidden="true" />
+            Sync status
+          </UiButton>
+        </div>
+      </section>
+    </template>
   </div>
 </template>

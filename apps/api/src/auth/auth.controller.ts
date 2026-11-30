@@ -10,6 +10,7 @@ import {
   Res,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { Public } from '../common/decorators/public.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -55,6 +56,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(200)
   async login(
     @Body() dto: LoginDto,
@@ -89,7 +91,7 @@ export class AuthController {
   @Public()
   @Get('csrf')
   csrf(@Res({ passthrough: true }) response: Response): { csrfToken: string } {
-    const token = randomBytes(32).toString('hex');
+    const token = this.sessions.issueCsrfToken();
     response.cookie(CSRF_COOKIE, token, {
       httpOnly: false,
       sameSite: 'lax',
@@ -101,6 +103,7 @@ export class AuthController {
 
   @Public()
   @Post('forgot-password')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(202)
   async forgotPassword(@Body() dto: ForgotPasswordDto): Promise<{ accepted: true }> {
     await this.auth.forgotPassword(dto);
@@ -109,6 +112,7 @@ export class AuthController {
 
   @Public()
   @Post('reset-password')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(204)
   async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
     await this.auth.resetPassword(dto);

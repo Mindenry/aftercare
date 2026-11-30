@@ -2,8 +2,10 @@ import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs
 import { ConfigService } from '@nestjs/config';
 import {
   CreateBucketCommand,
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   type S3Client,
 } from '@aws-sdk/client-s3';
@@ -85,9 +87,43 @@ export class StorageService implements OnApplicationBootstrap {
     };
   }
 
-  async presignDownload(key: string, expiresInSeconds = 600): Promise<{ url: string; expiresAt: Date }> {
-    const command = new GetObjectCommand({ Bucket: this.bucket, Key: key });
+  async presignDownload(
+    key: string,
+    expiresInSeconds = 600,
+    options: { contentType?: string; fileName?: string } = {},
+  ): Promise<{ url: string; expiresAt: Date }> {
+    const fileName = (options.fileName ?? 'download').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120);
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      ResponseContentDisposition: `attachment; filename="${fileName}"`,
+      ResponseContentType: options.contentType ?? 'application/octet-stream',
+    });
     const url = await getSignedUrl(this.client, command, { expiresIn: expiresInSeconds });
     return { url, expiresAt: new Date(Date.now() + expiresInSeconds * 1000) };
+  }
+
+  async statObject(key: string): Promise<{ size: number; contentType?: string } | null> {
+    try {
+      const result = await this.client.send(
+        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+      return {
+        size: Number(result.ContentLength ?? 0),
+        contentType: result.ContentType,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async deleteObject(key: string): Promise<void> {
+    await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
+  }
+
+  async uploadObject(key: string, body: Buffer, contentType: string): Promise<void> {
+    await this.client.send(
+      new PutObjectCommand({ Bucket: this.bucket, Key: key, Body: body, ContentType: contentType }),
+    );
   }
 }

@@ -52,7 +52,7 @@ export class AssignRolesDto {
   @ApiProperty({ type: [String] })
   @IsArray()
   @ArrayNotEmpty()
-  @IsUUID('4', { each: true })
+  @IsUUID(undefined, { each: true })
   @Type(() => String)
   roleIds!: string[];
 }
@@ -65,7 +65,7 @@ export class ListUsersQueryDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   roleId?: string;
 
   @ApiPropertyOptional()

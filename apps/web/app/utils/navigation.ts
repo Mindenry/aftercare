@@ -42,7 +42,6 @@ export const consoleNav: NavGroup[] = [
   {
     label: 'Service',
     items: [
-      { label: 'Cases', to: '/app/cases', icon: FolderOpen },
       { label: 'Work orders', to: '/app/work-orders', icon: Wrench },
       { label: 'Dispatch', to: '/app/dispatch', icon: CalendarDays },
     ],

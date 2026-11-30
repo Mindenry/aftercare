@@ -1,6 +1,6 @@
 import type { PageMeta } from '@aftercare/shared';
+import { ApiException } from './api-error';
 
-const ALLOWED_PAGE_SIZES = [10, 25, 50, 100] as const;
 const MAX_PAGE_WINDOW = 10_000;
 
 export interface NormalizedPagination {
@@ -32,17 +32,19 @@ export function normalizePagination(
   defaultSort: string,
 ): NormalizedPagination {
   const page = query.page && query.page > 0 ? Math.floor(query.page) : 1;
-  const requestedSize = query.pageSize ?? 25;
-  const pageSize = (ALLOWED_PAGE_SIZES as readonly number[]).includes(requestedSize)
-    ? requestedSize
+  const requestedSize = Number(query.pageSize ?? 25);
+  // D-04: clamp rather than silently substituting a different size, so the
+  // client sees the size it asked for and meta reports the effective value.
+  const pageSize = Number.isFinite(requestedSize)
+    ? Math.min(100, Math.max(1, Math.floor(requestedSize)))
     : 25;
 
   const offset = (page - 1) * pageSize;
   if (offset + pageSize > MAX_PAGE_WINDOW) {
     // The contract caps deep pagination; callers should narrow the filter.
-    const error = new Error('page_window_exceeded');
-    (error as Error & { code?: string }).code = 'page_window_exceeded';
-    throw error;
+    throw new ApiException('VALIDATION_FAILED', 400, 'Page window exceeds 10000 rows', {
+      field: 'page',
+    });
   }
 
   return {
@@ -78,7 +80,10 @@ export function pageOf<T>(
 /** Rejects unknown sort fields instead of silently ignoring them. */
 export function assertSort(sort: string, allowed: readonly string[]): string {
   if (!allowed.includes(sort)) {
-    throw new Error(`Unknown sort field: ${sort}. Allowed: ${allowed.join(', ')}`);
+    throw new ApiException('VALIDATION_FAILED', 400, 'Unknown sort field', {
+      field: 'sort',
+      allowed,
+    });
   }
   return sort;
 }

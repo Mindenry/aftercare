@@ -1,6 +1,6 @@
 # Operating AFTERCARE
 
-Version 1.0, 2026-11-30. Day-two operations for the API, worker, web app, MySQL,
+Version 1.1, 2026-11-30. Day-two operations for the API, worker, web app, MySQL,
 Redis and S3 storage. Deployment instructions live in `docs/DEPLOYMENT.md`.
 
 Business hours and SLA calculations use `Asia/Bangkok` (UTC+7). Infrastructure
@@ -20,15 +20,17 @@ timestamps in this document are UTC unless stated.
 Public routes: web `/`, `/portal`, `/app`, `/tech`, `/login`; API `/api/v1`,
 Swagger `/api/docs`, health `/health/live` and `/health/ready`.
 
-The worker shares the API image and is profile-gated until `apps/api/src/worker.ts`
-exists (FORGE owns it). Do not start it in production before that entry point is
-built and its queue consumers are reviewed.
+The worker shares the API image and is profile-gated by choice, so a development
+host does not run a second outbox consumer next to `npm run worker:dev`. Start it
+with `docker compose --profile worker up -d worker`; it consumes the
+`aftercare-outbox` BullMQ queue and logs `AFTERCARE outbox worker is running`.
 
 ## 2. Daily checks (five minutes)
 
 ```powershell
 docker compose ps
 docker compose logs --since 24h --tail 100 api
+docker compose --profile worker logs --since 24h --tail 100 worker
 Invoke-RestMethod http://localhost:3001/health/ready
 ```
 
@@ -82,7 +84,7 @@ SHOW PROCESSLIST;
 2. Back up: `pwsh ./scripts/backup.ps1`.
 3. Build: `docker compose build api web`.
 4. Run migrations from a host with DB access: `npm run db:migrate`.
-5. Roll out: `docker compose up -d api worker web`.
+5. Roll out: `docker compose --profile worker up -d api web worker`.
 6. Verify: `docker compose ps`, `/health/ready`, one login, one list screen.
 7. Watch logs and error rate for 15 minutes.
 
@@ -127,21 +129,22 @@ Verify row counts and a known record, then drop the drill schema. For a real
 restore, omit `-TargetDatabase` and `-SkipS3`, and run the confirmation prompt
 instead of `-Force`.
 
-### Verified drill, 2026-11-30
+### Verified drill, 2026-11-30 (phase 2)
 
 | Step | Result |
 |---|---|
-| Created `aftercare._t10_backup_probe` with 3 rows | ok |
-| `backup.ps1` | dump 38.5 KB, gzip integrity ok, S3 1 object / 51 B |
-| `restore.ps1 -TargetDatabase aftercare_t10_restore -Recreate` | exit 0 |
+| Created `aftercare._t10_phase2_probe` with 3 rows | ok |
+| `backup.ps1` | dump 202.6 KB, gzip integrity ok, S3 16 objects / 59,295 B |
+| `restore.ps1 -TargetDatabase aftercare_t10_p2_restore -Recreate` | exit 0 |
 | Restored schema | 78 base tables |
-| Restored probe rows | 3 (`alpha,beta,gamma`) |
-| Restored users | 14 |
-| S3 delete + restore + read | object content identical |
-| Cleanup | drill schema, probe table and probe object dropped |
+| Restored probe rows | 3 (`one,two,three`) |
+| Restored users | 22 |
+| Cleanup | drill schema, probe table and backup folder removed |
 
-RPO is the backup interval (daily = up to 24 h). RTO for this dataset is minutes:
-dump and restore each took seconds at seed scale. Re-measure at production volume.
+The phase-1 drill also proved an S3 delete + restore + read round trip with an
+identical object body. RPO is the backup interval (daily = up to 24 h). RTO for
+this dataset is minutes: dump and restore each took seconds at seed scale.
+Re-measure at production volume.
 
 ## 6. Failure runbooks
 
@@ -192,9 +195,11 @@ Uploads and downloads fail; the rest of the product should keep working.
 
 ### Worker will not start
 
-Expected until the worker entry exists. After it lands, `Cannot find module
-dist/worker.js` means the API image was built before the entry was added; rebuild
-the image. `ECONNREFUSED` means Redis is down or `REDIS_URL` is wrong.
+Check the profile first: without `--profile worker`, compose does not create the
+service. `Cannot find module dist/worker.js` means the image predates the worker
+entry; rebuild the API image. `ECONNREFUSED` means Redis is down or `REDIS_URL` is
+wrong. A healthy worker logs `Outbox worker started on queue aftercare-outbox` and
+`AFTERCARE outbox worker is running`.
 
 ## 7. Monitoring and alerting
 
@@ -243,9 +248,8 @@ host and one monthly archive. Test a restore monthly and record the result.
 - Named volumes persist across `docker compose down`; `down -v` deletes data.
 - Remove old images with `docker image prune`, not `docker system prune -a` on a
   production host.
-- The worker entry, rate limiting, Socket.IO gateway and mail delivery are still
-  pending from FORGE; monitoring above assumes they will emit the same health and
-  log conventions.
+- The worker, rate limiting, Socket.IO gateway and mail delivery now exist; confirm
+  their metrics and log lines on the first production host.
 - MinIO community images are unavailable; SeaweedFS is the local store. Revisit
   the production object store choice before launch.
 - Backups are verified at seed scale only. Re-run the drill after the first

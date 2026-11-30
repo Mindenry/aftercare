@@ -9,7 +9,7 @@ export class CreateInvitationDto {
   email!: string;
 
   @ApiProperty()
-  @IsUUID('4')
+  @IsUUID()
   roleId!: string;
 }
 

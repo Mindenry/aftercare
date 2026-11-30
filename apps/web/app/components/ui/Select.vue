@@ -17,16 +17,18 @@ const props = withDefaults(
     disabled?: boolean
     required?: boolean
     invalid?: boolean
+    ariaLabel?: string
+    size?: 'md' | 'lg'
   }>(),
-  { placeholder: 'Select an option' },
+  { placeholder: 'Select an option', size: 'md' },
 )
 
 const model = defineModel<string | undefined>({ default: '' })
 const field = useFieldControl()
 
 const controlId = computed(() => props.id ?? field?.id)
-const isInvalid = computed(() => props.invalid ?? field?.invalid.value ?? false)
-const isRequired = computed(() => props.required ?? field?.required ?? false)
+const isInvalid = computed(() => props.invalid === true || (field?.invalid.value ?? false))
+const isRequired = computed(() => props.required === true || (field?.required ?? false))
 
 function onChange(event: Event): void {
   model.value = (event.target as HTMLSelectElement).value
@@ -40,9 +42,11 @@ function onChange(event: Event): void {
       :value="model"
       :disabled="disabled"
       :required="isRequired"
+      :aria-label="ariaLabel"
       :aria-invalid="isInvalid || undefined"
       :aria-describedby="field?.describedBy.value"
-      class="h-9 w-full appearance-none rounded-[var(--ac-radius-sm)] border border-line-control bg-surface py-0 pl-3 pr-9 text-[14px] text-ink transition-colors duration-[var(--ac-duration-fast)] hover:border-line-strong focus:border-ink disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted aria-[invalid=true]:border-danger-fg"
+      class="w-full appearance-none rounded-[var(--ac-radius-sm)] border border-line-control bg-surface py-0 pl-3 pr-9 text-[14px] text-ink transition-colors duration-[var(--ac-duration-fast)] hover:border-line-strong focus:border-ink disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted aria-[invalid=true]:border-danger-fg"
+      :class="size === 'lg' ? 'h-11' : 'h-9'"
       @change="onChange"
     >
       <option value="" disabled>{{ placeholder }}</option>

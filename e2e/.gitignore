@@ -1,0 +1,3 @@
+# Playwright creates session cookies here during a run.
+# They are credentials: never commit them.
+/.auth/

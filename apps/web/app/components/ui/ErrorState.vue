@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { OctagonX, RotateCcw } from '@lucide/vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     title?: string
+    /** Friendly copy only. Raw provider messages are never rendered. */
     message?: string
     retryLabel?: string
     compact?: boolean
+    requestId?: string | null
   }>(),
   {
     title: 'Something went wrong',
@@ -16,6 +18,12 @@ withDefaults(
 )
 
 const emit = defineEmits<{ retry: [] }>()
+
+const friendlyCopy = computed(
+  () =>
+    props.message ||
+    'This information could not be loaded. Nothing was changed. Try again in a moment.',
+)
 </script>
 
 <template>
@@ -28,7 +36,10 @@ const emit = defineEmits<{ retry: [] }>()
       <OctagonX class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div class="space-y-1">
         <p class="text-[13px] font-semibold leading-5">{{ title }}</p>
-        <p v-if="message" class="text-[12px] leading-5 opacity-90">{{ message }}</p>
+        <p class="text-[12px] leading-5 opacity-90">{{ friendlyCopy }}</p>
+        <p v-if="requestId" class="ac-mono text-[11px] leading-5 opacity-80">
+          Reference: {{ requestId }}
+        </p>
       </div>
     </div>
     <UiButton variant="secondary" size="sm" @click="emit('retry')">

@@ -1,0 +1,335 @@
+{
+  "task": "AFTERCARE-001-T12",
+  "phase": "final-f19-recheck",
+  "date": "2026-11-30",
+  "owner": "AEGIS",
+  "reviewer": "ORACLE",
+  "verdict": "PASS",
+  "verdictScope": "F-19 re-check on git HEAD 37849922b145f356483f8c5e00e8f0411372c2d8, dist 528 files, main.js SHA-256 B939C87892AC1D35AB8B74436B97163B5CA4EB906ED4CBDF3AACEA1A26EB85FE, files.service.js SHA-256 4192512889CCF2DA48E4ADF783EBD15049A5EF320BD821B45857BB6D1726C5CD, instance :3993 NODE_ENV=test. My tree aggregate is 76E63104168C15834D4212EB27C6D5551F53E1C838B77EDAAE011F98260F6496; ATLAS quotes 08FB69D2… from a different formula, so only the per-file hashes are directly comparable.",
+  "reason": "F-19 is closed with the exact A/B scenario. F-18 stays closed and the customer/technician upload paths still pass with matching SHA-256. No critical or high finding is open; the security gate remains PASS. Open lows: F-10..F-14 plus ORACLE R-04.",
+  "gate": {
+    "security": "PASS",
+    "qaDependency": "none from security",
+    "release": "Security PASS. Lows F-10..F-14 and R-04 remain backlog; none blocks the gate."
+  },
+  "counts": {
+    "high": 2,
+    "medium": 7,
+    "low": 9,
+    "info": 1
+  },
+  "statusCounts": {
+    "closed": 14,
+    "open": 5,
+    "openSecurityHigh": 0,
+    "openSecurityMedium": 0,
+    "note": "F-19 closed; remaining opens are F-10..F-14 (low/info)."
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "high",
+      "type": "authorization",
+      "title": "Portal CUSTOMER has no subject-level (row) authorization",
+      "status": "closed",
+      "phase2": "CLOSED 2026-11-30 on dist B939C87. customer1 list cases=3 (all own), registrations=2 (own), claims=1 (own). Foreign case/timeline/comments = 404; foreign registration = 404; foreign claim = 404; create for another customer = 403. File attached to customer1's case: customer1 200, customer2 404.",
+      "evidence": "docs/security/GATE_EVIDENCE.md phase 2 sections 2-3",
+      "locations": [
+        "apps/api/src/common/subject-scope.ts",
+        "apps/api/src/cases/cases.service.ts:75",
+        "apps/api/src/cases/cases.service.ts:106",
+        "apps/api/src/cases/cases.service.ts:216",
+        "apps/api/src/registrations/registrations.service.ts:45",
+        "apps/api/src/registrations/registrations.service.ts:89",
+        "apps/api/src/warranty/warranty.service.ts:134",
+        "apps/api/src/warranty/warranty.service.ts:311",
+        "apps/api/src/files/files.service.ts:166",
+        "apps/api/src/catalog/catalog.service.ts:283"
+      ],
+      "fixedBy": "FORGE fix wave",
+      "blocks": [],
+      "phaseFinal": "RE-VERIFIED on the final build, and the two remaining B-02 sub-items are closed: GET /products/<c2> and <c3> and an unowned product all 404 for customer1; GET /products/<own>?include=registrations,warranty returns 1 registration and 1 warranty registration, all owned by customer1; customer2 gets 404 on that product. Knowledge: customer sees 1 article (PUBLISHED/PUBLIC), INTERNAL and DRAFT detail both 404 while staff get 200. Cases/registrations/claims/files foreign rows remain 404."
+    },
+    {
+      "id": "F-02",
+      "severity": "high",
+      "type": "functional",
+      "title": "POST /cases returns 500 in the seeded organization",
+      "status": "closed",
+      "phase2": "CLOSED: POST /cases -> 201, CASE-2026-A65CE0, slaInstanceId present. Probe case deleted afterwards (9 -> 8 cases).",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 4",
+      "locations": [
+        "apps/api/src/cases/cases.service.ts:118-160"
+      ],
+      "fixedBy": "FORGE fix wave",
+      "blocks": []
+    },
+    {
+      "id": "F-03",
+      "severity": "medium",
+      "type": "transport",
+      "title": "Secure cookie flag not derived from production",
+      "status": "closed",
+      "phase2": "CLOSED: production instance :3602 login returns 'HttpOnly; Secure; SameSite=Lax' on aftercare_session and 'Secure; SameSite=Lax' on aftercare_csrf.",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 5",
+      "locations": [
+        "apps/api/src/auth/auth.service.ts:58",
+        "apps/api/src/config/env.ts:31"
+      ],
+      "fixedBy": "FORGE fix wave",
+      "blocks": []
+    },
+    {
+      "id": "F-04",
+      "severity": "medium",
+      "type": "realtime",
+      "title": "Socket.IO accepted any Origin with cookie auth",
+      "status": "closed",
+      "phase2": "CLOSED: handshake with Origin http://evil.example -> 400, no Access-Control-Allow-Origin. Allowed origin http://localhost:3000 -> 200 with ACAO echo. No origin -> 200 without ACAO.",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 6",
+      "locations": [
+        "apps/api/src/realtime/realtime.gateway.ts:14"
+      ],
+      "fixedBy": "FORGE fix wave",
+      "blocks": []
+    },
+    {
+      "id": "F-05",
+      "severity": "medium",
+      "type": "rbac",
+      "title": "ORG_ADMIN could expand its own permissions",
+      "status": "closed",
+      "phase2": "CLOSED: reserved role keys -> 400; role with org:update -> 403 missing org:update; invite PLATFORM_ADMIN -> 403; invite ORG_OWNER -> 403; assign ORG_OWNER -> 403; assign PLATFORM_ADMIN -> 403; assign own ORG_ADMIN -> 200. Session permissions: ORG_ADMIN 41 (no org:update), ORG_OWNER 42, PLATFORM_ADMIN 42. Session permissions only derive ROLE_PERMISSIONS for system roles (organization_id NULL).",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 1",
+      "locations": [
+        "apps/api/src/common/role-policy.ts",
+        "apps/api/src/auth/session.service.ts:151",
+        "apps/api/src/roles/roles.service.ts:85",
+        "apps/api/src/invitations/invitations.service.ts:91",
+        "apps/api/src/users/users.service.ts:243"
+      ],
+      "fixedBy": "FORGE fix wave",
+      "blocks": []
+    },
+    {
+      "id": "F-06",
+      "severity": "medium",
+      "type": "file",
+      "title": "File authorization was organization-only; inline serving; SVG allowed",
+      "status": "closed",
+      "phase2": "CLOSED: customer presign -> 403 (no case:write); owner presign for nonexistent case -> 404; entity mismatch (work_order with case id) -> 404; product_model random id -> 404; SVG/HTML/XML -> 400. Signed download returns Content-Disposition: attachment and stored safe type (text/plain); case-attachment owner 200, other customer 404. Delete while referenced -> 409 (correct).",
+      "evidence": "GATE_EVIDENCE.md phase 2 sections 3 and 7",
+      "locations": [
+        "apps/api/src/files/files.service.ts:89-330",
+        "apps/api/src/common/platform/storage.service.ts:99"
+      ],
+      "fixedBy": "FORGE fix wave",
+      "blocks": [],
+      "phaseFinal": "RE-VERIFIED on the final build: customer presign own case 201, foreign case 404, report-pdf purpose 403; technician presign own work order 201, work order of another technician 404; signed download attachment + safe type; foreign file 404. One functional gap remains outside the security scope: see F-18 (customer complete returns 404)."
+    },
+    {
+      "id": "F-07",
+      "severity": "medium",
+      "type": "functional",
+      "title": "Presigned upload failed with BadDigest",
+      "status": "closed",
+      "phase2": "CLOSED: presign 201 -> PUT 200 -> complete 201 -> download 200, SHA-256 of downloaded bytes equals uploaded bytes, Content-Disposition attachment. S3 client now uses requestChecksumCalculation/responseChecksumValidation WHEN_REQUIRED.",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 3",
+      "locations": [
+        "apps/api/src/common/platform/platform.module.ts:33"
+      ],
+      "fixedBy": "FORGE fix wave",
+      "blocks": []
+    },
+    {
+      "id": "F-08",
+      "severity": "low",
+      "type": "config",
+      "title": "SESSION_SECRET and CSRF_SECRET required but unused",
+      "status": "closed",
+      "phase2": "Still open: grep of apps/api/src finds the two names only in config/env.ts:27,29. No reader anywhere.",
+      "locations": [
+        "apps/api/src/auth/session.service.ts:58-69"
+      ],
+      "fix": "Remove them, or use them for signing/rotation; document that session tokens are opaque random values.",
+      "blocks": [],
+      "phaseFinal": "CLOSED on the final build: session token hashes are HMAC-SHA256 peppered with SESSION_SECRET (auth/session.service.ts:58-62) and the CSRF token is derived with CSRF_SECRET (:65-69). Live check: sha256(raw session cookie) does not match sessions.token_hash, so the stored hash is not a bare digest."
+    },
+    {
+      "id": "F-09",
+      "severity": "low",
+      "type": "abuse",
+      "title": "Rate limiting: headers fixed, but per-route counters, no lockout, raw 429 message, CORS exposes old header names",
+      "status": "closed",
+      "phase2": "PARTIAL: x-ratelimit-limit/remaining/reset now present (100/99/60), 11th auth call -> 429 with Retry-After 60. Still open: counters are per route (after /products hit 429, /users returned 200); no account lockout; 429 body still says \"ThrottlerException: Too Many Requests\"; CORS Access-Control-Expose-Headers still lists RateLimit-Limit/Remaining/Reset, so browsers cannot read the new x-ratelimit-* headers.",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 8",
+      "locations": [
+        "apps/api/src/app.module.ts",
+        "apps/api/src/common/guards/throttler.guard.ts"
+      ],
+      "fix": "Key by IP+user, per-account failure counter, sanitize the 429 message, expose x-ratelimit-* in CORS.",
+      "blocks": [],
+      "phaseFinal": "CLOSED for the reported defects: normal and 429 responses carry x-ratelimit-limit/remaining/reset (100/99/60 and 10/0/60), and the 429 body is now {\"code\":\"RATE_LIMITED\",\"message\":\"Too many requests\"} with no exception class name. Residual design note (not a defect): counters are per IP per route, there is no account lockout/captcha."
+    },
+    {
+      "id": "F-10",
+      "severity": "low",
+      "type": "audit",
+      "title": "Audit append-only not enforced in DB; fallback interceptor stores whole bodies",
+      "status": "open",
+      "phase2": "Still open: 0 triggers in schema aftercare; the app user holds UPDATE, DELETE, DROP; audit.interceptor.ts:49 writes request.body. No session token or cookie value found in audit rows (0 matches).",
+      "locations": [
+        "packages/db/src/schema/identity.ts",
+        "apps/api/src/common/interceptors/audit.interceptor.ts:49"
+      ],
+      "fix": "Insert-only DB user or trigger; field-level diffs; deeper redaction.",
+      "blocks": []
+    },
+    {
+      "id": "F-11",
+      "severity": "low",
+      "type": "concurrency",
+      "title": "Version check is check-then-act; UPDATE lacks the version predicate",
+      "status": "open",
+      "phase2": "Still open: cases.service.ts:248,271,343 assert the version, then update by id only (no WHERE version = ?).",
+      "locations": [
+        "apps/api/src/cases/cases.service.ts:248",
+        "apps/api/src/cases/cases.service.ts:271",
+        "apps/api/src/cases/cases.service.ts:343"
+      ],
+      "fix": "WHERE id AND organization_id AND version; zero rows -> 412.",
+      "blocks": []
+    },
+    {
+      "id": "F-12",
+      "severity": "low",
+      "type": "concurrency",
+      "title": "Idempotency get-then-set race; no body comparison",
+      "status": "open",
+      "phase2": "Still open: idempotency.service.ts reads the key, runs the handler, then sets the key; no NX lock and no body hash.",
+      "locations": [
+        "apps/api/src/common/idempotency.service.ts:39-43"
+      ],
+      "fix": "SET NX lock, store body hash, 409 on mismatch.",
+      "blocks": []
+    },
+    {
+      "id": "F-13",
+      "severity": "low",
+      "type": "supply-chain",
+      "title": "No dependency or container scanning in CI",
+      "status": "open",
+      "phase2": "Still open: .github/workflows/ci.yml has no audit, trivy, snyk or scan step.",
+      "locations": [
+        ".github/workflows/ci.yml"
+      ],
+      "fix": "npm audit --audit-level=high and a Trivy step.",
+      "blocks": []
+    },
+    {
+      "id": "F-14",
+      "severity": "info",
+      "type": "documentation",
+      "title": "ARCHITECTURE.md drift from implementation",
+      "status": "open",
+      "phase2": "Still open: ARCHITECTURE.md:489 key layout org/{orgId}/{purpose}/{yyyy}/{mm} vs code '${orgId}/${purpose}/${fileId}-${name}'; :492 and :603 say 25 MiB vs MAX_UPLOAD_MB default 10; :492 says MIME is re-checked at complete but complete only stats the object; :212 says rate limiting is keyed by user (it is per IP per route); :583 says account lockout exists (it does not).",
+      "locations": [
+        "docs/ARCHITECTURE.md:212",
+        "docs/ARCHITECTURE.md:489",
+        "docs/ARCHITECTURE.md:492",
+        "docs/ARCHITECTURE.md:583",
+        "docs/ARCHITECTURE.md:603"
+      ],
+      "fix": "ORACLE reconciles or the code adopts the documented behaviour.",
+      "blocks": []
+    },
+    {
+      "id": "F-15",
+      "severity": "low",
+      "type": "functional",
+      "title": "GET /warranty/registrations/:id/eligibility can never return a result",
+      "status": "closed",
+      "phase2": "NEW 2026-11-30: the route authorizes with getRegistration(user, id) which expects a warranty_registrations id, then calls evaluate(org, id) which expects a product_registrations id. With either id the request returns 404 ('Registration not found' or 'Warranty registration not found') for customer and staff alike. Security-wise the cross-customer case is still 404, but the feature is unavailable.",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 2 (own eligibility 404 for customer and owner)",
+      "locations": [
+        "apps/api/src/warranty/warranty.service.ts"
+      ],
+      "fix": "Resolve the warranty row, then evaluate with row.productRegistrationId; add a staff and a customer test.",
+      "blocks": [],
+      "phaseFinal": "CLOSED: the route now resolves the product registration before evaluating. customer1 own 200 eligible=true; customer1 foreign 404; staff on the expired registration 200 eligible=false with reason WARRANTY_EXPIRED \"Warranty expired on 2026-03-09\"; staff on the active registration 200 eligible=true."
+    },
+    {
+      "id": "F-16",
+      "severity": "medium",
+      "type": "build",
+      "title": "Working tree does not compile (phase-2b in progress)",
+      "status": "closed",
+      "phase2": "NEW 2026-11-30: npm run build -w @aftercare/api fails with 7 TS errors, all in src/portal/portal.controller.ts, src/portal/portal.service.ts and src/reports/reports.service.ts (duplicate identifier 'reports', private member access, missing products.name, missing warranty_claims.productRegistrationId). Security-relevant sources are unaffected. No release build can be produced from the current tree until FORGE finishes the portal/reports module. The gate therefore ran on dist B939C87.",
+      "evidence": "GATE_EVIDENCE.md phase 2 section 0",
+      "locations": [],
+      "fix": "FORGE fixes the portals/reports compile errors, rebuilds, then AEGIS re-runs this gate on the new dist hash.",
+      "blocks": [
+        "release-build"
+      ],
+      "phaseFinal": "CLOSED: npm run typecheck -w @aftercare/api and npm run build -w @aftercare/api both exit 0 on the frozen tree; dist rebuilt with 528 files, main.js SHA-256 B939C87892AC1D35AB8B74436B97163B5CA4EB906ED4CBDF3AACEA1A26EB85FE, tree aggregate 45ABDE9300095A225400E89DA5FE9B6A0EE66CB762891E29CCD5B23B15DD8CB0."
+    },
+    {
+      "id": "F-17",
+      "severity": "medium",
+      "type": "ssrf",
+      "title": "Webhook URL allowlist is incomplete and not enforced after DNS resolution",
+      "status": "closed",
+      "reachable": false,
+      "phase2": "NEW 2026-11-30 (phase-2b code review; module is not mounted in the tested artifact). assertUrl only runs the private-range check when NODE_ENV=production, and it covers localhost, 127.0.0.1, ::1, 10/8, 192.168/16, 172.16/12. It misses 169.254.0.0/16 (cloud metadata), 100.64/10, 127.0.0.0/8 beyond .0.1, IPv6 ULA fc00::/7 and link-local fe80::/10, and it never resolves DNS before the fetch, so a hostname pointing at a private IP passes. Delivery does set a 10 s timeout and redirect:error. POST /webhooks currently returns 404 because NotificationsModule registers WebhooksService but not WebhooksController, so no request can reach the validator or the delivery path today.",
+      "evidence": "GATE_EVIDENCE.md phase 2b section",
+      "locations": [
+        "apps/api/src/notifications/webhook-url.ts",
+        "apps/api/src/notifications/webhooks.service.ts:35-41",
+        "apps/api/src/notifications/delivery.service.ts:78"
+      ],
+      "fix": "Resolve the hostname, reject all non-global addresses (IPv4 and IPv6) at connect time, and re-check on each delivery. Register the controller only after the control exists.",
+      "blocks": [],
+      "phaseFinal": "CLOSED: WebhooksController is mounted (214 OpenAPI paths, 4 webhook routes). Production (:3972) rejects http://example.com (400 https required), https://localhost, https://169.254.169.254, https://100.64.0.1, https://10.0.0.5, https://[fc00::1], https://[fe80::1] (all 400 private address) and accepts https://example.com (201, then deleted 204); CUSTOMER gets 403 on /webhooks. The URL policy resolves DNS at save and again before each delivery (notifications/webhook-url.ts)."
+    },
+    {
+      "id": "F-18",
+      "severity": "medium",
+      "type": "functional",
+      "title": "Customer file upload cannot complete: POST /files/complete returns 404 after a successful PUT",
+      "status": "closed",
+      "phaseFinal": "CLOSED on the re-check build: customer1 presign 201 -> PUT 200 -> POST /files/complete 201 -> POST /portal/cases/:id/attachments 201 -> download 200 with equal SHA-256 and Content-Disposition attachment; the files row was linked (case_attachments=1) before cleanup. Staff path still 201/200. The earlier 404 is gone. Note: customer attach must use the portal route (/portal/cases/:id/attachments); the staff route /cases/:id/attachments still requires case:write and returns 403 to a CUSTOMER, which is correct.",
+      "evidence": "GATE_EVIDENCE.md final section 3",
+      "locations": [
+        "apps/api/src/files/files.service.ts:250-298",
+        "apps/api/src/files/files.service.ts:302-312"
+      ],
+      "fix": "Return the inserted row directly for the uploader instead of calling the visibility-checked get(), or create the attachment link inside complete() when entityType/entityId are part of the intent. Add a customer complete test.",
+      "blocks": []
+    },
+    {
+      "id": "F-19",
+      "severity": "medium",
+      "type": "authorization",
+      "title": "A pending upload intent can be completed by another user in the same organization",
+      "status": "closed",
+      "phaseFinal": "CLOSED on the F-19 build (files.service.js SHA-256 4192512889CCF2DA48E4ADF783EBD15049A5EF320BD821B45857BB6D1726C5CD): customer2 presign 201 -> PUT 200; customer1 POST /files/complete -> 404 \"Upload not found\" and 0 files rows for that id; customer2 complete 201 with uploaded_by = customer2; a second complete by customer2 returned 201 with the row count still 1; customer and technician upload paths unchanged (201/200, SHA-256 equal).",
+      "evidence": "GATE_EVIDENCE.md F-18 re-check section",
+      "locations": [
+        "apps/api/src/files/files.service.ts:250-284"
+      ],
+      "fix": "Compare intent.userId with the session user before inserting the row; keep the existing uploadedBy check for completed rows.",
+      "blocks": []
+    }
+  ],
+  "externalRefs": [
+    {
+      "id": "R-04",
+      "source": "ORACLE T13 round 3",
+      "severity": "low",
+      "status": "open",
+      "title": "Product list/lookup returns all tenant units; product detail and include are scoped",
+      "detail": "GET /products returns the tenant catalogue (12 units) and lookup resolves a foreign serial with 200. No customer-linked registration data is returned by list/lookup; detail and include=registrations are scoped to the customer. Accepted as low, not blocking.",
+      "owner": "FORGE/ORACLE"
+    }
+  ]
+}

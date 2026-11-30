@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<title>AFTERCARE — design direction v2</title>
+<style>
+@font-face{font-family:'Instrument Sans';src:url('fonts/instrument-sans-latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('fonts/instrument-serif-latin.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-400-latin.woff2') format('woff2');font-weight:400;font-display:swap}
+
+:root{
+  --paper:#F6F4EF; --surface:#FFFFFF; --sunken:#EFECE4;
+  --ink:#191917; --ink2:#4F4E49; --muted:#7B7972;
+  --line:#E2DED4; --line2:#CEC9BC;
+  --rail:#171614; --rail2:#242220; --rail-ink:#F2F0E9; --rail-muted:#98958B;
+  --ember:#B0471F; --ember-hover:#953A18; --ember-soft:#F3E4DA;
+  --ok:#2E6B4F; --warn:#8A5A12; --danger:#9E2F29;
+  --sans:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --r:4px; --r2:6px;
+  --shadow:0 1px 2px rgba(25,25,23,.06);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/20px var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+h1,h2,h3,p,ol,ul{margin:0}
+ol,ul{list-style:none;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.hair{border-top:1px solid var(--line)}
+
+/* prototype chrome */
+.proto{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:24px;height:48px;padding:0 24px;background:#111110;color:#EDEAE2;font-size:12px;letter-spacing:0}
+.proto .mark{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.proto nav{display:flex;gap:20px;margin-left:auto}
+.proto nav a{color:#B9B5AA}
+.proto nav a:hover{color:#fff}
+.proto .tag{color:#8E8A80;margin-left:20px}
+.screen-label{display:flex;align-items:baseline;gap:12px;max-width:1440px;margin:0 auto;padding:40px 32px 16px}
+.screen-label b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--ember)}
+.screen-label span{font-size:13px;color:var(--ink2)}
+.screen-label em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted)}
+
+/* ============ 01 SIGN IN ============ */
+.login{display:grid;grid-template-columns:minmax(520px,1.04fr) minmax(0,1fr);min-height:820px;background:var(--paper);border-top:1px solid var(--line)}
+.login-form{padding:0 56px;display:flex;flex-direction:column}
+.login-brand{display:flex;align-items:center;gap:10px;height:88px}
+.login-brand .word{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.login-brand .org{margin-left:auto;font-size:12px;color:var(--muted)}
+.login-box{width:100%;max-width:376px;margin:auto;padding:24px 0 56px}
+.login-box .orgline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.login-box .orgline i{width:6px;height:6px;background:var(--ink2);display:block}
+.login-box h1{font-family:var(--serif);font-weight:400;font-size:38px;line-height:46px;letter-spacing:-.02em;margin:18px 0 8px}
+.login-box .sub{font-size:14px;line-height:22px;color:var(--ink2);margin-bottom:32px;max-width:32ch}
+.field{margin-bottom:20px}
+.field .row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.field label{font-size:13px;font-weight:500;color:var(--ink)}
+.field .req{font-size:12px;color:var(--muted);margin-left:6px;font-weight:400}
+.field .link{font-size:12px;color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
+.control{width:100%;height:44px;border:1px solid var(--line2);border-radius:var(--r);background:var(--surface);padding:0 12px;font:400 14px/20px var(--sans);color:var(--ink)}
+.control::placeholder{color:#9A978D}
+.control:hover{border-color:#B5B0A3}
+.control:focus{outline:none;border-color:var(--ember);box-shadow:0 0 0 2px rgba(176,71,31,.18)}
+.pass{position:relative}
+.pass .toggle{position:absolute;right:4px;top:4px;height:36px;padding:0 10px;border:0;background:transparent;color:var(--ink2);font-size:12px;cursor:pointer;border-radius:3px}
+.pass .toggle:hover{background:var(--sunken);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:var(--r);border:1px solid transparent;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.btn-primary{background:var(--ember);color:#fff}
+.btn-primary:hover{background:var(--ember-hover)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-secondary{background:var(--surface);border-color:var(--line2);color:var(--ink)}
+.btn-secondary:hover{background:var(--sunken);border-color:#B5B0A3}
+.btn-quiet{background:transparent;color:var(--ink2);padding:0 10px}
+.btn-quiet:hover{background:var(--sunken);color:var(--ink)}
+.btn-block{width:100%}
+.login-box .submit{margin-top:4px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:20px 0}
+.or::before,.or::after{content:"";height:1px;background:var(--line);flex:1}
+.login-foot{margin-top:28px;font-size:12px;line-height:18px;color:var(--muted);max-width:36ch}
+.login-foot a{color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
+.login-note{margin-top:auto;padding:0 0 28px;display:flex;gap:16px;font-size:12px;color:var(--muted)}
+
+/* record panel */
+.login-record{background:var(--rail);color:var(--rail-ink);padding:56px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.login-record .panel-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--rail-muted);margin-bottom:36px}
+.record-card{background:#FBFAF6;color:var(--ink);border-radius:var(--r2);box-shadow:0 18px 40px rgba(0,0,0,.28);max-width:520px;padding:28px 28px 24px;border-left:3px solid var(--ember)}
+.record-card .top{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.record-card .top b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--ink2)}
+.record-card h2{font-family:var(--serif);font-weight:400;font-size:28px;line-height:34px;letter-spacing:-.01em;margin:12px 0 6px}
+.record-card .who{font-size:13px;color:var(--ink2)}
+.record-card .state{display:flex;align-items:center;gap:8px;margin:18px 0 20px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:3px;font-size:12px;font-weight:500;line-height:1}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip-info{background:#E8EEF3;color:#2F5D7C}
+.chip-warn{background:#F6EBD8;color:var(--warn)}
+.chip-danger{background:#F6E3E1;color:var(--danger)}
+.chip-ok{background:#E5F0E9;color:var(--ok)}
+.chip-neutral{background:#EDEAE2;color:var(--ink2)}
+.record-card .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:4px 0 20px;position:relative}
+.record-card .steps::before{content:"";position:absolute;left:6px;right:22px;top:7px;height:1px;background:var(--line2)}
+.record-card .step{position:relative;padding-top:22px}
+.record-card .step::before{content:"";position:absolute;top:3px;left:0;width:9px;height:9px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line2)}
+.record-card .step.done::before{background:var(--ink);border-color:var(--ink)}
+.record-card .step.now::before{background:var(--ember);border-color:var(--ember);box-shadow:0 0 0 3px var(--ember-soft)}
+.record-card .step span{display:block;font-size:12px;color:var(--ink2)}
+.record-card .step em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px}
+.record-card .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
+.record-card .foot b{font-weight:500;color:var(--ink2)}
+.record-caption{max-width:520px;margin-top:22px;font-size:12px;line-height:19px;color:var(--rail-muted)}
+
+/* ============ APP SHELL ============ */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:820px;background:var(--surface);border-top:1px solid var(--line)}
+.rail{background:var(--rail);color:var(--rail-ink);display:flex;flex-direction:column;padding:0 12px 16px}
+.rail .brand{display:flex;align-items:center;gap:9px;height:56px;padding:0 8px;color:#fff}
+.rail .brand span{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.rail .org{padding:0 8px 18px;font-size:11px;color:var(--rail-muted)}
+.rail .group{margin:10px 0 4px;padding:0 8px;font-size:11px;color:#9A968C}
+.rail a.item{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:3px;color:#D9D6CD;font-size:13px;position:relative}
+.rail a.item:hover{background:var(--rail2);color:#fff}
+.rail a.item[aria-current]{background:var(--rail2);color:#fff}
+.rail a.item[aria-current]::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;background:var(--ember)}
+.rail a.item .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--rail-muted)}
+.rail a.item[aria-current] .n{color:#fff}
+.rail .foot{margin-top:auto;border-top:1px solid #2C2A26;padding-top:12px;display:flex;align-items:center;gap:10px}
+.avatar{width:28px;height:28px;border-radius:50%;background:#3B3833;color:#EDEAE2;display:grid;place-items:center;font-size:11px;font-weight:600;flex:0 0 auto}
+.rail .foot .who{font-size:12px;line-height:16px;color:#EDEAE2}
+.rail .foot .role{font-size:11px;color:var(--rail-muted)}
+.rail .foot a{margin-left:auto;color:var(--rail-muted);font-size:11px}
+
+.topbar{height:56px;display:flex;align-items:center;gap:16px;padding:0 32px;border-bottom:1px solid var(--line);background:var(--surface)}
+.crumb{font-size:12px;color:var(--muted)}
+.crumb b{font-weight:500;color:var(--ink2)}
+.topbar .search{margin-left:auto;display:flex;align-items:center;gap:8px;width:240px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:3px;color:var(--muted);font-size:12px;background:var(--paper)}
+.topbar .search kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-radius:2px;padding:1px 4px;margin-left:auto;color:var(--ink2)}
+.topbar .icon-btn{width:32px;height:32px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink2);border-radius:3px;cursor:pointer}
+.topbar .icon-btn:hover{background:var(--sunken);color:var(--ink)}
+.topbar .user{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.topbar .user .avatar{background:var(--sunken);color:var(--ink2)}
+
+.page{padding:28px 32px 40px;max-width:1240px}
+.page-head{display:flex;align-items:flex-end;gap:24px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+.page-head .date{font-size:12px;color:var(--muted)}
+.page-head h1{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.page-head .meta{font-size:12px;color:var(--muted);margin-top:6px}
+.page-head .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn-sm{height:32px;padding:0 12px;font-size:13px}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:40px;margin-top:28px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+.sec-head h2{font-size:13px;font-weight:600;letter-spacing:0}
+.sec-head a{font-size:12px;color:var(--ink2)}
+.sec-head a:hover{color:var(--ember)}
+.queue{margin-top:4px}
+.queue li{border-top:1px solid var(--line)}
+.queue-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.queue-foot a{color:var(--ink2)}
+.queue-foot a:hover{color:var(--ember)}
+.queue a{display:grid;grid-template-columns:26px minmax(0,1fr) 132px;gap:16px;align-items:center;padding:14px 8px 14px 0;color:inherit}
+.queue a:hover{background:#FBFAF7}
+.queue .idx{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.queue .t{display:block;font-size:14px;font-weight:500;line-height:20px}
+.queue .why{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.queue .id{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
+.queue .due{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink2)}
+.queue .due.hot{color:var(--danger)}
+
+.side h2{font-size:13px;font-weight:600;margin-bottom:6px}
+.today li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:18px}
+.today .time{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:1px}
+.today .wo{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.load{margin-top:32px}
+.load table{width:100%;border-collapse:collapse;font-size:13px}
+.load th{text-align:left;font-weight:400;font-size:12px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line)}
+.load td{padding:10px 0;border-bottom:1px solid var(--line)}
+.load td:last-child{text-align:right;font-family:var(--mono);font-size:13px}
+.load tr:last-child td{border-bottom:0}
+.load .up{color:var(--danger)}
+.load .flat{color:var(--ink2)}
+
+/* case */
+.case-head{display:flex;align-items:flex-start;gap:24px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+.case-head .back{font-size:12px;color:var(--muted)}
+.case-head h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:38px;letter-spacing:-.01em;margin:6px 0 8px;max-width:32ch}
+.case-head .chips{display:flex;gap:6px;align-items:center}
+.case-head .meta{font-size:12px;color:var(--muted);margin-top:10px}
+.case-head .actions{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:168px}
+.spine{display:grid;grid-template-columns:repeat(5,1fr);position:relative;margin:24px 0 0;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.spine::before{content:"";position:absolute;left:5px;right:40px;top:5px;height:1px;background:var(--line2)}
+.spine .step{position:relative;padding-top:20px}
+.spine .step::before{content:"";position:absolute;top:1px;left:0;width:9px;height:9px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line2)}
+.spine .step.done::before{background:var(--ink);border-color:var(--ink)}
+.spine .step.now::before{background:var(--ember);border-color:var(--ember);box-shadow:0 0 0 3px var(--ember-soft)}
+.spine .step b{display:block;font-size:12px;font-weight:500;color:var(--ink2)}
+.spine .step em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px}
+.case-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;margin-top:28px}
+.tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:13px;line-height:20px}
+.tl li:first-child{border-top:0}
+.tl .when{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:2px}
+.tl b{font-weight:500}
+.tl .sub{color:var(--muted);display:block;margin-top:2px}
+.composer{margin-top:16px;border:1px solid var(--line);border-radius:var(--r2);padding:12px;background:#FBFAF7}
+.composer textarea{width:100%;min-height:64px;border:0;background:transparent;resize:vertical;font:400 13px/20px var(--sans);color:var(--ink);outline:none}
+.composer .row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.composer .hint{font-size:11px;color:var(--muted);margin-right:auto}
+.inspector .block{padding:14px 0;border-top:1px solid var(--line)}
+.inspector .block:first-child{border-top:0;padding-top:0}
+.inspector .k{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
+.inspector .v{font-size:13px;line-height:20px}
+.inspector .v.mono{font-size:12px}
+.inspector .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.tracker{height:4px;background:var(--sunken);border-radius:2px;margin-top:8px;overflow:hidden}
+.tracker i{display:block;height:100%;width:68%;background:var(--ember)}
+.inspector .next-unused{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.inspector .next .btn{width:100%}
+.inspector .next .btn + .btn{margin-top:8px}
+
+/* foot */
+.screen-foot{max-width:1440px;margin:0 auto;padding:14px 32px 40px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.proto-foot{border-top:1px solid var(--line);padding:28px 32px 48px;font-size:12px;color:var(--muted);max-width:1440px;margin:24px auto 0}
+
+@media (max-width:1100px){
+  .login{grid-template-columns:1fr}
+  .login-record{display:none}
+  .login-form{padding:0 32px}
+  .app{grid-template-columns:64px minmax(0,1fr)}
+  .rail{padding:0 8px 16px;align-items:center}
+  .rail .brand span,.rail .org,.rail .group,.rail a.item span,.rail .foot .who,.rail .foot .role,.rail .foot a,.rail .org{display:none}
+  .rail a.item{justify-content:center;padding:0;width:40px}
+  .rail .brand{justify-content:center;padding:0}
+  .dash{grid-template-columns:1fr;gap:32px}
+  .case-body{grid-template-columns:1fr}
+  .page,.case-page{padding:24px}
+}
+@media (max-width:720px){
+  .proto{gap:12px;padding:0 16px}
+  .proto nav{gap:12px}
+  .proto .tag{display:none}
+  .screen-label{padding:28px 16px 12px}
+  .screen-label em{display:none}
+  .login-form{padding:0 20px}
+  .login-box h1{font-size:34px;line-height:38px}
+  .login-brand .org{display:none}
+  .app{grid-template-columns:1fr}
+  .rail{display:none}
+  .topbar{padding:0 16px}
+  .topbar .search{display:none}
+  .topbar .uname{display:none}
+  .page,.case-page{padding:20px 16px 32px}
+  .page-head{flex-wrap:wrap;gap:12px}
+  .page-head .actions{margin-left:0;width:100%}
+  .queue a{grid-template-columns:22px minmax(0,1fr) 84px;gap:10px}
+  .queue .right{display:none}
+  .case-head{flex-wrap:wrap}
+  .case-head h1{font-size:26px;line-height:32px}
+  .case-head .actions{margin-left:0;width:100%;flex-direction:row}
+  .case-head .actions .btn{flex:1}
+  .spine{grid-template-columns:repeat(5,1fr);gap:0}
+  .spine .step b{font-size:11px}
+  .spine .step em{font-size:10px}
+  .tl li{grid-template-columns:1fr;gap:2px}
+  .screen-foot{flex-direction:column;gap:6px;padding:12px 16px 32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="proto">
+  <span class="mark">
+    <svg width="18" height="18" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="#B0471F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27 L16 6 L27 27"/><path d="M8.9 19.5 L31.5 19.5"/></g></svg>
+    AFTERCARE
+  </span>
+  <nav aria-label="Prototype screens">
+    <a href="#login">01 Sign in</a>
+    <a href="#ops">02 Operations</a>
+    <a href="#case">03 Case record</a>
+  </nav>
+  <span class="tag">Design direction v2 · demo data</span>
+</header>
+
+<main>
+  <!-- ================= 01 SIGN IN ================= -->
+  <div class="screen-label" id="login"><b>01</b><span>Sign in</span><em>1440 × 820</em></div>
+  <section class="login" aria-labelledby="login-title">
+    <div class="login-form">
+      <div class="login-brand">
+        <svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="#B0471F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27 L16 6 L27 27"/><path d="M8.9 19.5 L31.5 19.5"/></g></svg>
+        <span class="word">aftercare</span>
+        <span class="org">Meridian Home Services</span>
+      </div>
+
+      <div class="login-box">
+        <p class="orgline"><i aria-hidden="true"></i>Meridian Home Services</p>
+        <h1 id="login-title">Sign in</h1>
+        <p class="sub">Continue to the service record for your team.</p>
+
+        <form action="#" method="post">
+          <div class="field">
+            <div class="row"><label for="email">Email address<span class="req">Required</span></label></div>
+            <input class="control" id="email" type="email" autocomplete="username" placeholder="you@meridian.test" required>
+          </div>
+          <div class="field">
+            <div class="row"><label for="password">Password<span class="req">Required</span></label><a class="link" href="#">Forgot password?</a></div>
+            <div class="pass">
+              <input class="control" id="password" type="password" autocomplete="current-password" placeholder="Your password" required style="padding-right:76px">
+              <button class="toggle" type="button" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block submit" type="submit">Sign in</button>
+          <div class="or">or</div>
+          <a class="btn btn-secondary btn-block" href="#">Create an organisation</a>
+        </form>
+
+        <p class="login-foot">Sessions end after 30 minutes of inactivity. Need access? Contact your organisation admin.</p>
+      </div>
+
+      <div class="login-note">
+        <span>Aftercare 2026</span>
+        <span>Service, on the record</span>
+      </div>
+    </div>
+
+    <aside class="login-record" aria-label="Example service record">
+      <div class="panel-top">
+        <span>Service record</span>
+        <span>Example record</span>
+      </div>
+
+      <article class="record-card">
+        <div class="top"><span>Case</span><b>CS-2026-0002</b><span style="margin-left:auto">Open</span></div>
+        <h2>Water leaking from indoor unit</h2>
+        <p class="who">Suda Jaidee · Mitsubishi MS-JP13 · SN-8842-0193</p>
+        <div class="state">
+          <span class="chip chip-info"><i class="dot"></i>Triaged</span>
+          <span class="chip chip-warn"><i class="dot"></i>Due in 2h 10m</span>
+        </div>
+        <div class="steps" aria-label="Record progress">
+          <div class="step done"><span>Reported</span><em>09:12</em></div>
+          <div class="step done"><span>Triaged</span><em>09:40</em></div>
+          <div class="step now"><span>Visit</span><em>14:00</em></div>
+          <div class="step"><span>Report</span><em>—</em></div>
+        </div>
+        <div class="foot">
+          <span>Technician <b>Wichai Thongsuk</b></span>
+          <span class="mono">WO-2026-0006</span>
+        </div>
+      </article>
+
+      <p class="record-caption">Every case carries its own record: who reported it, who owns it, what was promised, and what was signed off.</p>
+    </aside>
+  </section>
+  <div class="screen-foot"><span>Sign in</span><span>Form 376 · 44px controls · one primary action</span></div>
+
+  <!-- ================= 02 OPERATIONS ================= -->
+  <div class="screen-label" id="ops"><b>02</b><span>Operations · today</span><em>1440 × 820</em></div>
+  <section class="app" aria-labelledby="ops-title">
+    <aside class="rail" aria-label="Primary">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="#B0471F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27 L16 6 L27 27"/><path d="M8.9 19.5 L31.5 19.5"/></g></svg>
+        <span>aftercare</span>
+      </div>
+      <div class="org">Meridian Home Services</div>
+      <div class="group">Operations</div>
+      <a class="item" href="#" aria-current="page"><span>Today</span><span class="n">5</span></a>
+      <a class="item" href="#"><span>Cases</span><span class="n">8</span></a>
+      <a class="item" href="#"><span>Work orders</span><span class="n">31</span></a>
+      <a class="item" href="#"><span>Dispatch</span><span class="n">4</span></a>
+      <div class="group">Record</div>
+      <a class="item" href="#"><span>Products</span></a>
+      <a class="item" href="#"><span>Warranty</span><span class="n">4</span></a>
+      <a class="item" href="#"><span>Inventory</span><span class="n">12</span></a>
+      <a class="item" href="#"><span>Knowledge</span></a>
+      <div class="group">Business</div>
+      <a class="item" href="#"><span>Reports</span></a>
+      <a class="item" href="#"><span>Audit log</span></a>
+      <a class="item" href="#"><span>Settings</span></a>
+      <div class="foot">
+        <span class="avatar">AS</span>
+        <div><div class="who">Anan Srisuk</div><div class="role">Operations lead</div></div>
+        <a href="#">Sign out</a>
+      </div>
+    </aside>
+
+    <div>
+      <div class="topbar">
+        <span class="crumb">Operations <b>/ Today</b></span>
+        <span class="search" role="search">Search cases, products, people <kbd>⌘K</kbd></span>
+        <button class="icon-btn" type="button" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+        <span class="user"><span class="avatar" style="width:26px;height:26px">AS</span> <span class="uname">Anan Srisuk</span></span>
+      </div>
+
+      <div class="page">
+        <header class="page-head">
+          <div>
+            <div class="date">Monday 30 November</div>
+            <h1 id="ops-title">Operations</h1>
+            <p class="meta">8 open cases · 3 breaches · 31 work orders · updated 14:32</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="#">Export</a>
+            <a class="btn btn-primary btn-sm" href="#">New case</a>
+          </div>
+        </header>
+
+        <div class="dash">
+          <div>
+            <div class="sec-head"><h2>Needs a decision</h2><a href="#">Open inbox</a></div>
+            <ol class="queue">
+              <li><a href="#">
+                <span class="idx">01</span>
+                <span><span class="t">Water leaking from indoor unit</span><span class="why">Customer reports water on the floor. No visit booked.</span><span class="id">CASE-2026-0002</span></span>
+                <span class="due hot">2h 10m</span>
+              </a></li>
+              <li><a href="#">
+                <span class="idx">02</span>
+                <span><span class="t">Compressor trips the breaker</span><span class="why">Waiting on parts since Friday. Customer called twice.</span><span class="id">CASE-2026-0005</span></span>
+                <span class="due">4h 00m</span>
+              </a></li>
+              <li><a href="#">
+                <span class="idx">03</span>
+                <span><span class="t">Error code U4 on wall controller</span><span class="why">Triaged three hours ago, unassigned.</span><span class="id">CASE-2026-0004</span></span>
+                <span class="due">6h 00m</span>
+              </a></li>
+              <li><a href="#">
+                <span class="idx">04</span>
+                <span><span class="t">Annual maintenance visit completed</span><span class="why">Report waiting for customer sign-off.</span><span class="id">CASE-2026-0008</span></span>
+                <span class="due">Today</span>
+              </a></li>
+              <li><a href="#">
+                <span class="idx">05</span>
+                <span><span class="t">VRF installation incomplete at new office</span><span class="why">Inspection booked for 15:00 with Malee T.</span><span class="id">CASE-2026-0006</span></span>
+                <span class="due">Wed</span>
+              </a></li>
+            </ol>
+            <p class="queue-foot"><span>5 of 8 open cases &middot; 3 breached this week</span><a href="#">View all cases</a></p>
+          </div>
+
+          <div class="side">
+            <div class="sec-head"><h2>Today</h2><a href="#">Dispatch</a></div>
+            <ul class="today">
+              <li><span class="time">12:00</span><span>Clear condensate drain<span class="wo">WO-2026-0006 · Wichai T.</span></span></li>
+              <li><span class="time">14:00</span><span>Visit: water leak<span class="wo">WO-2026-0002 · Wichai T.</span></span></li>
+              <li><span class="time">15:00</span><span>VRF commissioning<span class="wo">WO-2026-0004 · Malee T.</span></span></li>
+              <li><span class="time">16:30</span><span>Inspection<span class="wo">WO-2026-0007 · Krit P.</span></span></li>
+            </ul>
+
+            <div class="load">
+              <h2>Load, last 30 days</h2>
+              <table>
+                <thead><tr><th scope="col">Measure</th><th scope="col" style="text-align:right">Value</th></tr></thead>
+                <tbody>
+                  <tr><td>First-time fix</td><td class="flat">71%</td></tr>
+                  <tr><td>Mean repair</td><td class="flat">5h 05m</td></tr>
+                  <tr><td>SLA breaches</td><td class="up">3 of 8</td></tr>
+                  <tr><td>Low stock lines</td><td class="up">12</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="screen-foot"><span>Operations</span><span>One decision list · one schedule · numbers that come from the ledger</span></div>
+
+  <!-- ================= 03 CASE RECORD ================= -->
+  <div class="screen-label" id="case"><b>03</b><span>Case record</span><em>1440 × 820</em></div>
+  <section class="app" aria-labelledby="case-title">
+    <aside class="rail" aria-label="Primary">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="#B0471F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27 L16 6 L27 27"/><path d="M8.9 19.5 L31.5 19.5"/></g></svg>
+        <span>aftercare</span>
+      </div>
+      <div class="org">Meridian Home Services</div>
+      <div class="group">Operations</div>
+      <a class="item" href="#"><span>Today</span><span class="n">5</span></a>
+      <a class="item" href="#" aria-current="page"><span>Cases</span><span class="n">8</span></a>
+      <a class="item" href="#"><span>Work orders</span><span class="n">31</span></a>
+      <a class="item" href="#"><span>Dispatch</span><span class="n">4</span></a>
+      <div class="group">Record</div>
+      <a class="item" href="#"><span>Products</span></a>
+      <a class="item" href="#"><span>Warranty</span><span class="n">4</span></a>
+      <a class="item" href="#"><span>Inventory</span><span class="n">12</span></a>
+      <a class="item" href="#"><span>Knowledge</span></a>
+      <div class="group">Business</div>
+      <a class="item" href="#"><span>Reports</span></a>
+      <a class="item" href="#"><span>Audit log</span></a>
+      <a class="item" href="#"><span>Settings</span></a>
+      <div class="foot">
+        <span class="avatar">AS</span>
+        <div><div class="who">Anan Srisuk</div><div class="role">Operations lead</div></div>
+        <a href="#">Sign out</a>
+      </div>
+    </aside>
+
+    <div>
+      <div class="topbar">
+        <span class="crumb">Cases <b>/ CASE-2026-0002</b></span>
+        <span class="search" role="search">Search cases, products, people <kbd>⌘K</kbd></span>
+        <button class="icon-btn" type="button" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+        <span class="user"><span class="avatar" style="width:26px;height:26px">AS</span> <span class="uname">Anan Srisuk</span></span>
+      </div>
+
+      <div class="page">
+        <header class="case-head">
+          <div>
+            <a class="back" href="#">← Inbox</a>
+            <h1 id="case-title">Water leaking from indoor unit</h1>
+            <div class="chips">
+              <span class="chip chip-info"><i class="dot"></i>Triaged</span>
+              <span class="chip chip-warn"><i class="dot"></i>Due in 2h 10m</span>
+              <span class="chip chip-neutral">High</span>
+            </div>
+            <p class="meta">Suda Jaidee · Mitsubishi MS-JP13 · SN-8842-0193 · updated 12 min ago</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary btn-sm" type="button">Start visit</button>
+            <button class="btn btn-secondary btn-sm" type="button">Assign</button>
+          </div>
+        </header>
+
+        <div class="spine" aria-label="Record progress">
+          <div class="step done"><b>Reported</b><em>09:12 · portal</em></div>
+          <div class="step done"><b>Triaged</b><em>09:40 · Anan S.</em></div>
+          <div class="step now"><b>Visit</b><em>14:00 · Wichai T.</em></div>
+          <div class="step"><b>Repair</b><em>not started</em></div>
+          <div class="step"><b>Report</b><em>not signed</em></div>
+        </div>
+
+        <div class="case-body">
+          <div>
+            <div class="sec-head"><h2>Activity</h2><a href="#">History</a></div>
+            <ul class="tl">
+              <li><span class="when">30 Nov 13:58</span><span><b>Wichai Thongsuk</b> is on the way<span class="sub">Appointment 14:00–15:00 · customer notified by SMS</span></span></li>
+              <li><span class="when">30 Nov 11:05</span><span><b>Anan Srisuk</b> booked the visit<span class="sub">Work order WO-2026-0002 created · 1 part reserved</span></span></li>
+              <li><span class="when">30 Nov 09:40</span><span><b>Anan Srisuk</b> triaged the case<span class="sub">Priority set to High · owner assigned · response SLA 2h</span></span></li>
+              <li><span class="when">30 Nov 09:12</span><span><b>Suda Jaidee</b> reported the leak<span class="sub">Portal form · “Water is dripping from the indoor unit onto the floor.”</span></span></li>
+            </ul>
+
+            <div class="composer">
+              <label class="muted" for="note" style="font-size:11px">Internal note</label>
+              <textarea id="note" placeholder="What did you find, and what happens next?"></textarea>
+              <div class="row"><span class="hint">Visible to staff only. Customers see the published timeline.</span><button class="btn btn-secondary btn-sm" type="button">Add note</button></div>
+            </div>
+          </div>
+
+          <aside class="inspector" aria-label="Record facts">
+            <div class="block">
+              <span class="k">Coverage</span>
+              <span class="v">Warranty active</span>
+              <p class="sub">Until 14 Sep 2027 · 2 claims used of 3</p>
+            </div>
+            <div class="block">
+              <span class="k">Response SLA</span>
+              <span class="v mono">2h 10m left</span>
+              <div class="tracker" aria-hidden="true"><i></i></div>
+              <p class="sub">Started 09:40 · business hours, Bangkok</p>
+            </div>
+            <div class="block">
+              <span class="k">Owner</span>
+              <span class="v">Anan Srisuk</span>
+              <p class="sub">Operations lead</p>
+            </div>
+            <div class="block">
+              <span class="k">Product</span>
+              <span class="v">Mitsubishi MS-JP13</span>
+              <p class="sub mono">SN-8842-0193 · installed 14 Sep 2022</p>
+            </div>
+            <div class="block">
+              <span class="k">Visit</span>
+              <span class="v">Today, 14:00–15:00</span>
+              <p class="sub">Wichai Thongsuk · WO-2026-0002</p>
+            </div>
+            <div class="block">
+              <span class="k">Files</span>
+              <span class="v">2 attachments</span>
+              <p class="sub">Leak photo &middot; service checklist</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="screen-foot"><span>Case record</span><span>The five stamps are the record. Everything else hangs off them.</span></div>
+</main>
+
+<footer class="proto-foot">
+  Design direction v2 · AFTERCARE. Demo data from the Meridian Home Services seed. Type: Instrument Sans, Instrument Serif, IBM Plex Mono. One accent, used for the next action.
+</footer>
+
+</body>
+</html>

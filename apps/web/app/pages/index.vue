@@ -87,7 +87,9 @@ const surfaces = [
 
 <template>
   <div class="min-h-dvh bg-canvas">
-    <header class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
+    <a href="#main" class="ac-skip-link">Skip to content</a>
+
+    <header class="sticky top-0 z-30 border-b border-line bg-surface">
       <div class="ac-container flex h-16 items-center gap-6">
         <UiLogo />
 
@@ -100,7 +102,7 @@ const surfaces = [
         <div class="ml-auto flex items-center gap-1.5">
           <button
             type="button"
-            class="grid size-8 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            class="grid size-9 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
             aria-label="Toggle colour theme"
             @click="toggle"
           >
@@ -113,13 +115,13 @@ const surfaces = [
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <!-- Hero -->
       <section class="relative overflow-hidden border-b border-line">
         <div class="ac-container grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
           <div>
             <p class="ac-eyebrow">Warranty and field service operations</p>
-            <h1 class="ac-display mt-5 max-w-[16ch] text-[clamp(2.6rem,6vw,4.25rem)] text-ink">
+            <h1 class="ac-display ac-text-display-lg mt-5 max-w-[16ch] text-ink">
               The service record your warranty can trust.
             </h1>
             <p class="mt-6 max-w-[52ch] text-[16px] leading-7 text-ink-2">
@@ -142,7 +144,6 @@ const surfaces = [
 
           <!-- Lifecycle ledger illustration -->
           <div class="relative">
-            <div class="absolute -inset-6 -z-10 hidden ac-hairline-grid opacity-40 lg:block" aria-hidden="true" />
             <div class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface shadow-sm">
               <div class="flex items-center justify-between border-b border-line px-4 py-3">
                 <p class="ac-eyebrow">Service record</p>
@@ -179,7 +180,7 @@ const surfaces = [
         <div class="ac-container">
           <div class="max-w-[62ch]">
             <p class="ac-eyebrow">Why teams switch</p>
-            <h2 class="ac-display mt-3 text-[clamp(1.9rem,3.4vw,2.6rem)] text-ink">
+            <h2 class="ac-display ac-text-section mt-3 text-ink">
               Field service software usually knows the job. AFTERCARE also knows the promise.
             </h2>
             <p class="mt-4 text-[15px] leading-7 text-ink-2">
@@ -192,7 +193,7 @@ const surfaces = [
           <div class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             <article v-for="capability in capabilities" :key="capability.title" class="border-t border-line pt-4">
               <component :is="capability.icon" class="size-5 text-accent-text" aria-hidden="true" />
-              <h3 class="mt-3 text-[15px] font-semibold text-ink">{{ capability.title }}</h3>
+              <h3 class="mt-3 text-[16px] font-semibold leading-6 text-ink">{{ capability.title }}</h3>
               <p class="mt-1.5 text-[13px] leading-6 text-ink-2">{{ capability.body }}</p>
             </article>
           </div>
@@ -205,7 +206,7 @@ const surfaces = [
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="max-w-[46ch]">
               <p class="ac-eyebrow">One path</p>
-              <h2 class="ac-display mt-3 text-[clamp(1.9rem,3.4vw,2.6rem)] text-ink">
+              <h2 class="ac-display ac-text-section mt-3 text-ink">
                 From serial number to signed report.
               </h2>
             </div>
@@ -218,7 +219,7 @@ const surfaces = [
           <ol class="mt-10 grid gap-px overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-line sm:grid-cols-2 lg:grid-cols-4">
             <li v-for="(entry, index) in lifecycle" :key="entry.step" class="bg-surface p-5">
               <p class="ac-mono text-[12px] text-accent-text">0{{ index + 1 }}</p>
-              <h3 class="mt-3 text-[16px] font-semibold text-ink">{{ entry.step }}</h3>
+              <h3 class="mt-3 text-[16px] font-semibold leading-6 text-ink">{{ entry.step }}</h3>
               <p class="mt-1.5 text-[13px] leading-6 text-ink-2">{{ entry.detail }}</p>
             </li>
           </ol>
@@ -230,11 +231,11 @@ const surfaces = [
         <div class="ac-container grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p class="ac-eyebrow">Three surfaces</p>
-            <h2 class="ac-display mt-3 text-[clamp(1.9rem,3.4vw,2.6rem)] text-ink">
+            <h2 class="ac-display ac-text-section mt-3 text-ink">
               Each person sees the part of the record they act on.
             </h2>
             <p class="mt-4 max-w-[42ch] text-[14px] leading-7 text-ink-2">
-              Permissions are enforced by the API, not hidden buttons. The interface stays quiet
+              Permissions are enforced by the service, not hidden buttons. The interface stays quiet
               about actions a role cannot take.
             </p>
           </div>
@@ -247,7 +248,6 @@ const surfaces = [
             >
               <div>
                 <p class="text-[14px] font-semibold text-ink">{{ surface.name }}</p>
-                <p class="ac-mono mt-1 text-[11px] text-muted">{{ surface.route }}</p>
               </div>
               <p class="text-[13px] leading-6 text-ink-2">{{ surface.body }}</p>
             </div>
@@ -262,7 +262,7 @@ const surfaces = [
             <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-rail-muted">
               Start with one organisation
             </p>
-            <p class="ac-display mt-3 max-w-[24ch] text-[clamp(2rem,4vw,3rem)]">
+            <p class="ac-display ac-text-display-sm mt-3 max-w-[24ch]">
               Put the next repair on the record.
             </p>
             <p class="mt-3 max-w-[52ch] text-[13px] leading-6 text-rail-muted">

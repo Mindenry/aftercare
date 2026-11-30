@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#131516" />
+    <title>Offline · AFTERCARE</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --canvas: #faf9f6;
+        --surface: #ffffff;
+        --ink: #131516;
+        --muted: #5e6668;
+        --line: #dcdedd;
+        --accent: #b84c22;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #0f1214;
+          --surface: #171b1d;
+          --ink: #f2f4f4;
+          --muted: #a4acad;
+          --line: #2a3032;
+          --accent: #f0916a;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
+          calc(24px + env(safe-area-inset-left));
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+      main { width: 100%; max-width: 400px; }
+      .mark {
+        width: 44px; height: 44px; border-radius: 9px; background: #131516;
+        display: grid; place-items: center; margin-bottom: 20px;
+      }
+      h1 { font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; }
+      p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+      .note {
+        border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
+        padding: 12px 14px; font-size: 13px; color: var(--ink);
+      }
+      a {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 44px; padding: 0 16px; margin-top: 18px; border-radius: 4px;
+        background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none" stroke="#B84C22" stroke-width="2.8" stroke-linecap="round">
+          <path d="M5 27 L16 6 L27 27" />
+          <path d="M8.9 19.5 L31.5 19.5" />
+        </svg>
+      </div>
+      <h1>You are offline</h1>
+      <p>This page was not saved on the device. Job details you opened while online stay available.</p>
+      <div class="note">
+        Go back to Today. Anything you complete offline is queued on this device and sends when the
+        connection returns.
+      </div>
+      <a href="/tech">Open saved work</a>
+    </main>
+  </body>
+</html>

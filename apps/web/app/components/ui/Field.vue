@@ -31,8 +31,8 @@ provide(FIELD_KEY, {
   <div class="flex flex-col gap-1.5">
     <label :for="id" class="flex items-baseline gap-1.5 text-[13px] font-medium text-ink-2">
       <span>{{ label }}</span>
-      <span v-if="required" class="text-danger-fg" aria-hidden="true">*</span>
-      <span v-else-if="optional" class="text-[12px] font-normal text-muted">optional</span>
+      <span v-if="required" class="text-[11px] font-normal text-muted">Required</span>
+      <span v-else-if="optional" class="text-[11px] font-normal text-muted">Optional</span>
     </label>
 
     <slot />

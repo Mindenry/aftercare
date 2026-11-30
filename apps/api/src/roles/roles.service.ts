@@ -16,6 +16,10 @@ import { markAudited } from '../common/async-context';
 import { AuditService } from '../audit/audit.service';
 import { TenancyService } from '../tenancy/tenancy.service';
 import { normalizePagination, pageOf } from '../common/pagination';
+import {
+  SYSTEM_ROLE_KEYS,
+  assertPermissionCeiling,
+} from '../common/role-policy';
 import type {
   CreateRoleDto,
   ListRolesQueryDto,
@@ -77,7 +81,14 @@ export class RolesService {
 
   async create(user: SessionUser, dto: CreateRoleDto) {
     const organizationId = this.tenancy.organizationId(user);
+    // B-01/F-05: system keys are reserved and a role may not exceed the caller.
+    if (SYSTEM_ROLE_KEYS.has(dto.key)) {
+      throw new ApiException('VALIDATION_FAILED', 400, 'Role key is reserved by the platform', {
+        field: 'key',
+      });
+    }
     this.assertPermissions(dto.permissions);
+    assertPermissionCeiling(user, dto.permissions);
     const id = newId();
 
     const [existing] = await this.db
@@ -120,7 +131,10 @@ export class RolesService {
     if (before.isSystem || before.organizationId === null) {
       throw new ApiException('CONFLICT', 409, 'System roles are immutable');
     }
-    if (dto.permissions) this.assertPermissions(dto.permissions);
+    if (dto.permissions) {
+      this.assertPermissions(dto.permissions);
+      assertPermissionCeiling(user, dto.permissions);
+    }
 
     await this.db.transaction(async (tx) => {
       await tx

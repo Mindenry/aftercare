@@ -130,7 +130,7 @@ onMounted(probeApi)
 
 <template>
   <div>
-    <h1 class="ac-display text-[30px] leading-[1.12] text-ink">Create your organisation</h1>
+    <h1 class="ac-display ac-text-display-sm text-ink">Create your organisation</h1>
     <p class="mt-2 text-[13px] leading-6 text-ink-2">
       One workspace for warranty, service and field operations. You become the owner.
     </p>
@@ -140,15 +140,14 @@ onMounted(probeApi)
       class="mt-5 rounded-[var(--ac-radius-md)] border border-warning-line bg-warning-bg p-3 text-[12px] leading-5 text-warning-fg"
       role="status"
     >
-      <p class="font-semibold">The API is not reachable.</p>
+      <p class="font-semibold">AFTERCARE can't be reached right now.</p>
       <p class="mt-0.5">
-        Account creation needs the API on port 3001. Start it, then retry. No account is created
-        locally.
+        Check your connection and try again. No account is created until the request succeeds.
       </p>
       <UiButton variant="secondary" size="sm" class="mt-2" @click="probeApi">Retry connection</UiButton>
     </div>
 
-    <form class="mt-6 space-y-6" novalidate @submit.prevent="submit">
+    <form class="mt-6 space-y-6 ac-auth-form" novalidate @submit.prevent="submit">
       <div
         v-if="formError"
         class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] leading-5 text-danger-fg"
@@ -256,7 +255,7 @@ onMounted(probeApi)
             />
             <button
               type="button"
-              class="absolute right-1 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[11px] text-muted hover:text-ink"
+              class="ac-target absolute right-1 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[11px] text-muted hover:text-ink"
               :aria-pressed="showPassword"
               @click="showPassword = !showPassword"
             >

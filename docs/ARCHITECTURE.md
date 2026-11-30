@@ -196,10 +196,10 @@ Three dependency cycles exist in the domain and are resolved with ports owned by
 controller  -> HTTP only: route, guards, DTO validation, response mapping
 service     -> use cases, transactions, permission-aware decisions, outbox writes
 repository  -> Drizzle queries, always organization-scoped, no business rules
-dto         -> Zod schemas for input and output; shared enum names only
+dto         -> class-validator DTOs with shared enum names only
 ```
 
-Validation uses the same Zod schema on the API and, where practical, in the Nuxt form. A DTO never accepts `organizationId` or `actorUserId` from the client.
+Validation uses Nest `class-validator` DTOs on the API; the Nuxt forms mirror the rules. Zod remains the schema library for configuration and non-HTTP contracts. A DTO never accepts `organizationId` or `actorUserId` from the client.
 
 ## 5. Request pipeline, auth and tenancy
 
@@ -215,7 +215,7 @@ Every request passes the following, in order:
 6. CSRF guard on every non-GET, except the exempt public auth routes.
 7. Organization guard: resolve the tenant scope. A normal user gets the organization from the session only. A platform admin gets it from the explicit admin route parameter.
 8. Permission guard: check the route's declared permission against the union of the user's role permissions. `PLATFORM_ADMIN` bypasses the check but every admin request is audited.
-9. Zod validation pipe: strip unknown keys, reject unknown keys on writes, coerce query strings.
+9. Validation pipe: strip unknown keys, reject unknown keys on writes, coerce query strings.
 10. Controller, then the success interceptor (envelope, pagination meta) and the audit interceptor.
 11. Exception filter: map to the error envelope, including `requestId`.
 
@@ -515,7 +515,7 @@ The error codes are exactly the `ErrorCode` union in `packages/shared/src/api.ts
 
 | Code | HTTP | Used when |
 |---|---|---|
-| `VALIDATION_FAILED` | 400 | Zod validation, malformed query, bad file type |
+| `VALIDATION_FAILED` | 400 | DTO validation, malformed query, bad file type |
 | `UNAUTHENTICATED` | 401 | No session, expired session, revoked session |
 | `INVALID_CREDENTIALS` | 401 | Login or password confirmation failed |
 | `FORBIDDEN` | 403 | Authenticated but permission or role denied, organization suspended |
