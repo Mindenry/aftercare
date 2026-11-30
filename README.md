@@ -2,6 +2,13 @@
 
 **Service, on the record.**
 
+[![CI](https://github.com/Mindenry/aftercare/actions/workflows/ci.yml/badge.svg)](https://github.com/Mindenry/aftercare/actions/workflows/ci.yml)
+![Nuxt 4](https://img.shields.io/badge/Nuxt-4-00DC82)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6)
+![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1)
+![Playwright](https://img.shields.io/badge/Playwright-tested-2EAD33)
+
 Warranty and field-service software for companies that install, repair and maintain equipment.
 One record follows a product from registration through warranty, service cases, dispatch, spare
 parts and the signed repair report.
