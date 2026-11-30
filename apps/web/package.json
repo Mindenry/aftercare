@@ -9,6 +9,8 @@
                     "preview":  "nuxt preview",
                     "postinstall":  "nuxt prepare",
                     "typecheck":  "nuxt typecheck",
+                    "tokens":  "node scripts/generate-tokens.mjs",
+                    "tokens:check":  "node scripts/generate-tokens.mjs --check",
                     "test":  "vitest run"
                 },
     "dependencies":  {

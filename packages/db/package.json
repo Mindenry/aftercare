@@ -15,19 +15,25 @@
       "types": "./dist/schema/index.d.ts",
       "import": "./dist/schema/index.js",
       "default": "./dist/schema/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "default": "./dist/client.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "generate": "drizzle-kit generate",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "generate": "drizzle-kit generate --config=drizzle.config.ts",
     "migrate": "tsx src/migrate.ts",
     "seed": "tsx src/seed/index.ts",
-    "studio": "drizzle-kit studio",
+    "studio": "drizzle-kit studio --config=drizzle.config.ts",
     "test": "vitest run"
   },
   "dependencies": {
-    "dotenv": "^17.2.3",
+    "@aftercare/shared": "*",
+    "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.4",
     "mysql2": "^3.25.0"
   },

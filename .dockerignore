@@ -1,0 +1,30 @@
+# Build context hygiene: keep images reproducible and small.
+# Never ship local dependencies, build output, secrets, or test artifacts.
+**/node_modules
+**/dist
+**/.nuxt
+**/.output
+**/.data
+**/.turbo
+**/coverage
+**/playwright-report
+**/test-results
+**/*.log
+
+.git
+.gitignore
+.github
+.vscode
+.idea
+.env
+.env.*
+!.env.example
+
+backups
+docs
+*.md
+!README.md
+
+# Local OS noise
+**/.DS_Store
+**/Thumbs.db

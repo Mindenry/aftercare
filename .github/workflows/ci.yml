@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  NODE_ENV: test
+  DATABASE_URL: mysql://aftercare:aftercare_dev@127.0.0.1:3306/aftercare
+  MYSQL_ROOT_PASSWORD: aftercare_root_dev
+  MYSQL_DATABASE: aftercare
+  MYSQL_USER: aftercare
+  MYSQL_PASSWORD: aftercare_dev
+  REDIS_URL: redis://127.0.0.1:6379
+  QUEUE_PREFIX: aftercare-ci
+  SESSION_SECRET: ci-only-session-secret-at-least-32-bytes
+  CSRF_SECRET: ci-only-csrf-secret
+  S3_ENDPOINT: http://127.0.0.1:8333
+  S3_REGION: ap-southeast-1
+  S3_BUCKET: aftercare-ci
+  S3_ACCESS_KEY: aftercare_dev
+  S3_SECRET_KEY: aftercare_dev_secret
+  S3_FORCE_PATH_STYLE: "true"
+  COOKIE_SECURE: "false"
+  MAIL_DRIVER: console
+  AI_ENABLED: "false"
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: aftercare_root_dev
+          MYSQL_DATABASE: aftercare
+          MYSQL_USER: aftercare
+          MYSQL_PASSWORD: aftercare_dev
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -paftercare_root_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared and db packages
+        run: |
+          npm run build -w @aftercare/shared
+          npm run build -w @aftercare/db
+
+      - name: Typecheck
+        run: |
+          npm run typecheck -w @aftercare/shared
+          npm run typecheck -w @aftercare/db
+          npm run typecheck -w @aftercare/api
+
+      # SeaweedFS instead of a GitHub service container: the image needs its own
+      # S3 arguments, and a step makes failures easier to read.
+      - name: Start S3-compatible storage
+        run: |
+          docker run -d --name aftercare-s3 -p 8333:8333 \
+            chrislusf/seaweedfs:latest server -dir=/data -s3 -s3.port=8333
+          for attempt in $(seq 1 30); do
+            echo "waiting for SeaweedFS (attempt $attempt)"
+            if curl -fsS http://127.0.0.1:8333/status >/dev/null; then
+              echo "SeaweedFS is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "SeaweedFS did not become ready" >&2
+          docker logs aftercare-s3
+          exit 1
+
+      - name: Apply migrations and seed
+        run: |
+          npm run db:migrate
+          npm run db:seed
+
+      - name: Unit tests (shared contracts, db schema)
+        run: npm run test -w @aftercare/db
+
+      - name: API tests (MySQL, Redis, S3)
+        run: npm run test -w @aftercare/api
+
+      - name: Build API
+        run: npm run build -w @aftercare/api
+
+      - name: Build web
+        run: npm run build -w @aftercare/web
+
+      - name: Validate docker compose file
+        run: docker compose config --quiet
+
+  e2e:
+    name: E2E (non-blocking until suites exist)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Playwright suites are not written yet. This job stays green and visible;
+    # remove continue-on-error once the first end-to-end suite lands.
+    continue-on-error: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright
+        run: npx playwright test --pass-with-no-tests

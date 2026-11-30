@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './fonts.css';
+@import './base.css';
+
+@theme {
+  /* Surfaces */
+  --color-canvas: var(--ac-bg-canvas);
+  --color-surface: var(--ac-bg-surface);
+  --color-sunken: var(--ac-bg-sunken);
+  --color-raised: var(--ac-bg-raised);
+  --color-hover: var(--ac-bg-hover);
+  --color-selected: var(--ac-bg-selected);
+  --color-disabled: var(--ac-bg-disabled);
+
+  /* Ink */
+  --color-ink: var(--ac-text-primary);
+  --color-ink-2: var(--ac-text-secondary);
+  --color-muted: var(--ac-text-muted);
+  --color-on-accent: var(--ac-text-on-accent);
+  --color-inverse: var(--ac-text-inverse);
+  --color-link: var(--ac-text-link);
+
+  /* Navigation rail (dark chrome in both themes) */
+  --color-rail: var(--ac-bg-rail);
+  --color-rail-hover: var(--ac-bg-rail-hover);
+  --color-rail-active: var(--ac-bg-rail-active);
+  --color-on-rail: var(--ac-text-on-rail);
+  --color-rail-muted: var(--ac-text-rail-muted);
+  --color-rail-line: var(--ac-border-rail);
+
+  /* Lines */
+  --color-line: var(--ac-border-subtle);
+  --color-line-default: var(--ac-border-default);
+  --color-line-control: var(--ac-border-control);
+  --color-line-strong: var(--ac-border-strong);
+
+  /* Accent */
+  --color-accent: var(--ac-accent);
+  --color-accent-hover: var(--ac-accent-hover);
+  --color-accent-pressed: var(--ac-accent-pressed);
+  --color-accent-text: var(--ac-accent-text);
+  --color-accent-tint: var(--ac-accent-tint);
+  --color-accent-tint-strong: var(--ac-accent-tint-strong);
+  --color-accent-on-tint: var(--ac-accent-on-tint);
+
+  /* Status */
+  --color-success-fg: var(--ac-status-success-fg);
+  --color-success-bg: var(--ac-status-success-bg);
+  --color-success-line: var(--ac-status-success-border);
+  --color-warning-fg: var(--ac-status-warning-fg);
+  --color-warning-bg: var(--ac-status-warning-bg);
+  --color-warning-line: var(--ac-status-warning-border);
+  --color-danger-fg: var(--ac-status-danger-fg);
+  --color-danger-bg: var(--ac-status-danger-bg);
+  --color-danger-line: var(--ac-status-danger-border);
+  --color-danger-solid: var(--ac-status-danger-solid);
+  --color-danger-on-solid: var(--ac-status-danger-on-solid);
+  --color-info-fg: var(--ac-status-info-fg);
+  --color-info-bg: var(--ac-status-info-bg);
+  --color-info-line: var(--ac-status-info-border);
+  --color-neutral-fg: var(--ac-status-neutral-fg);
+  --color-neutral-bg: var(--ac-status-neutral-bg);
+  --color-neutral-line: var(--ac-status-neutral-border);
+
+  /* Charts */
+  --color-chart-1: var(--ac-chart-1);
+  --color-chart-2: var(--ac-chart-2);
+  --color-chart-3: var(--ac-chart-3);
+  --color-chart-4: var(--ac-chart-4);
+  --color-chart-5: var(--ac-chart-5);
+  --color-chart-6: var(--ac-chart-6);
+  --color-chart-7: var(--ac-chart-7);
+  --color-chart-8: var(--ac-chart-8);
+  --color-chart-grid: var(--ac-chart-grid);
+  --color-chart-axis: var(--ac-chart-axis);
+
+  --color-focus: var(--ac-focus-ring);
+
+  /* Type */
+  --font-sans: var(--ac-font-sans);
+  --font-display: var(--ac-font-display);
+  --font-mono: var(--ac-font-mono);
+
+  /* Shape */
+  --radius-xs: var(--ac-radius-xs);
+  --radius-sm: var(--ac-radius-sm);
+  --radius-md: var(--ac-radius-md);
+  --radius-lg: var(--ac-radius-lg);
+
+  /* Elevation */
+  --shadow-xs: var(--ac-shadow-xs);
+  --shadow-sm: var(--ac-shadow-sm);
+  --shadow-md: var(--ac-shadow-md);
+  --shadow-lg: var(--ac-shadow-lg);
+
+  /* Layout */
+  --container-content: var(--ac-layout-content-max);
+  --container-reading: var(--ac-layout-reading-max);
+  --spacing-rail: var(--ac-layout-rail);
+  --spacing-topbar: var(--ac-layout-topbar);
+}

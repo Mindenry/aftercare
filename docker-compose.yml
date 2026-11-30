@@ -1,5 +1,46 @@
 name: aftercare
 
+# Shared app settings. Every value falls back to the development default from
+# .env.example, so `docker compose config` works on a fresh clone without a
+# committed .env. A real .env (gitignored) overrides these values.
+x-app-env: &app-env
+  NODE_ENV: ${NODE_ENV:-production}
+  APP_NAME: ${APP_NAME:-AFTERCARE}
+  APP_URL: ${APP_URL:-http://localhost:3000}
+  API_URL: ${API_URL:-http://localhost:3001}
+  API_PORT: "3001"
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: mysql://${MYSQL_USER:-aftercare}:${MYSQL_PASSWORD:-aftercare_dev}@mysql:3306/${MYSQL_DATABASE:-aftercare}
+  REDIS_URL: redis://redis:6379
+  QUEUE_PREFIX: ${QUEUE_PREFIX:-aftercare}
+  QUEUE_CONCURRENCY: ${QUEUE_CONCURRENCY:-4}
+  SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-me-32-bytes-minimum-secret}
+  SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-168}
+  CSRF_SECRET: ${CSRF_SECRET:-dev-only-csrf-secret-change-me}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  RATE_LIMIT_TTL: ${RATE_LIMIT_TTL:-60}
+  RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+  S3_ENDPOINT: http://s3:8333
+  S3_REGION: ${S3_REGION:-ap-southeast-1}
+  S3_BUCKET: ${S3_BUCKET:-aftercare}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-aftercare_dev}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-aftercare_dev_secret}
+  S3_FORCE_PATH_STYLE: "true"
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+  MAIL_DRIVER: ${MAIL_DRIVER:-console}
+  MAIL_FROM: ${MAIL_FROM:-service@aftercare.local}
+  AI_ENABLED: ${AI_ENABLED:-false}
+  WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:-dev-only-webhook-secret}
+
+x-app-depends: &app-depends
+  mysql:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  s3:
+    condition: service_healthy
+
 services:
   mysql:
     image: mysql:8.4
@@ -53,6 +94,98 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    image: aftercare/api:local
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment: *app-env
+    ports:
+      - "${API_PORT:-3001}:3001"
+    depends_on: *app-depends
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health/live >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # Same image, worker entry point. apps/api/src/worker.ts is owned by FORGE and
+  # is not present yet, so this service is profile-gated: the default stack stays
+  # healthy, and `docker compose --profile worker up -d worker` starts it once the
+  # entry exists. Intentionally no port and no host-mounted data.
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    image: aftercare/api:local
+    init: true
+    command: ["node", "dist/worker.js"]
+    profiles: ["worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *app-env
+      QUEUE_CONCURRENCY: ${QUEUE_CONCURRENCY:-4}
+    depends_on: *app-depends
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "process.exit(require('fs').readFileSync('/proc/1/cmdline','utf8').includes('worker')?0:1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: runtime
+    image: aftercare/web:local
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      NITRO_PORT: "3000"
+      NITRO_HOST: 0.0.0.0
+      PORT: "3000"
+      HOST: 0.0.0.0
+      # Server-side proxy target: /api/** is forwarded to the API container.
+      NUXT_API_INTERNAL: http://api:3001
+      NUXT_PUBLIC_API_BASE: /api/v1
+      NUXT_PUBLIC_APP_NAME: ${APP_NAME:-AFTERCARE}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    stop_grace_period: 20s
     restart: unless-stopped
 
 volumes:

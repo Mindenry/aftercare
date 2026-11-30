@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 48" width="188" height="48" role="img" aria-labelledby="aftercare-logo-title">
+  <title id="aftercare-logo-title">Aftercare</title>
+  <!--
+    Mark: a monoline A whose crossbar runs past the right leg and ends in open space.
+    The continuing line is the service relationship that outlasts the sale.
+    Grid 32x32, stroke 2.8, round caps and joins. Crossbar y=19.5, ends x=31.5.
+  -->
+  <g transform="translate(6 8)" fill="none" stroke="#B84C22" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 27 L16 6 L27 27" />
+    <path d="M8.9 19.5 L31.5 19.5" />
+  </g>
+  <text x="52" y="33" font-family="'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="27" font-weight="600" letter-spacing="-0.6" fill="#1B1E1F">aftercare</text>
+</svg>

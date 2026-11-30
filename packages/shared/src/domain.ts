@@ -138,7 +138,7 @@ export const WORK_ORDER_TRANSITIONS: Record<WorkOrderStatus, Partial<Record<Work
     CANCELLED: [...OPS],
   },
   ASSIGNED: {
-    ACCEPTED: [...TECH, ...DISPATCH, ...OPS],
+    ACCEPTED: [...TECH, ...OPS],
     READY: [...OPS, ...DISPATCH],
     CANCELLED: [...OPS],
   },
@@ -205,7 +205,10 @@ export type CaseCategory = (typeof CASE_CATEGORIES)[number];
 export const APPOINTMENT_STATUSES = ['SCHEDULED', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'NO_SHOW'] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
 
-export const PRODUCT_STATUSES = ['ACTIVE', 'DISCONTINUED', 'RECALLED'] as const;
+/** Lifecycle of a physical unit (products.status). */
+export const PRODUCT_STATUSES = ['IN_STOCK', 'SOLD', 'RETURNED', 'SCRAPPED'] as const;
+/** Lifecycle of a catalog model (product_models), not a unit. */
+export const PRODUCT_MODEL_STATUSES = ['ACTIVE', 'DISCONTINUED', 'RECALLED'] as const;
 
 export const TECHNICIAN_STATUSES = ['ACTIVE', 'ON_LEAVE', 'INACTIVE'] as const;
 
