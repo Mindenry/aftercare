@@ -18,6 +18,21 @@ const apiUrl = process.env.API_URL ?? 'http://localhost:3001';
 const webPort = new URL(webUrl).port || '3000';
 const apiPort = new URL(apiUrl).port || '3001';
 
+// CI builds the web app once and serves the production output. Starting the
+// Nuxt dev server there is slower and can exceed the webServer timeout.
+const webServerCommand = process.env.CI
+  ? 'node apps/web/.output/server/index.mjs'
+  : `npm run dev -w @aftercare/web -- --port ${webPort}`;
+const webServerEnv = process.env.CI
+  ? {
+      NUXT_API_INTERNAL: apiUrl,
+      NUXT_PUBLIC_API_BASE: '/api/v1',
+      PORT: webPort,
+      NITRO_PORT: webPort,
+      HOST: '127.0.0.1',
+    }
+  : { NUXT_API_INTERNAL: apiUrl };
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
@@ -76,11 +91,11 @@ export default defineConfig({
       env: { NODE_ENV: 'test', API_PORT: apiPort },
     },
     {
-      command: `npm run dev -w @aftercare/web -- --port ${webPort}`,
+      command: webServerCommand,
       url: webUrl,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      env: { NUXT_API_INTERNAL: apiUrl },
+      env: webServerEnv,
     },
   ],
 });

@@ -204,11 +204,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build shared, db and API
+      - name: Build shared, db, API and web
         run: |
           npm run build -w @aftercare/shared
           npm run build -w @aftercare/db
           npm run build -w @aftercare/api
+          npm run build -w @aftercare/web
 
       - name: Start S3-compatible storage
         run: |

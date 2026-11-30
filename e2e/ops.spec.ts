@@ -10,7 +10,7 @@ const SEEDED_WORK_ORDER = 'WO-2026-0001';
 test.describe('ops console', () => {
   test('opens on the operations dashboard', async ({ page }) => {
     await page.goto('/app');
-    await expect(page.getByRole('heading', { name: 'Operations dashboard' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Operations' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Inbox/i }).first()).toBeVisible();
   });
 
@@ -19,7 +19,7 @@ test.describe('ops console', () => {
     await expect(page.getByRole('heading', { name: 'Inbox' })).toBeVisible();
     await expect(page.getByRole('link', { name: new RegExp(SEEDED_CASE) })).toBeVisible();
 
-    await page.getByLabel('Search', { exact: true }).fill(SEEDED_CASE);
+    await page.getByRole('textbox', { name: 'Search' }).fill(SEEDED_CASE);
     await expect(page.getByRole('link', { name: new RegExp(SEEDED_CASE) })).toBeVisible();
     await expect(page.getByRole('link', { name: /CASE-2026-0004/ })).toHaveCount(0);
   });
@@ -55,3 +55,4 @@ test.describe('ops console', () => {
     await expect(page).toHaveURL(/\/app\/cases\/[0-9a-f-]+$/);
   });
 });
+

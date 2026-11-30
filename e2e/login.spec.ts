@@ -35,7 +35,8 @@ test.describe('sign in', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole('heading', { name: 'Operations dashboard' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Operations' })).toBeVisible();
     await expect(page.getByText('Meridian Home Services').first()).toBeVisible();
   });
 });
+
