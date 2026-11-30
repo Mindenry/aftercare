@@ -19,6 +19,15 @@ test.describe('ops console', () => {
     await expect(page.getByRole('heading', { name: 'Inbox' })).toBeVisible();
     await expect(page.getByRole('link', { name: new RegExp(SEEDED_CASE) })).toBeVisible();
 
+    // The input is server-rendered before Vue attaches. Filling it too early
+    // sets the DOM value but not the reactive state, so the list never filters.
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(() =>
+      Boolean(
+        (document.querySelector('#__nuxt') as unknown as { __vue_app__?: unknown } | null)
+          ?.__vue_app__,
+      ),
+    );
     await page.getByRole('textbox', { name: 'Search' }).fill(SEEDED_CASE);
     await expect(page.getByRole('link', { name: new RegExp(SEEDED_CASE) })).toBeVisible();
     await expect(page.getByRole('link', { name: /CASE-2026-0004/ })).toHaveCount(0);

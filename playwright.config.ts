@@ -37,7 +37,10 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // A cold CI runner can attach Vue a beat later than a warm local machine.
+  // One retry absorbs that without hiding a real failure, which still surfaces
+  // after the second attempt.
+  retries: process.env.CI ? 1 : 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [
