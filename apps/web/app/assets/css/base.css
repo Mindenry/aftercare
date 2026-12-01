@@ -164,15 +164,6 @@
     outline-color: var(--ac-focus-rail);
   }
 
-  /* Technician page titles follow the shared title token without editing MOBILE's pages. */
-  [data-surface='tech'] main h1 {
-    font-family: var(--ac-font-sans);
-    font-size: 20px;
-    line-height: 28px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
-
   .ac-mono {
     font-family: var(--ac-font-mono);
     font-variant-numeric: tabular-nums;
@@ -237,15 +228,6 @@
       opacity: 0.7;
     }
   }
-}
-
-/* Unlayered so it can correct utility classes in MOBILE's technician pages without editing them. */
-[data-surface='tech'] main h1 {
-  font-family: var(--ac-font-sans);
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
 }
 
 /* Rail focus uses the dedicated high-contrast token. */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCw, Wrench } from '@lucide/vue'
+import { RefreshCw } from '@lucide/vue'
 import type { WorkOrderSummary } from '~/composables/useOfflineCore'
 import { describeJobsError, type TechErrorCopy } from '~/composables/useOfflineErrors'
 
@@ -65,35 +65,38 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-[640px] space-y-4">
-    <header class="flex items-start justify-between gap-3">
-      <div>
-        <p class="ac-eyebrow">{{ connection.online ? 'Assigned to you' : 'Saved on this device' }}</p>
-        <h1 class="ac-display mt-1 text-[28px] leading-tight text-ink">Jobs</h1>
-      </div>
-      <UiButton
-        variant="secondary"
-        size="sm"
-        class="min-h-11"
-        :loading="refreshing"
-        aria-label="Refresh jobs"
-        @click="refresh"
-      >
-        <RefreshCw class="size-4" aria-hidden="true" />
-      </UiButton>
-    </header>
+  <div class="mx-auto max-w-[680px] space-y-6">
+    <UiPageHeader
+      title="Jobs"
+      :eyebrow="connection.online ? 'Assigned to you' : 'Saved on this device'"
+      :description="filter === 'open' ? 'Work still open on your schedule' : 'Every job assigned to you'"
+    >
+      <template #actions>
+        <UiButton
+          variant="secondary"
+          size="md"
+          class="min-h-11"
+          :loading="refreshing"
+          aria-label="Refresh jobs"
+          @click="refresh"
+        >
+          <RefreshCw class="size-4" aria-hidden="true" />
+          Refresh
+        </UiButton>
+      </template>
+    </UiPageHeader>
 
-    <div class="flex gap-1" role="group" aria-label="Job filter">
+    <div
+      class="inline-flex overflow-hidden rounded-[var(--ac-radius-sm)] border border-line-default bg-surface p-0.5"
+      role="group"
+      aria-label="Job filter"
+    >
       <button
         v-for="option in (['open', 'all'] as const)"
         :key="option"
         type="button"
-        class="min-h-11 flex-1 rounded-[var(--ac-radius-sm)] border px-3 text-[14px] font-medium capitalize"
-        :class="
-          filter === option
-            ? 'border-line-strong bg-selected text-ink'
-            : 'border-line bg-surface text-muted'
-        "
+        class="h-8 min-w-[88px] rounded-[3px] px-3 text-[12.5px] transition-[background-color,color] duration-[var(--ac-duration-fast)]"
+        :class="filter === option ? 'bg-ink font-medium text-inverse' : 'text-ink-2 hover:bg-hover'"
         :aria-pressed="filter === option"
         @click="filter = option"
       >
@@ -113,37 +116,32 @@ onMounted(async () => {
       <UiSkeleton v-for="n in 4" :key="n" height="76px" />
     </template>
 
-    <div
-      v-else-if="!errorBlocked && jobs.length === 0"
-      class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface"
-    >
+    <div v-else-if="!errorBlocked && jobs.length === 0" class="ac-panel">
       <UiEmptyState
         title="No jobs assigned"
         description="Dispatch assigns work here. Pull to refresh after they add a job."
-      >
-        <template #icon>
-          <Wrench class="size-5" aria-hidden="true" />
-        </template>
-      </UiEmptyState>
+      />
     </div>
 
-    <ul v-else-if="!errorBlocked" class="space-y-2">
-      <li v-for="job in jobs" :key="job.id">
-        <NuxtLink
-          :to="`/tech/jobs/${job.id}`"
-          class="block min-h-[76px] rounded-[var(--ac-radius-md)] border border-line-default bg-surface px-4 py-3 transition-colors hover:bg-hover"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <span class="ac-mono text-[12.5px] text-muted">{{ job.woNumber }}</span>
-            <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
-          </div>
-          <p class="mt-1 text-[14px] font-semibold text-ink">{{ job.title }}</p>
-          <p class="mt-0.5 text-[12.5px] text-muted">
-            {{ monthDay(job.scheduledStart) }} · {{ formatTime(job.scheduledStart) }}–{{ formatTime(job.scheduledEnd) }}
-          </p>
-          <p class="mt-0.5 text-[12.5px] text-muted">{{ job.serviceAddress }}</p>
-        </NuxtLink>
-      </li>
-    </ul>
+    <section v-else-if="!errorBlocked" class="ac-panel overflow-hidden" aria-label="Job list">
+      <ul class="divide-y divide-line">
+        <li v-for="job in jobs" :key="job.id">
+          <NuxtLink
+            :to="`/tech/jobs/${job.id}`"
+            class="block min-h-[84px] px-4 py-3 transition-colors hover:bg-hover"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <span class="ac-mono text-[12.5px] leading-[18px] text-muted">{{ job.woNumber }}</span>
+              <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
+            </div>
+            <p class="mt-1 truncate text-[15px] font-semibold leading-[22px] text-ink">{{ job.title }}</p>
+            <p class="mt-0.5 truncate text-[14.5px] leading-[21px] text-ink-2">
+              {{ monthDay(job.scheduledStart) }} · {{ formatTime(job.scheduledStart) }}–{{ formatTime(job.scheduledEnd) }}
+            </p>
+            <p class="mt-0.5 truncate text-[12.5px] leading-[18px] text-muted">{{ job.serviceAddress }}</p>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>

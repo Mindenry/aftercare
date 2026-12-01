@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   ArrowRight,
-  CalendarDays,
   CircleAlert,
   CloudOff,
   MapPin,
@@ -182,7 +181,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="page" class="mx-auto max-w-[640px] space-y-5">
+  <div ref="page" class="mx-auto max-w-[680px] space-y-6">
     <div
       class="flex items-center justify-center overflow-hidden text-[12.5px] text-muted transition-[height]"
       :style="{ height: `${pullDistance}px` }"
@@ -192,19 +191,15 @@ onBeforeUnmount(() => {
       {{ pullDistance > 52 ? 'Release to refresh' : 'Pull to refresh' }}
     </div>
 
-    <header class="flex items-start justify-between gap-3">
-      <div class="min-w-0">
-        <p class="ac-eyebrow">{{ todayLabel || 'Field schedule' }}</p>
-        <h1 class="ac-display mt-1 text-[28px] leading-tight text-ink">Today</h1>
-        <p class="mt-1 text-[12.5px] text-muted">
-          {{ auth.displayName || 'Technician' }} · {{ daySummary }}
-        </p>
-      </div>
-
-      <div class="flex shrink-0 items-center gap-2">
+    <UiPageHeader
+      title="Today"
+      :eyebrow="todayLabel || 'Field schedule'"
+      :description="`${auth.displayName || 'Technician'} · ${daySummary}`"
+    >
+      <template #actions>
         <NuxtLink
           to="/tech/sync"
-          class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-2.5 text-[12.5px]"
+          class="inline-flex min-h-11 items-center gap-2 rounded-[var(--ac-radius-sm)] border border-line-default px-2.5 text-[12.5px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
           :aria-label="`Sync status: ${syncLabel}`"
         >
           <span class="size-1.5 rounded-full" :class="syncDot" aria-hidden="true" />
@@ -217,16 +212,16 @@ onBeforeUnmount(() => {
         >
           {{ auth.initials || 'A' }}
         </NuxtLink>
-      </div>
-    </header>
+      </template>
+    </UiPageHeader>
 
     <div
       v-if="!connection.online"
-      class="flex items-start gap-2.5 rounded-[var(--ac-radius-md)] border border-warning-line bg-warning-bg px-3 py-2.5 text-warning-fg"
+      class="flex items-start gap-2.5 rounded-[var(--ac-radius-sm)] border border-warning-line bg-warning-bg px-3 py-2.5 text-warning-fg"
       role="status"
     >
       <CloudOff class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <p class="text-[12.5px] leading-5">
+      <p class="text-[14.5px] leading-[21px]">
         Offline. Showing jobs saved on this device. Completed work is queued and sends when you
         reconnect.
       </p>
@@ -234,11 +229,11 @@ onBeforeUnmount(() => {
 
     <div
       v-else-if="stale"
-      class="flex items-start gap-2.5 rounded-[var(--ac-radius-md)] border border-warning-line bg-warning-bg px-3 py-2.5 text-warning-fg"
+      class="flex items-start gap-2.5 rounded-[var(--ac-radius-sm)] border border-warning-line bg-warning-bg px-3 py-2.5 text-warning-fg"
       role="status"
     >
       <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <p class="text-[12.5px] leading-5">
+      <p class="text-[14.5px] leading-[21px]">
         Saved jobs are over 12 hours old. Refresh before starting a job.
       </p>
     </div>
@@ -253,7 +248,7 @@ onBeforeUnmount(() => {
     />
 
     <template v-if="loading && !today && !loadError">
-      <div class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4">
+      <div class="ac-panel p-4">
         <UiSkeleton width="38%" height="10px" />
         <UiSkeleton width="72%" height="20px" class="mt-3" />
         <UiSkeleton width="52%" height="14px" class="mt-2" />
@@ -262,44 +257,44 @@ onBeforeUnmount(() => {
     </template>
 
     <template v-else-if="!errorBlocked">
-      <section
-        v-if="nextJob"
-        class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4"
-        aria-labelledby="next-job-heading"
-      >
-        <div class="flex items-center justify-between gap-3">
+      <section v-if="nextJob" class="ac-panel" aria-labelledby="next-job-heading">
+        <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
           <p id="next-job-heading" class="ac-eyebrow">Next up</p>
           <UiStatusPill :tone="statusTone(nextJob.status)">{{ statusLabel(nextJob.status) }}</UiStatusPill>
         </div>
 
-        <NuxtLink :to="`/tech/jobs/${nextJob.id}`" class="mt-3 block">
-          <p class="ac-mono text-[12.5px] text-muted">
-            {{ formatTime(nextJob.scheduledStart) }} – {{ formatTime(nextJob.scheduledEnd) }} ·
-            {{ nextJob.woNumber }}
-          </p>
-          <p class="mt-1 text-[17px] font-semibold leading-6 text-ink">{{ nextJob.title }}</p>
-          <p class="mt-1 flex items-start gap-1.5 text-[14px] leading-5 text-ink-2">
-            <MapPin class="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
-            <span>{{ nextJob.serviceAddress }}{{ nextJob.serviceCity ? `, ${nextJob.serviceCity}` : '' }}</span>
-          </p>
-        </NuxtLink>
+        <div class="p-4">
+          <NuxtLink :to="`/tech/jobs/${nextJob.id}`" class="block">
+            <p class="ac-mono text-[12.5px] leading-[18px] text-muted">
+              {{ formatTime(nextJob.scheduledStart) }}–{{ formatTime(nextJob.scheduledEnd) }} ·
+              {{ nextJob.woNumber }}
+            </p>
+            <p class="mt-1.5 text-[20px] font-semibold leading-[26px] tracking-[-0.02em] text-ink">
+              {{ nextJob.title }}
+            </p>
+            <p class="mt-1.5 flex items-start gap-1.5 text-[14.5px] leading-[21px] text-ink-2">
+              <MapPin class="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+              <span>{{ nextJob.serviceAddress }}{{ nextJob.serviceCity ? `, ${nextJob.serviceCity}` : '' }}</span>
+            </p>
+          </NuxtLink>
 
-        <div class="mt-3 flex flex-wrap items-center gap-2">
-          <UiButton :to="`/tech/jobs/${nextJob.id}`" size="lg" class="min-h-11 flex-1">
-            Open job
-            <ArrowRight class="size-4" aria-hidden="true" />
-          </UiButton>
-          <UiButton
-            v-if="nextJob.serviceLat && nextJob.serviceLng"
-            :to="`https://www.google.com/maps/dir/?api=1&destination=${nextJob.serviceLat},${nextJob.serviceLng}`"
-            variant="secondary"
-            size="lg"
-            class="min-h-11"
-            aria-label="Navigate to the service address"
-          >
-            <MapPin class="size-4" aria-hidden="true" />
-            Navigate
-          </UiButton>
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <UiButton :to="`/tech/jobs/${nextJob.id}`" size="lg" class="min-h-11 flex-1">
+              Open job
+              <ArrowRight class="size-4" aria-hidden="true" />
+            </UiButton>
+            <UiButton
+              v-if="nextJob.serviceLat && nextJob.serviceLng"
+              :to="`https://www.google.com/maps/dir/?api=1&destination=${nextJob.serviceLat},${nextJob.serviceLng}`"
+              variant="secondary"
+              size="lg"
+              class="min-h-11"
+              aria-label="Navigate to the service address"
+            >
+              <MapPin class="size-4" aria-hidden="true" />
+              Navigate
+            </UiButton>
+          </div>
         </div>
       </section>
 
@@ -308,11 +303,8 @@ onBeforeUnmount(() => {
         title="No jobs today"
         description="Dispatch will add work here. Pull down to refresh."
       >
-        <template #icon>
-          <CalendarDays class="size-5" aria-hidden="true" />
-        </template>
         <template #action>
-          <UiButton variant="secondary" size="sm" :loading="refreshing" @click="refresh">
+          <UiButton variant="quiet" size="sm" :loading="refreshing" @click="refresh">
             <RefreshCw class="size-3.5" aria-hidden="true" />
             Refresh
           </UiButton>
@@ -321,22 +313,27 @@ onBeforeUnmount(() => {
 
       <section
         v-if="otherToday.length > 0"
-        class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface"
+        class="ac-panel overflow-hidden"
         aria-labelledby="today-heading"
       >
-        <h2 id="today-heading" class="border-b border-line px-4 py-2.5 text-[12.5px] font-semibold text-ink">
-          Later today
-        </h2>
+        <div class="flex items-baseline justify-between gap-3 border-b border-line px-4 py-2.5">
+          <h2 id="today-heading" class="text-[14.5px] font-semibold leading-[21px] text-ink">
+            Later today
+          </h2>
+          <span class="ac-mono text-[12.5px] text-muted">{{ otherToday.length }}</span>
+        </div>
         <ul class="divide-y divide-line">
           <li v-for="job in otherToday" :key="job.id">
             <NuxtLink
               :to="`/tech/jobs/${job.id}`"
-              class="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-hover"
+              class="flex min-h-[72px] items-start gap-3 px-4 py-3 transition-colors hover:bg-hover"
             >
-              <span class="ac-mono w-12 shrink-0 text-[12.5px] text-muted">{{ formatTime(job.scheduledStart) }}</span>
+              <span class="ac-mono w-12 shrink-0 pt-0.5 text-[12.5px] leading-[18px] text-muted">
+                {{ formatTime(job.scheduledStart) }}
+              </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-[14px] font-medium text-ink">{{ job.title }}</span>
-                <span class="mt-0.5 block truncate text-[12.5px] text-muted">{{ job.woNumber }}</span>
+                <span class="block truncate text-[14.5px] font-medium leading-[21px] text-ink">{{ job.title }}</span>
+                <span class="mt-0.5 block truncate text-[12.5px] leading-[18px] text-muted">{{ job.woNumber }}</span>
               </span>
               <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
             </NuxtLink>
@@ -346,22 +343,27 @@ onBeforeUnmount(() => {
 
       <section
         v-if="laterJobs.length > 0"
-        class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface"
+        class="ac-panel overflow-hidden"
         aria-labelledby="later-heading"
       >
-        <h2 id="later-heading" class="border-b border-line px-4 py-2.5 text-[12.5px] font-semibold text-ink">
-          Assigned, not today
-        </h2>
+        <div class="flex items-baseline justify-between gap-3 border-b border-line px-4 py-2.5">
+          <h2 id="later-heading" class="text-[14.5px] font-semibold leading-[21px] text-ink">
+            Assigned, not today
+          </h2>
+          <span class="ac-mono text-[12.5px] text-muted">{{ laterJobs.length }}</span>
+        </div>
         <ul class="divide-y divide-line">
           <li v-for="job in laterJobs" :key="job.id">
             <NuxtLink
               :to="`/tech/jobs/${job.id}`"
-              class="flex min-h-16 items-start gap-3 px-4 py-3 transition-colors hover:bg-hover"
+              class="flex min-h-[72px] items-start gap-3 px-4 py-3 transition-colors hover:bg-hover"
             >
-              <span class="ac-mono w-12 shrink-0 pt-0.5 text-[12.5px] text-muted">{{ monthDay(job.scheduledStart) }}</span>
+              <span class="ac-mono shrink-0 whitespace-nowrap pt-0.5 text-[12.5px] leading-[18px] text-muted">
+                {{ monthDay(job.scheduledStart) }}
+              </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-[14px] font-medium text-ink">{{ job.title }}</span>
-                <span class="mt-0.5 block truncate text-[12.5px] text-muted">{{ job.woNumber }}</span>
+                <span class="block truncate text-[14.5px] font-medium leading-[21px] text-ink">{{ job.title }}</span>
+                <span class="mt-0.5 block truncate text-[12.5px] leading-[18px] text-muted">{{ job.woNumber }}</span>
               </span>
               <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
             </NuxtLink>
@@ -369,19 +371,43 @@ onBeforeUnmount(() => {
         </ul>
       </section>
 
-      <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="device-heading">
-        <h2 id="device-heading" class="text-[14px] font-semibold text-ink">On this device</h2>
-        <p class="mt-0.5 text-[12.5px] leading-5 text-muted">
-          {{ cachedJobCount }} jobs cached · {{ pendingCount }} waiting to send<template
-            v-if="conflictCount > 0"
-          >, {{ conflictCount }} in conflict</template>
-        </p>
+      <section class="ac-panel px-4 py-3.5" aria-labelledby="device-heading">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 id="device-heading" class="text-[14.5px] font-semibold leading-[21px] text-ink">
+            On this device
+          </h2>
+          <NuxtLink
+            to="/tech/sync"
+            class="ac-target text-[12.5px] text-ink-2 underline underline-offset-4 hover:text-ink"
+          >
+            Sync
+          </NuxtLink>
+        </div>
+        <dl class="mt-3 grid grid-cols-3 gap-3">
+          <div>
+            <dd class="ac-mono text-[20px] leading-[24px] text-ink">{{ cachedJobCount }}</dd>
+            <dt class="mt-0.5 text-[12.5px] leading-[18px] text-muted">Jobs cached</dt>
+          </div>
+          <div>
+            <dd class="ac-mono text-[20px] leading-[24px] text-ink">{{ pendingCount }}</dd>
+            <dt class="mt-0.5 text-[12.5px] leading-[18px] text-muted">Waiting to send</dt>
+          </div>
+          <div>
+            <dd
+              class="ac-mono text-[20px] leading-[24px]"
+              :class="conflictCount > 0 ? 'text-danger-fg' : 'text-ink'"
+            >
+              {{ conflictCount }}
+            </dd>
+            <dt class="mt-0.5 text-[12.5px] leading-[18px] text-muted">In conflict</dt>
+          </div>
+        </dl>
         <div class="mt-3 flex flex-wrap gap-2">
-          <UiButton to="/tech/jobs" variant="secondary" size="sm">
+          <UiButton to="/tech/jobs" variant="secondary" size="sm" class="min-h-11">
             <Wrench class="size-3.5" aria-hidden="true" />
             All my jobs
           </UiButton>
-          <UiButton to="/tech/sync" variant="quiet" size="sm">
+          <UiButton to="/tech/sync" variant="quiet" size="sm" class="min-h-11">
             <RefreshCw class="size-3.5" aria-hidden="true" />
             Sync status
           </UiButton>
