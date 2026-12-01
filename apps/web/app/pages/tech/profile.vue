@@ -68,17 +68,17 @@ onMounted(() => {
         <h1 class="ac-display mt-0.5 truncate text-[26px] leading-tight text-ink">
           {{ auth.displayName || 'Technician' }}
         </h1>
-        <p class="truncate text-[12px] text-muted">{{ auth.user?.email }}</p>
+        <p class="truncate text-[12.5px] text-muted">{{ auth.user?.email }}</p>
       </div>
     </header>
 
     <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="profile-heading">
-      <h2 id="profile-heading" class="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+      <h2 id="profile-heading" class="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
         <UserRound class="size-4" aria-hidden="true" />
         Technician record
       </h2>
       <UiSkeleton v-if="loading" height="52px" class="mt-3" />
-      <dl v-else-if="profile" class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
+      <dl v-else-if="profile" class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px]">
         <div>
           <dt class="text-muted">Employee code</dt>
           <dd class="ac-mono mt-0.5 text-ink">{{ profile.employeeCode ?? '—' }}</dd>
@@ -104,18 +104,18 @@ onMounted(() => {
           <dd class="mt-0.5 text-ink">{{ (auth.user?.roles ?? []).map(statusLabel).join(', ') || '—' }}</dd>
         </div>
       </dl>
-      <p v-else class="mt-2 text-[12px] leading-5 text-muted">
+      <p v-else class="mt-2 text-[12.5px] leading-5 text-muted">
         Your account is not linked to a technician record. Ask an administrator to assign the
         TECHNICIAN role and a technician profile.
       </p>
     </section>
 
     <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="device-heading">
-      <h2 id="device-heading" class="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+      <h2 id="device-heading" class="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
         <HardDrive class="size-4" aria-hidden="true" />
         This device
       </h2>
-      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
+      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px]">
         <div>
           <dt class="text-muted">Cached jobs</dt>
           <dd class="mt-0.5 text-ink">{{ offline.jobs.length }}</dd>
@@ -133,8 +133,8 @@ onMounted(() => {
           <dd class="mt-0.5 text-ink">{{ offline.counts.failed }}</dd>
         </div>
       </dl>
-      <p class="mt-2 text-[11px] leading-5 text-muted">{{ storageLabel || storageText }}</p>
-      <p class="mt-1 text-[11px] leading-5 text-muted">
+      <p class="mt-2 text-[12.5px] leading-5 text-muted">{{ storageLabel || storageText }}</p>
+      <p class="mt-1 text-[12.5px] leading-5 text-muted">
         Last sync: {{ offline.lastSyncAt ? formatDateTime(offline.lastSyncAt) : 'not yet' }}
       </p>
       <div class="mt-3 flex flex-wrap gap-2">
@@ -143,26 +143,26 @@ onMounted(() => {
     </section>
 
     <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="pwa-heading">
-      <h2 id="pwa-heading" class="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+      <h2 id="pwa-heading" class="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
         <Smartphone class="size-4" aria-hidden="true" />
         Installed app
       </h2>
-      <p class="mt-2 text-[12px] leading-5 text-muted">
+      <p class="mt-2 text-[12.5px] leading-5 text-muted">
         {{ standalone ? 'Running as an installed app.' : 'Open the browser menu and choose “Add to Home Screen” or “Install app”.' }}
         Service worker: {{ swSupported ? 'supported' : 'not supported' }}. PWA shell {{ PWA_VERSION }}.
       </p>
-      <p class="mt-2 text-[11px] leading-5 text-muted">
+      <p class="mt-2 text-[12.5px] leading-5 text-muted">
         iOS Safari has no background sync and no push in a web app. Queued work waits until you open
         the app. Android Chrome can wake the app after connectivity returns.
       </p>
     </section>
 
     <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="security-heading">
-      <h2 id="security-heading" class="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+      <h2 id="security-heading" class="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
         <ShieldCheck class="size-4" aria-hidden="true" />
         Privacy on device
       </h2>
-      <p class="mt-2 text-[12px] leading-5 text-muted">
+      <p class="mt-2 text-[12.5px] leading-5 text-muted">
         Cached jobs and photos are readable by anyone who unlocks this phone and opens the app.
         Signing out clears them. Device encryption and a screen lock are required by the field
         policy.
@@ -180,7 +180,7 @@ onMounted(() => {
         <LogOut class="size-4" aria-hidden="true" />
         Sign out and clear this device
       </UiButton>
-      <p class="text-center text-[11px] text-muted">
+      <p class="text-center text-[12.5px] text-muted">
         {{ connection.online ? 'Online' : 'Offline' }} · {{ auth.user?.organizationName }}
       </p>
     </div>

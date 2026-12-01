@@ -52,15 +52,15 @@ onBeforeUnmount(() => {
     >
       <RefreshCw class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div class="min-w-0 flex-1">
-        <p class="text-[13px] font-semibold leading-5">A new version is ready</p>
-        <p class="text-[12px] leading-5 opacity-90">
+        <p class="text-[14px] font-semibold leading-5">A new version is ready</p>
+        <p class="text-[12.5px] leading-5 opacity-90">
           Reload when you are between jobs. Queued actions stay on this device.
         </p>
       </div>
       <div class="flex shrink-0 items-center gap-1">
         <button
           type="button"
-          class="min-h-11 rounded-[var(--ac-radius-sm)] px-2 text-[13px] font-medium hover:bg-hover"
+          class="min-h-11 rounded-[var(--ac-radius-sm)] px-2 text-[14px] font-medium hover:bg-hover"
           @click="applyUpdate"
         >
           Reload

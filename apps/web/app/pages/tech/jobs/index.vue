@@ -88,7 +88,7 @@ onMounted(async () => {
         v-for="option in (['open', 'all'] as const)"
         :key="option"
         type="button"
-        class="min-h-11 flex-1 rounded-[var(--ac-radius-sm)] border px-3 text-[13px] font-medium capitalize"
+        class="min-h-11 flex-1 rounded-[var(--ac-radius-sm)] border px-3 text-[14px] font-medium capitalize"
         :class="
           filter === option
             ? 'border-line-strong bg-selected text-ink'
@@ -134,14 +134,14 @@ onMounted(async () => {
           class="block min-h-[76px] rounded-[var(--ac-radius-md)] border border-line-default bg-surface px-4 py-3 transition-colors hover:bg-hover"
         >
           <div class="flex items-start justify-between gap-3">
-            <span class="ac-mono text-[11px] text-muted">{{ job.woNumber }}</span>
+            <span class="ac-mono text-[12.5px] text-muted">{{ job.woNumber }}</span>
             <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
           </div>
-          <p class="mt-1 truncate text-[14px] font-semibold text-ink">{{ job.title }}</p>
-          <p class="mt-0.5 truncate text-[12px] text-muted">
+          <p class="mt-1 text-[14px] font-semibold text-ink">{{ job.title }}</p>
+          <p class="mt-0.5 text-[12.5px] text-muted">
             {{ monthDay(job.scheduledStart) }} · {{ formatTime(job.scheduledStart) }}–{{ formatTime(job.scheduledEnd) }}
           </p>
-          <p class="mt-0.5 truncate text-[12px] text-muted">{{ job.serviceAddress }}</p>
+          <p class="mt-0.5 text-[12.5px] text-muted">{{ job.serviceAddress }}</p>
         </NuxtLink>
       </li>
     </ul>

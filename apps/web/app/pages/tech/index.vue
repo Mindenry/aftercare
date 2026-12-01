@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="page" class="mx-auto max-w-[640px] space-y-5">
     <div
-      class="flex items-center justify-center overflow-hidden text-[12px] text-muted transition-[height]"
+      class="flex items-center justify-center overflow-hidden text-[12.5px] text-muted transition-[height]"
       :style="{ height: `${pullDistance}px` }"
       aria-hidden="true"
     >
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
       <div class="min-w-0">
         <p class="ac-eyebrow">{{ todayLabel || 'Field schedule' }}</p>
         <h1 class="ac-display mt-1 text-[28px] leading-tight text-ink">Today</h1>
-        <p class="mt-1 text-[12px] text-muted">
+        <p class="mt-1 text-[12.5px] text-muted">
           {{ auth.displayName || 'Technician' }} · {{ daySummary }}
         </p>
       </div>
@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
       <div class="flex shrink-0 items-center gap-2">
         <NuxtLink
           to="/tech/sync"
-          class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px]"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-2.5 text-[12.5px]"
           :aria-label="`Sync status: ${syncLabel}`"
         >
           <span class="size-1.5 rounded-full" :class="syncDot" aria-hidden="true" />
@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
         </NuxtLink>
         <NuxtLink
           to="/tech/profile"
-          class="grid size-11 place-items-center rounded-full border border-line-control bg-surface text-[12px] font-semibold text-ink"
+          class="grid size-11 place-items-center rounded-full border border-line-control bg-surface text-[12.5px] font-semibold text-ink"
           :aria-label="`Account: ${auth.displayName || 'technician'}`"
         >
           {{ auth.initials || 'A' }}
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
       role="status"
     >
       <CloudOff class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <p class="text-[12px] leading-5">
+      <p class="text-[12.5px] leading-5">
         Offline. Showing jobs saved on this device. Completed work is queued and sends when you
         reconnect.
       </p>
@@ -238,7 +238,7 @@ onBeforeUnmount(() => {
       role="status"
     >
       <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <p class="text-[12px] leading-5">
+      <p class="text-[12.5px] leading-5">
         Saved jobs are over 12 hours old. Refresh before starting a job.
       </p>
     </div>
@@ -273,12 +273,12 @@ onBeforeUnmount(() => {
         </div>
 
         <NuxtLink :to="`/tech/jobs/${nextJob.id}`" class="mt-3 block">
-          <p class="ac-mono text-[12px] text-muted">
+          <p class="ac-mono text-[12.5px] text-muted">
             {{ formatTime(nextJob.scheduledStart) }} – {{ formatTime(nextJob.scheduledEnd) }} ·
             {{ nextJob.woNumber }}
           </p>
           <p class="mt-1 text-[17px] font-semibold leading-6 text-ink">{{ nextJob.title }}</p>
-          <p class="mt-1 flex items-start gap-1.5 text-[13px] leading-5 text-ink-2">
+          <p class="mt-1 flex items-start gap-1.5 text-[14px] leading-5 text-ink-2">
             <MapPin class="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
             <span>{{ nextJob.serviceAddress }}{{ nextJob.serviceCity ? `, ${nextJob.serviceCity}` : '' }}</span>
           </p>
@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
         class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface"
         aria-labelledby="today-heading"
       >
-        <h2 id="today-heading" class="border-b border-line px-4 py-2.5 text-[12px] font-semibold text-ink">
+        <h2 id="today-heading" class="border-b border-line px-4 py-2.5 text-[12.5px] font-semibold text-ink">
           Later today
         </h2>
         <ul class="divide-y divide-line">
@@ -333,10 +333,10 @@ onBeforeUnmount(() => {
               :to="`/tech/jobs/${job.id}`"
               class="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-hover"
             >
-              <span class="ac-mono w-12 shrink-0 text-[12px] text-muted">{{ formatTime(job.scheduledStart) }}</span>
+              <span class="ac-mono w-12 shrink-0 text-[12.5px] text-muted">{{ formatTime(job.scheduledStart) }}</span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-[13px] font-medium text-ink">{{ job.title }}</span>
-                <span class="mt-0.5 block truncate text-[11px] text-muted">{{ job.woNumber }}</span>
+                <span class="block text-[14px] font-medium text-ink">{{ job.title }}</span>
+                <span class="mt-0.5 block truncate text-[12.5px] text-muted">{{ job.woNumber }}</span>
               </span>
               <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
             </NuxtLink>
@@ -349,19 +349,19 @@ onBeforeUnmount(() => {
         class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface"
         aria-labelledby="later-heading"
       >
-        <h2 id="later-heading" class="border-b border-line px-4 py-2.5 text-[12px] font-semibold text-ink">
+        <h2 id="later-heading" class="border-b border-line px-4 py-2.5 text-[12.5px] font-semibold text-ink">
           Assigned, not today
         </h2>
         <ul class="divide-y divide-line">
           <li v-for="job in laterJobs" :key="job.id">
             <NuxtLink
               :to="`/tech/jobs/${job.id}`"
-              class="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-hover"
+              class="flex min-h-16 items-start gap-3 px-4 py-3 transition-colors hover:bg-hover"
             >
-              <span class="ac-mono w-12 shrink-0 text-[12px] text-muted">{{ monthDay(job.scheduledStart) }}</span>
+              <span class="ac-mono w-12 shrink-0 pt-0.5 text-[12.5px] text-muted">{{ monthDay(job.scheduledStart) }}</span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-[13px] font-medium text-ink">{{ job.title }}</span>
-                <span class="mt-0.5 block truncate text-[11px] text-muted">{{ job.woNumber }}</span>
+                <span class="block text-[14px] font-medium text-ink">{{ job.title }}</span>
+                <span class="mt-0.5 block truncate text-[12.5px] text-muted">{{ job.woNumber }}</span>
               </span>
               <UiStatusPill :tone="statusTone(job.status)">{{ statusLabel(job.status) }}</UiStatusPill>
             </NuxtLink>
@@ -370,8 +370,8 @@ onBeforeUnmount(() => {
       </section>
 
       <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="device-heading">
-        <h2 id="device-heading" class="text-[13px] font-semibold text-ink">On this device</h2>
-        <p class="mt-0.5 text-[12px] leading-5 text-muted">
+        <h2 id="device-heading" class="text-[14px] font-semibold text-ink">On this device</h2>
+        <p class="mt-0.5 text-[12.5px] leading-5 text-muted">
           {{ cachedJobCount }} jobs cached · {{ pendingCount }} waiting to send<template
             v-if="conflictCount > 0"
           >, {{ conflictCount }} in conflict</template>

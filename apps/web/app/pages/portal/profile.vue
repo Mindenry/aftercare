@@ -72,8 +72,8 @@ async function save(): Promise<void> {
 
     <UiCard v-else title="Contact details">
       <form class="space-y-4" novalidate @submit.prevent="save">
-        <div v-if="saveError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ saveError }}</div>
-        <div v-if="saved" class="rounded-[var(--ac-radius-sm)] border border-success-line bg-success-bg px-3 py-2 text-[12px] text-success-fg" role="status">Saved.</div>
+        <div v-if="saveError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ saveError }}</div>
+        <div v-if="saved" class="rounded-[var(--ac-radius-sm)] border border-success-line bg-success-bg px-3 py-2 text-[12.5px] text-success-fg" role="status">Saved.</div>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <UiField label="First name" required><UiInput v-model="form.firstName" autocomplete="given-name" /></UiField>
@@ -92,7 +92,7 @@ async function save(): Promise<void> {
         </div>
 
         <div class="flex items-center justify-between border-t border-line pt-4">
-          <p class="text-[11px] text-muted">Organisation: {{ auth.user?.organizationName }}</p>
+          <p class="text-[12.5px] text-muted">Organisation: {{ auth.user?.organizationName }}</p>
           <UiButton type="submit" :loading="saving">Save changes</UiButton>
         </div>
       </form>
