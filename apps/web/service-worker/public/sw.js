@@ -1,5 +1,5 @@
 /* AFTERCARE technician service worker — hand-written, no build step, no dependencies. */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL_CACHE = `aftercare-shell-${VERSION}`
 const DATA_CACHE = `aftercare-data-${VERSION}`
 const IMAGE_CACHE = `aftercare-image-${VERSION}`
