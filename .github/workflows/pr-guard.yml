@@ -1,0 +1,26 @@
+name: PR guard
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-name:
+    name: Branch name
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the branch prefix
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          pattern='^(atlas|nova|oracle|aegis|forge|frontier|pixel|vault|nexus|mobile|sentinel|hotfix|chore|docs)/[a-z0-9][a-z0-9._-]*$'
+          if [[ ! "$HEAD_REF" =~ $pattern ]]; then
+            echo "Branch '$HEAD_REF' does not match <member>/<scope>."
+            echo "Allowed prefixes: atlas nova oracle aegis forge frontier pixel vault nexus mobile sentinel hotfix chore docs"
+            exit 1
+          fi
+          echo "Branch '$HEAD_REF' is valid."
