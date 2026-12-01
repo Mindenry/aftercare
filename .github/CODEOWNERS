@@ -1,0 +1,14 @@
+# Default owner for everything in the repository.
+* @Mindenry
+
+# Intended reviewers by area. GitHub only accepts accounts, so the agent roles are
+# listed here as the review matrix and enforced through the PR process.
+
+/apps/api/            @Mindenry   # FORGE, reviewed by ORACLE; AEGIS for auth/files
+/apps/web/            @Mindenry   # FRONTIER, reviewed by PIXEL
+/packages/db/         @Mindenry   # VAULT, reviewed by ORACLE
+/packages/shared/     @Mindenry   # ORACLE
+/e2e/                 @Mindenry   # SENTINEL
+/scripts/             @Mindenry   # NEXUS
+/docs/                @Mindenry   # the owning agent, reviewed by ORACLE
+/.github/             @Mindenry   # NEXUS
