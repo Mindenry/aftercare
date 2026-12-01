@@ -23,6 +23,7 @@ export function useTheme() {
           : 'light'
     theme.value = next
     document.documentElement.dataset.theme = next
+    syncThemeColor(next)
   }
 
   /** Re-apply the saved preference after hydration so a static html attribute cannot win. */
@@ -34,11 +35,19 @@ export function useTheme() {
     theme.value = next
     if (!import.meta.client) return
     document.documentElement.dataset.theme = next
+    syncThemeColor(next)
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {
       // Private mode: the theme still applies for this visit.
     }
+  }
+
+  /** The browser chrome colour follows the theme on every page, not only the console. */
+  function syncThemeColor(next: Theme): void {
+    if (!import.meta.client) return
+    const meta = document.querySelector('meta[name="theme-color"]')
+    meta?.setAttribute('content', next === 'dark' ? '#0b0e0d' : '#f1f3f2')
   }
 
   function apply(next: Theme): void {
