@@ -11,22 +11,18 @@ const props = withDefaults(
   { suffix: '', decimals: 0, duration: 700 },
 )
 
-const display = ref<number | null>(null)
-let frame = 0
-
 function target(): number | null {
-  const raw = typeof props.value === 'number' && Number.isFinite(props.value) ? props.value : null
-  return raw === null ? null : raw
+  return typeof props.value === 'number' && Number.isFinite(props.value) ? props.value : null
 }
 
-function run(): void {
-  if (typeof window === 'undefined') {
-    display.value = target()
-    return
-  }
+// Start from the value the server rendered; animate only changes that happen after hydration.
+const display = ref<number | null>(target())
+const ready = ref(false)
+let frame = 0
+
+function run(from: number): void {
   cancelAnimationFrame(frame)
   const to = target()
-  const from = display.value ?? 0
   if (to === null) {
     display.value = null
     return
@@ -45,8 +41,29 @@ function run(): void {
   frame = requestAnimationFrame(step)
 }
 
-watch(() => props.value, run, { immediate: true })
-onMounted(run)
+onMounted(() => {
+  ready.value = true
+  if (display.value === null && target() !== null) run(0)
+})
+
+watch(
+  () => props.value,
+  (next) => {
+    const numeric = typeof next === 'number' && Number.isFinite(next) ? next : null
+    if (!ready.value) {
+      display.value = numeric
+      return
+    }
+    if (numeric === null) {
+      display.value = null
+      return
+    }
+    const current = display.value
+    if (current === null) run(0)
+    else if (Math.abs(current - numeric) > 0.001) run(current)
+  },
+)
+
 onBeforeUnmount(() => cancelAnimationFrame(frame))
 
 const text = computed(() => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CASE_TRANSITIONS, type CaseStatus } from '@aftercare/shared'
-import { Paperclip } from '@lucide/vue'
+import { Ellipsis, Paperclip } from '@lucide/vue'
+import { onClickOutside } from '@vueuse/core'
 import type { CaseRow, ProductRow, UserRow, WarrantyClaimRow, WorkOrderRow } from '~/types/api'
 import { ApiClientError } from '~/composables/useApi'
 
@@ -73,6 +74,23 @@ const transitions = computed(() => {
     })
     .map(([to]) => to)
 })
+
+/** Destructive endings stay behind an overflow menu; the record gets one clear next step. */
+const DESTRUCTIVE_TRANSITIONS = new Set(['REJECTED', 'CANCELLED'])
+const forwardTransitions = computed(() => transitions.value.filter((to) => !DESTRUCTIVE_TRANSITIONS.has(to)))
+const destructiveTransitions = computed(() => transitions.value.filter((to) => DESTRUCTIVE_TRANSITIONS.has(to)))
+const primaryTransition = computed(() => forwardTransitions.value[0])
+const secondaryTransitions = computed(() => forwardTransitions.value.slice(1))
+const overflowOpen = ref(false)
+const overflowMenu = ref<HTMLElement | null>(null)
+onClickOutside(overflowMenu, () => {
+  overflowOpen.value = false
+})
+
+function chooseTransition(to: string): void {
+  overflowOpen.value = false
+  openTransition(to)
+}
 
 const staffOptions = computed(() =>
   staff.rows.value.map((user) => ({
@@ -255,27 +273,75 @@ function reloadAll(): void {
           <UiStatusPill v-if="caseRow.sla" :tone="statusTone(caseRow.sla.status)" :dot="false">
             SLA {{ statusLabel(caseRow.sla.status) }}
           </UiStatusPill>
-          <span v-if="caseRow.sla?.resolutionDueAt" class="text-[11px] text-muted">
+          <span v-if="caseRow.sla?.resolutionDueAt" class="text-[12.5px] text-muted">
             due {{ formatDateTime(caseRow.sla.resolutionDueAt, timezone) }}
           </span>
         </template>
         <template #actions>
-          <UiButton v-if="auth.hasPermission('case:assign')" variant="secondary" size="sm" @click="openAssign">Assign</UiButton>
           <UiButton
-            v-for="to in transitions"
-            :key="to"
+            v-if="auth.hasPermission('case:assign')"
+            :variant="primaryTransition ? 'secondary' : 'primary'"
             size="sm"
-            :variant="to === 'CLOSED' ? 'primary' : 'secondary'"
+            @click="openAssign"
+          >
+            Assign
+          </UiButton>
+          <UiButton
+            v-if="primaryTransition"
+            size="sm"
+            @click="openTransition(primaryTransition)"
+          >
+            {{ statusLabel(primaryTransition) }}
+          </UiButton>
+          <UiButton
+            v-for="to in secondaryTransitions"
+            :key="to"
+            variant="secondary"
+            size="sm"
             @click="openTransition(to)"
           >
             {{ statusLabel(to) }}
           </UiButton>
+
+          <div v-if="destructiveTransitions.length" ref="overflowMenu" class="relative">
+            <button
+              type="button"
+              class="grid size-8 place-items-center rounded-[var(--ac-radius-sm)] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              aria-label="More case actions"
+              :aria-expanded="overflowOpen"
+              aria-haspopup="menu"
+              @click="overflowOpen = !overflowOpen"
+            >
+              <Ellipsis class="size-4" :stroke-width="1.8" aria-hidden="true" />
+            </button>
+            <Transition name="page">
+              <div
+                v-if="overflowOpen"
+                class="absolute right-0 top-[calc(100%+6px)] z-20 w-44 overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-raised py-1 shadow-lg"
+                role="menu"
+              >
+                <button
+                  v-for="to in destructiveTransitions"
+                  :key="to"
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full items-center px-3 py-2 text-left text-[13.5px] text-danger-fg transition-colors hover:bg-danger-bg"
+                  @click="chooseTransition(to)"
+                >
+                  {{ statusLabel(to) }}
+                </button>
+              </div>
+            </Transition>
+          </div>
         </template>
       </UiPageHeader>
 
-      <UiCaseSpine :status="caseRow.status" />
+      <!-- The spine is the record's headline, not a footnote under the title. -->
+      <div class="mb-5 rounded-[var(--ac-radius-md)] border border-line-default bg-surface px-5 pb-1 pt-5">
+        <UiCaseSpine :status="caseRow.status" />
+      </div>
 
-      <dl class="mb-5 grid gap-x-6 gap-y-2 border-y border-line py-3 text-[12px] sm:grid-cols-2 lg:grid-cols-4">
+      <dl class="mb-5 grid gap-x-6 gap-y-2 border-y border-line py-3 text-[12.5px] sm:grid-cols-2 lg:grid-cols-4">
         <div><dt class="text-muted">Customer</dt><dd class="text-ink">{{ customer ? fullName(customer) : caseRow.customerUserId.slice(0, 8) + '…' }}</dd></div>
         <div><dt class="text-muted">Product</dt><dd class="text-ink">{{ product ? `${product.model?.name ?? product.sku} · ${product.serialNumber}` : (caseRow.productId ? caseRow.productId.slice(0, 8) + '…' : '—') }}</dd></div>
         <div><dt class="text-muted">Assignee</dt><dd class="text-ink">{{ caseRow.assignedTo ? fullName(staffMap.get(caseRow.assignedTo)) : 'Unassigned' }}</dd></div>
@@ -294,21 +360,21 @@ function reloadAll(): void {
       />
 
       <div class="pt-4">
-        <section v-if="activeTab === 'overview'" class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <section v-if="activeTab === 'overview'" class="grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
           <UiCard title="Description">
-            <p class="whitespace-pre-line text-[13px] leading-6 text-ink-2">
+            <p class="whitespace-pre-line text-[13.5px] leading-6 text-ink-2">
               {{ caseRow.description || 'No description was recorded.' }}
             </p>
 
             <div v-if="attachments.length" class="mt-4 space-y-1.5 border-t border-line pt-3">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Attachments</p>
+              <p class="text-[12px] font-medium text-muted">Attachments</p>
               <a
                 v-for="file in attachments"
                 :key="file.id"
                 :href="`/api/v1/files/${file.fileId}/download-url`"
                 target="_blank"
                 rel="noopener"
-                class="flex items-center gap-2 text-[12px] text-link hover:underline"
+                class="flex items-center gap-2 text-[12.5px] text-link hover:underline"
               >
                 <Paperclip class="size-3.5" aria-hidden="true" />
                 {{ file.file?.originalName ?? file.fileId }}
@@ -321,17 +387,20 @@ function reloadAll(): void {
               <li v-for="event in history" :key="event.id" class="flex gap-3">
                 <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                 <div>
-                  <p class="text-[12px] text-ink">
+                  <p class="text-[12.5px] text-ink">
                     {{ event.fromStatus ? `${statusLabel(event.fromStatus)} → ` : '' }}{{ statusLabel(event.toStatus) }}
                   </p>
-                  <p class="text-[11px] text-muted">
+                  <p class="text-[12.5px] text-muted">
                     {{ formatDateTime(event.createdAt, timezone) }}
                     <template v-if="event.reason"> · {{ event.reason }}</template>
                   </p>
                 </div>
               </li>
             </ol>
-            <UiEmptyState v-else title="No history yet" description="Status changes will appear here." compact />
+            <p v-else class="ac-empty-line">
+              <span class="font-medium text-ink-2">No status changes recorded</span>
+              <span>Every transition writes a row here.</span>
+            </p>
           </UiCard>
         </section>
 
@@ -340,15 +409,15 @@ function reloadAll(): void {
             <ol v-if="comments.length" class="space-y-4">
               <li v-for="comment in comments" :key="comment.id" class="border-b border-line pb-3 last:border-0 last:pb-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[12px] font-medium text-ink">
+                  <span class="text-[12.5px] font-medium text-ink">
                     {{ comment.author ? fullName(comment.author) : (staffMap.get(comment.authorUserId) ? fullName(staffMap.get(comment.authorUserId)) : 'Team member') }}
                   </span>
                   <UiBadge :tone="comment.visibility === 'INTERNAL' ? 'warning' : 'info'">
                     {{ statusLabel(comment.visibility) }}
                   </UiBadge>
-                  <span class="text-[11px] text-muted">{{ formatDateTime(comment.createdAt, timezone) }}</span>
+                  <span class="text-[12.5px] text-muted">{{ formatDateTime(comment.createdAt, timezone) }}</span>
                 </div>
-                <p class="mt-1 whitespace-pre-line text-[13px] leading-6 text-ink-2">{{ comment.body }}</p>
+                <p class="mt-1 whitespace-pre-line text-[13.5px] leading-6 text-ink-2">{{ comment.body }}</p>
               </li>
             </ol>
             <UiEmptyState v-else title="No comments" description="Internal and customer-visible comments appear here." compact />
@@ -356,7 +425,7 @@ function reloadAll(): void {
 
           <UiCard v-if="auth.hasPermission('case:write')" title="Add comment">
             <form class="space-y-3" @submit.prevent="submitComment">
-              <div v-if="commentError" class="text-[12px] text-danger-fg" role="alert">{{ commentError }}</div>
+              <div v-if="commentError" class="text-[12.5px] text-danger-fg" role="alert">{{ commentError }}</div>
               <UiField label="Visibility">
                 <UiSelect v-model="commentVisibility" :options="[{ value: 'INTERNAL', label: 'Internal only' }, { value: 'CUSTOMER', label: 'Visible to customer' }]" />
               </UiField>
@@ -378,8 +447,8 @@ function reloadAll(): void {
                 class="flex flex-wrap items-center justify-between gap-2 py-3 transition-colors hover:bg-hover"
               >
                 <div>
-                  <p class="text-[13px] font-medium text-ink">{{ order.title }}</p>
-                  <p class="ac-mono text-[11px] text-muted">{{ order.woNumber }} · {{ statusLabel(order.type) }}</p>
+                  <p class="text-[13.5px] font-medium text-ink">{{ order.title }}</p>
+                  <p class="ac-mono text-[12.5px] text-muted">{{ order.woNumber }} · {{ statusLabel(order.type) }}</p>
                 </div>
                 <UiStatusPill :tone="statusTone(order.status)">{{ statusLabel(order.status) }}</UiStatusPill>
               </NuxtLink>
@@ -395,16 +464,16 @@ function reloadAll(): void {
           <UiErrorState v-else-if="claims.error.value" title="Could not load claims" :request-id="claims.error.value.requestId" @retry="claims.load" />
           <template v-else>
             <UiCard v-for="claim in claims.rows.value" :key="claim.id" title="Warranty claim">
-              <dl class="grid gap-3 text-[13px] sm:grid-cols-3">
+              <dl class="grid gap-3 text-[13.5px] sm:grid-cols-3">
                 <div><dt class="text-muted">Status</dt><dd><UiStatusPill :tone="statusTone(claim.status)">{{ statusLabel(claim.status) }}</UiStatusPill></dd></div>
                 <div><dt class="text-muted">Claimed</dt><dd>{{ formatDateTime(claim.claimedAt, timezone) }}</dd></div>
                 <div><dt class="text-muted">Approved</dt><dd>{{ claim.amountApproved ? formatMoney(claim.amountApproved, claim.currency) : '—' }}</dd></div>
               </dl>
               <div v-if="claim.latestDecision" class="mt-4 rounded-[var(--ac-radius-sm)] border border-line bg-sunken p-3">
-                <p class="text-[12px] font-medium text-ink">
+                <p class="text-[12.5px] font-medium text-ink">
                   Decision: {{ claim.latestDecision.eligible ? 'Eligible' : 'Not eligible' }}
                 </p>
-                <pre class="ac-mono mt-2 max-h-48 overflow-auto text-[11px] leading-5 text-ink-2">{{ JSON.stringify(claim.latestDecision.reasons ?? claim.latestDecision.ruleTrace ?? {}, null, 2) }}</pre>
+                <pre class="ac-mono mt-2 max-h-48 overflow-auto text-[12.5px] leading-5 text-ink-2">{{ JSON.stringify(claim.latestDecision.reasons ?? claim.latestDecision.ruleTrace ?? {}, null, 2) }}</pre>
               </div>
             </UiCard>
 
@@ -419,7 +488,7 @@ function reloadAll(): void {
 
         <section v-else-if="activeTab === 'sla'" class="grid gap-4 lg:grid-cols-2">
           <UiCard title="SLA instance">
-            <dl v-if="caseRow.sla" class="space-y-2 text-[13px]">
+            <dl v-if="caseRow.sla" class="space-y-2 text-[13.5px]">
               <div class="flex justify-between gap-4"><dt class="text-muted">Status</dt><dd><UiStatusPill :tone="statusTone(caseRow.sla.status)">{{ statusLabel(caseRow.sla.status) }}</UiStatusPill></dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted">Response due</dt><dd>{{ formatDateTime(caseRow.sla.responseDueAt, timezone) }}</dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted">Resolution due</dt><dd>{{ formatDateTime(caseRow.sla.resolutionDueAt, timezone) }}</dd></div>
@@ -430,7 +499,7 @@ function reloadAll(): void {
             <UiEmptyState v-else title="No SLA policy applied" description="Priority and category determine whether an SLA instance is created." compact />
           </UiCard>
           <UiCard title="How the clock runs" description="Business calendar and organisation timezone, not wall clock.">
-            <p class="text-[13px] leading-6 text-ink-2">
+            <p class="text-[13.5px] leading-6 text-ink-2">
               Resolution targets pause while the case waits on the customer or parts. AFTERCARE owns
               the calculation; this screen only displays the stored instance.
             </p>
@@ -440,7 +509,7 @@ function reloadAll(): void {
     </template>
 
     <UiDialog v-model:open="transitionOpen" :title="`Move case to ${statusLabel(transitionTo)}`" description="AFTERCARE re-checks the transition, your role and the record version."> 
-      <div v-if="transitionError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ transitionError }}</div>
+      <div v-if="transitionError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ transitionError }}</div>
       <UiField label="Reason" optional hint="Stored on the status-history row.">
         <UiTextarea v-model="transitionReason" :rows="3" />
       </UiField>
@@ -451,7 +520,7 @@ function reloadAll(): void {
     </UiDialog>
 
     <UiDialog v-model:open="assignOpen" title="Assign case" description="Only active staff with case:read can be assigned.">
-      <div v-if="assignError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ assignError }}</div>
+      <div v-if="assignError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ assignError }}</div>
       <UiField label="Assignee" required>
         <UiSelect v-model="assigneeId" :options="staffOptions" placeholder="Choose a team member" />
       </UiField>

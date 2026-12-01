@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 const props = defineProps<{ status: string }>()
 
 const stages = ['Reported', 'Triaged', 'Visit', 'Repair', 'Report'] as const
+
+const TERMINAL: Record<string, { label: string; reached: number }> = {
+  REJECTED: { label: 'Rejected', reached: 1 },
+  CANCELLED: { label: 'Cancelled', reached: 1 },
+}
+
+const terminal = computed(() => TERMINAL[props.status] ?? null)
 
 const position = computed(() => {
   switch (props.status) {
@@ -12,7 +19,6 @@ const position = computed(() => {
       return 0
     case 'TRIAGED':
     case 'APPROVED':
-    case 'REJECTED':
       return 1
     case 'IN_PROGRESS':
     case 'WAITING_FOR_CUSTOMER':
@@ -23,57 +29,81 @@ const position = computed(() => {
       return 3
     case 'CLOSED':
       return 4
-    case 'CANCELLED':
-      return 1
     default:
       return 0
   }
 })
 
-const cancelled = computed(() => props.status === 'CANCELLED' || props.status === 'REJECTED')
+const reached = computed(() => terminal.value?.reached ?? position.value)
+const percent = computed(() => (reached.value / (stages.length - 1)) * 100)
+
+// Draw to the current stage once on arrival; later status changes slide the fill.
+const drawn = ref(false)
+onMounted(() => {
+  requestAnimationFrame(() => {
+    drawn.value = true
+  })
+})
 </script>
 
 <template>
-  <div class="mb-6">
-    <ol class="flex items-start" aria-label="Case progress">
-      <li
-        v-for="(stage, index) in stages"
-        :key="stage"
-        class="relative flex flex-1 flex-col gap-2"
-        :aria-current="index === position ? 'step' : undefined"
-      >
-        <span class="relative flex h-3 items-center" aria-hidden="true">
-          <span
-            class="h-px flex-1 transition-colors duration-[var(--ac-duration-base)]"
-            :class="index === 0 ? 'bg-transparent' : index <= position ? 'bg-ink' : 'bg-line-default'"
-          />
-          <span
-            class="size-[7px] shrink-0 rounded-full transition-colors duration-[var(--ac-duration-base)]"
-            :class="[
-              index < position ? 'bg-ink' : '',
+  <div class="mb-7">
+    <div v-if="terminal" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-line py-3">
+      <span class="size-2 rounded-full bg-danger-fg" aria-hidden="true" />
+      <span class="text-[14px] font-medium text-ink">{{ terminal.label }}</span>
+      <span class="text-[12.5px] text-muted">
+        The case stopped at {{ stages[terminal.reached] }} and will not move further.
+      </span>
+    </div>
+
+    <template v-else>
+      <div class="relative h-3" role="img" :aria-label="`Case progress: ${stages[position]}`">
+        <span class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-default" aria-hidden="true" />
+        <span
+          class="ac-spine-fill absolute left-0 top-1/2 h-px -translate-y-1/2 bg-ink"
+          :style="{ width: drawn ? `${percent}%` : '0%' }"
+          aria-hidden="true"
+        />
+        <span
+          v-for="(stage, index) in stages"
+          :key="stage"
+          class="absolute top-1/2 size-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-surface transition-colors duration-[var(--ac-duration-base)]"
+          :class="
+            index < position
+              ? 'border-ink bg-ink'
+              : index === position
+                ? 'border-accent'
+                : 'border-line-default'
+          "
+          :style="{ left: `${(index / (stages.length - 1)) * 100}%` }"
+          aria-hidden="true"
+        />
+      </div>
+
+      <div class="mt-2.5 grid grid-cols-5">
+        <div
+          v-for="(stage, index) in stages"
+          :key="stage"
+          :class="[
+            index === 0 ? 'text-left' : index === stages.length - 1 ? 'text-right' : 'text-center',
+          ]"
+        >
+          <p
+            class="text-[12.5px] leading-4 transition-colors"
+            :class="
               index === position
-                ? cancelled
-                  ? 'bg-danger-fg'
-                  : 'bg-accent ring-4 ring-accent-tint'
-                : '',
-              index > position ? 'bg-line-default' : '',
-            ]"
-          />
-          <span
-            class="h-px flex-1 transition-colors duration-[var(--ac-duration-base)]"
-            :class="index === stages.length - 1 ? 'bg-transparent' : index < position ? 'bg-ink' : 'bg-line-default'"
-          />
-        </span>
-        <span class="flex items-baseline gap-1.5 pr-2">
-          <span class="ac-index hidden sm:inline">{{ String(index + 1).padStart(2, '0') }}</span>
-          <span
-            class="text-[11px] leading-4 transition-colors"
-            :class="index === position ? 'font-medium text-ink' : index < position ? 'text-ink-2' : 'text-muted'"
+                ? 'font-medium text-ink'
+                : index < position
+                  ? 'text-ink-2'
+                  : 'text-muted'
+            "
+            :aria-current="index === position ? 'step' : undefined"
           >
             {{ stage }}
-          </span>
-        </span>
-      </li>
-    </ol>
+          </p>
+          <p v-if="index === position" class="mt-0.5 text-[12px] text-muted">Current</p>
+        </div>
+      </div>
+    </template>
   </div>
 </template>

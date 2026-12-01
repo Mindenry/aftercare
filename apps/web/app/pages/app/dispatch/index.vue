@@ -73,7 +73,7 @@ async function submitAssign(): Promise<void> {
 const technicianOptions = computed(() =>
   (boardData.value?.technicians ?? []).map((lane) => ({
     value: lane.technician.id,
-    label: `${techName(lane.technician)} · ${lane.technician.employeeCode}`,
+    label: `${techName(lane.technician)} Â· ${lane.technician.employeeCode}`,
   })),
 )
 </script>
@@ -86,7 +86,7 @@ const technicianOptions = computed(() =>
       description="Today's technicians, their visits, and jobs still waiting for an owner."
     >
       <template #meta>
-        <span class="ac-mono text-[11px] text-muted">{{ totalJobs }} scheduled · {{ boardData?.unassigned.length ?? 0 }} unassigned</span>
+        <span class="ac-mono text-[12.5px] text-muted">{{ totalJobs }} scheduled Â· {{ boardData?.unassigned.length ?? 0 }} unassigned</span>
       </template>
       <template #actions>
         <UiField label="Board date">
@@ -111,7 +111,7 @@ const technicianOptions = computed(() =>
               v-for="lane in boardData.technicians"
               :key="lane.technician.id"
               :title="techName(lane.technician)"
-              :description="`${lane.technician.employeeCode} · ${lane.workOrders.length} jobs · ${Math.round(lane.utilization)}% booked`"
+              :description="`${lane.technician.employeeCode} Â· ${lane.workOrders.length} jobs Â· ${Math.round(lane.utilization)}% booked`"
             >
               <div class="space-y-3">
                 <div v-if="lane.appointments.length" class="space-y-2">
@@ -122,10 +122,10 @@ const technicianOptions = computed(() =>
                     class="rounded-[var(--ac-radius-sm)] border border-line bg-sunken px-3 py-2"
                   >
                     <div class="flex items-center justify-between gap-2">
-                      <p class="ac-mono text-[12px] text-ink">{{ formatTime(appointment.startAt, timezone) }}–{{ formatTime(appointment.endAt, timezone) }}</p>
+                      <p class="ac-mono text-[12.5px] text-ink">{{ formatTime(appointment.startAt, timezone) }}â€“{{ formatTime(appointment.endAt, timezone) }}</p>
                       <UiStatusPill :tone="statusTone(appointment.status)">{{ statusLabel(appointment.status) }}</UiStatusPill>
                     </div>
-                    <NuxtLink :to="`/app/work-orders/${appointment.workOrderId}`" class="mt-1 flex min-h-6 items-center text-[12px] text-ink hover:text-accent-text">
+                    <NuxtLink :to="`/app/work-orders/${appointment.workOrderId}`" class="mt-1 flex min-h-6 items-center text-[12.5px] text-ink hover:text-ink">
                       {{ lane.workOrders.find((order) => order.id === appointment.workOrderId)?.title ?? 'Service visit' }}
                     </NuxtLink>
                   </div>
@@ -137,11 +137,11 @@ const technicianOptions = computed(() =>
                     v-for="order in lane.workOrders"
                     :key="order.id"
                     :to="`/app/work-orders/${order.id}`"
-                    class="flex items-center justify-between gap-2 py-1.5 text-[12px] hover:bg-hover"
+                    class="flex items-center justify-between gap-2 py-1.5 text-[12.5px] hover:bg-hover"
                   >
                     <span class="min-w-0">
-                      <span class="block truncate text-ink">{{ order.title }}</span>
-                      <span class="ac-mono text-[11px] text-muted">{{ order.woNumber }}</span>
+                      <span class="block text-ink">{{ order.title }}</span>
+                      <span class="ac-mono text-[12.5px] text-muted">{{ order.woNumber }}</span>
                     </span>
                     <UiStatusPill :tone="statusTone(order.status)">{{ statusLabel(order.status) }}</UiStatusPill>
                   </NuxtLink>
@@ -158,15 +158,15 @@ const technicianOptions = computed(() =>
             <div v-for="order in boardData.unassigned" :key="order.id" class="rounded-[var(--ac-radius-sm)] border border-line px-3 py-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <NuxtLink :to="`/app/work-orders/${order.id}`" class="flex min-h-6 items-center truncate text-[12px] font-medium text-ink hover:text-accent-text">{{ order.title }}</NuxtLink>
-                  <p class="ac-mono text-[11px] text-muted">{{ order.woNumber }} · {{ statusLabel(order.priority) }}</p>
+                  <NuxtLink :to="`/app/work-orders/${order.id}`" class="flex min-h-6 items-center truncate text-[12.5px] font-medium text-ink hover:text-ink">{{ order.title }}</NuxtLink>
+                  <p class="ac-mono text-[12.5px] text-muted">{{ order.woNumber }} Â· {{ statusLabel(order.priority) }}</p>
                 </div>
                 <UiButton v-if="auth.hasPermission('work_order:assign')" size="sm" variant="secondary" @click="openAssign(order)">
                   <UserPlus class="size-3.5" aria-hidden="true" />
                   Assign
                 </UiButton>
               </div>
-              <p class="mt-1 flex items-center gap-1 text-[11px] text-muted">
+              <p class="mt-1 flex items-center gap-1 text-[12.5px] text-muted">
                 <MapPin class="size-3" aria-hidden="true" />
                 {{ order.serviceAddress || 'No address' }}
               </p>
@@ -177,12 +177,12 @@ const technicianOptions = computed(() =>
       </div>
     </template>
 
-    <UiDialog v-model:open="assignOpen" title="Assign job" :description="assignTarget ? `${assignTarget.woNumber} · ${assignTarget.title}` : ''">
-      <div v-if="assignError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ assignError }}</div>
+    <UiDialog v-model:open="assignOpen" title="Assign job" :description="assignTarget ? `${assignTarget.woNumber} Â· ${assignTarget.title}` : ''">
+      <div v-if="assignError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ assignError }}</div>
       <UiField label="Technician" required>
         <UiSelect v-model="assignee" :options="technicianOptions" placeholder="Choose a technician" />
       </UiField>
-      <p class="mt-2 text-[11px] text-muted">The API checks overlap, availability and the work-order version.</p>
+      <p class="mt-2 text-[12.5px] text-muted">The API checks overlap, availability and the work-order version.</p>
       <template #footer>
         <UiButton variant="secondary" @click="assignOpen = false">Cancel</UiButton>
         <UiButton :loading="assigning" :disabled="!assignee" @click="submitAssign">Assign job</UiButton>
