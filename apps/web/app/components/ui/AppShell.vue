@@ -113,6 +113,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', measureMarker))
 /** Parent section in the top bar: a case belongs to the inbox, not to the console. */
 const crumbSection = computed(() => {
   const path = route.path
+  if (path.startsWith('/tech/jobs/')) return 'Jobs'
   if (path.startsWith('/app/cases/')) return 'Inbox'
   if (path.startsWith('/app/work-orders/')) return 'Work orders'
   if (path.startsWith('/app/settings/')) return 'Settings'
@@ -123,6 +124,7 @@ const crumbSection = computed(() => {
 
 const crumbLabel = computed(() => {
   const path = route.path
+  if (path.startsWith('/tech/jobs/')) return 'Job'
   if (path.startsWith('/app/cases/')) return 'Case'
   if (path.startsWith('/app/work-orders/')) return 'Work order'
   if (path.startsWith('/app/settings/users')) return 'Users'
@@ -465,20 +467,25 @@ async function signOut(): Promise<void> {
       </ul>
     </nav>
 
-    <!-- Technician bottom tabs on small screens -->
+    <!-- Technician bottom tabs on small screens: the current tab is a place you stand. -->
     <nav
       v-if="surface === 'tech'"
       class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       aria-label="Technician workspace"
     >
       <ul class="flex">
-        <li v-for="item in topNavItems.slice(0, 3)" :key="item.to" class="flex-1">
+        <li v-for="item in topNavItems" :key="item.to" class="relative flex-1">
           <NuxtLink
             :to="item.to"
-            class="flex h-14 flex-col items-center justify-center gap-0.5 text-[12.5px]"
-            :class="isActive(item.to) ? 'text-accent-text' : 'text-muted'"
+            class="relative flex h-14 flex-col items-center justify-center gap-1 text-[12.5px] transition-colors"
+            :class="isActive(item.to) ? 'font-medium text-ink' : 'text-muted'"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >
+            <span
+              v-if="isActive(item.to)"
+              class="absolute inset-x-0 top-0 mx-auto h-[2px] w-8 bg-accent"
+              aria-hidden="true"
+            />
             <component :is="item.icon" class="size-5" :stroke-width="1.6" aria-hidden="true" />
             {{ item.label }}
           </NuxtLink>
