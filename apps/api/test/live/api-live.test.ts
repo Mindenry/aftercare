@@ -686,12 +686,16 @@ describe('work orders, technicians, notifications and appointments', () => {
   });
 
   it('requires an Idempotency-Key and replays the same work order', async () => {
+    // A fixed future window keeps assignment availability deterministic: with no window the
+    // API falls back to "now", which collides with the seeded jobs on the day the suite runs.
     const body = {
       caseId,
       title: 'Idempotent work order',
       type: 'REPAIR',
       priority: 'LOW',
       serviceAddress: '1 QA Road',
+      scheduledStart: '2027-01-04T02:00:00.000Z',
+      scheduledEnd: '2027-01-04T04:00:00.000Z',
       taskTitles: ['Check refrigerant'],
     };
 
