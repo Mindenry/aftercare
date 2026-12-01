@@ -241,6 +241,50 @@ await scenario({
   routes: [{ name: 'home', path: '/portal' }],
 })
 
+// Signature behaviour: the rail marker tracks the current item, and only one rail
+// item claims aria-current.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const page = await signIn(context, ACCOUNTS.owner)
+  for (const route of ['/app', '/app/work-orders', '/app/reports']) {
+    await page.goto(base + route, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(500)
+    const rail = await page.evaluate(() => {
+      const nav = document.querySelector('nav[aria-label="Workspace"]')
+      const marker = nav?.querySelector(':scope > span')
+      const active = nav?.querySelector('a[aria-current="page"]')
+      const m = marker?.getBoundingClientRect()
+      const a = active?.getBoundingClientRect()
+      return {
+        delta: m && a ? Math.abs(m.top + m.height / 2 - (a.top + a.height / 2)) : 99,
+        currents: nav?.querySelectorAll('[aria-current]').length ?? 0,
+      }
+    })
+    check(rail.delta <= 1.5, `marker on ${route}: ${rail.delta}px from the active row`)
+    check(rail.currents === 1, `rail on ${route}: ${rail.currents} aria-current items`)
+  }
+
+  await page.goto(`${base}/app/work-orders`, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  const crumb = await page.evaluate(() =>
+    [...document.querySelectorAll('header p')]
+      .map((p) => p.textContent.trim())
+      .filter(Boolean)
+      .slice(0, 2)
+      .join(' / '),
+  )
+  check(!/^Work orders \/ Work orders/.test(crumb), `breadcrumb reads "${crumb}"`)
+
+  // Theme colour follows the theme on the public pages too.
+  await page.goto(`${base}/`, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(300)
+  await page.click('button[aria-label="Toggle colour theme"]')
+  await page.waitForTimeout(600)
+  const colour = await page.getAttribute('meta[name="theme-color"]', 'content')
+  check(colour === '#0b0e0d', `landing theme-color in dark is ${colour}`)
+  await context.close()
+}
+
 await browser.close()
 
 console.log(JSON.stringify({ out, report, failures }, null, 2))

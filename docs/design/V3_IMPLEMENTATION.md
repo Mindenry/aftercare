@@ -69,6 +69,20 @@ shell and tokens.
 `prefers-reduced-motion: reduce` removes page transitions, stagger, spine fill, skeleton and
 the theme reveal; no transform remains on the main content.
 
+## Sign-off pass
+
+The five findings from the review of `2df08b0` are closed:
+
+| Finding | Fix | Measured |
+|---|---|---|
+| Case body still 13.5px | Every body string on the case page (description, comment, work-order title, claim and SLA rows, SLA note, overflow menu) is 14.5/24 | description computes `14.5px/24px` |
+| Terminal stage guessed | `utils/case-progress.ts` derives the last real stage from status history; with no history the spine claims no stage at all | rejected from NEW → *Ended after Reported*; cancelled after a visit → *Ended after Visit*; no history → no stage |
+| Rail marker stuck on Dashboard | The marker sums `offsetTop` to the nav, so the entrance stagger and static list items no longer break the measurement | marker centre equals the active row centre on `/app`, `/app/work-orders`, `/app/reports`, `/app/inventory` (delta 0) |
+| `theme-color` stale on landing | `useTheme` writes the meta tag directly on hydrate and on every theme change, alongside the reactive head value | `/` toggle: `#f1f3f2` → `#0b0e0d` |
+| Breadcrumb and duplicate `aria-current` | A detail page keeps its parent (`Inbox / Case`, `Work orders / Work order`); the list page uses `Operations / …`. The brand renders as text on its own route instead of a second link | `/app` has one `aria-current` in the rail; the only other one site-wide is the pagination button |
+
+`scripts/ux-shots.mjs` now asserts all four measurable items, not just screenshots.
+
 ## Verification
 
 | Check | Command | Result |
