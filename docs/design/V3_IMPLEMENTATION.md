@@ -83,6 +83,23 @@ The five findings from the review of `2df08b0` are closed:
 
 `scripts/ux-shots.mjs` now asserts all four measurable items, not just screenshots.
 
+## Surface adoption (portal and technician)
+
+The two surfaces that still carried the earlier markup now read in the same system:
+
+- Type follows the console scale: metadata 12.5, body 14, labels in sentence case. No
+  10–11px text remains in `pages/portal` or `pages/tech`.
+- Links are ink with a rule; the only accent left on those pages marks position (active tab,
+  active bottom tab) and the state that needs a decision.
+- Job titles and addresses wrap on a phone instead of truncating; the work-order number stays
+  mono and may truncate.
+- Empty states use the shared one-line component; cards, pills and page headers are the same
+  components as the console.
+
+Verified with `scripts/ux-shots.mjs`: portal at 1440 light/dark and 390, technician at 1440
+light and 390 light/dark. Zero overflow, zero targets under 24px, zero console errors. The
+offline queue, service worker and sync logic were not touched.
+
 ## Verification
 
 | Check | Command | Result |

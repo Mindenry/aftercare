@@ -2,13 +2,11 @@
 import {
   CircleAlert,
   CircleCheck,
-  CloudOff,
   HardDrive,
   Info,
   RefreshCw,
   RotateCcw,
   Trash2,
-  Wifi,
 } from '@lucide/vue'
 import type { QueueOp } from '~/composables/useOfflineCore'
 import { PWA_VERSION } from '~/composables/useOfflineCore'
@@ -131,28 +129,26 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-[640px] space-y-4">
-    <header>
-      <p class="ac-eyebrow">Saved on this device</p>
-      <h1 class="ac-display mt-1 text-[28px] leading-tight text-ink">Sync</h1>
-    </header>
+  <div class="mx-auto max-w-[680px] space-y-6">
+    <UiPageHeader
+      title="Sync"
+      eyebrow="Saved on this device"
+      :description="connection.online ? 'The queue sends as soon as the connection allows.' : 'The queue is readable offline. Sending waits for a connection.'"
+    />
 
-    <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="sync-status">
+    <section class="ac-panel px-4 py-3.5" aria-labelledby="sync-status">
       <h2 id="sync-status" class="sr-only">Connection and queue status</h2>
       <div class="flex items-start gap-3">
-        <div
-          class="grid size-10 shrink-0 place-items-center rounded-full"
-          :class="connection.online ? 'bg-success-bg text-success-fg' : 'bg-warning-bg text-warning-fg'"
+        <span
+          class="mt-1 size-2 shrink-0 rounded-full"
+          :class="connection.online ? 'bg-success-fg' : 'bg-warning-fg'"
           aria-hidden="true"
-        >
-          <Wifi v-if="connection.online" class="size-5" />
-          <CloudOff v-else class="size-5" />
-        </div>
+        />
         <div class="min-w-0 flex-1">
-          <p class="text-[15px] font-semibold text-ink">
+          <p class="text-[14.5px] font-semibold leading-[21px] text-ink">
             {{ connection.online ? 'Online' : 'Offline' }}
           </p>
-          <p class="mt-0.5 text-[12px] leading-5 text-muted">
+          <p class="mt-0.5 text-[14.5px] leading-[21px] text-ink-2">
             <template v-if="connection.online">
               {{ offline.pending }} waiting · {{ failed.length }} failed · {{ conflicts.length }} conflict
             </template>
@@ -160,7 +156,7 @@ onMounted(async () => {
               {{ offline.pending }} actions will send automatically when you reconnect.
             </template>
           </p>
-          <p class="mt-1 text-[11px] text-muted">
+          <p class="mt-1 ac-mono text-[12.5px] leading-[18px] text-muted">
             Last successful sync:
             {{ offline.lastSyncAt ? formatDateTime(offline.lastSyncAt) : 'not yet' }}
           </p>
@@ -184,7 +180,7 @@ onMounted(async () => {
         </UiButton>
       </div>
 
-      <p v-if="offline.lastSyncError" class="mt-2 text-[11px] leading-5 text-danger-fg">
+      <p v-if="offline.lastSyncError" class="mt-2 text-[12.5px] leading-[18px] text-danger-fg">
         Last error: {{ offline.lastSyncError }}
       </p>
     </section>
@@ -199,27 +195,29 @@ onMounted(async () => {
       <article
         v-for="op in conflicts"
         :key="op.id"
-        class="rounded-[var(--ac-radius-md)] border border-danger-line bg-danger-bg p-4 text-danger-fg"
+        class="ac-panel border-danger-line p-4"
       >
-        <p class="text-[13px] font-semibold leading-5">{{ label(op) }}</p>
-        <p class="mt-0.5 text-[12px] leading-5 opacity-90">{{ op.conflict?.message }}</p>
-        <p class="mt-1 ac-mono text-[10px] opacity-80">{{ op.conflict?.code }} · {{ when(op) }}</p>
+        <p class="text-[14.5px] font-semibold leading-[21px] text-ink">{{ label(op) }}</p>
+        <p class="mt-0.5 text-[14.5px] leading-[21px] text-ink-2">{{ op.conflict?.message }}</p>
+        <p class="mt-1 ac-mono text-[12.5px] leading-[18px] text-muted">
+          {{ op.conflict?.code }} · {{ when(op) }}
+        </p>
 
-        <dl class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
-          <div class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-surface/60 p-2">
-            <dt class="text-[11px] uppercase tracking-wide opacity-80">Your action</dt>
-            <dd class="mt-0.5 font-medium">
+        <dl class="mt-3 grid gap-2 text-[14.5px] sm:grid-cols-2">
+          <div class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-sunken p-2.5">
+            <dt class="text-[12.5px] leading-[18px] text-muted">Your action</dt>
+            <dd class="mt-0.5 font-medium text-ink">
               {{ op.conflict?.localStatus ? statusLabel(op.conflict.localStatus) : op.label }}
-              <span v-if="op.conflict?.localVersion != null" class="ac-mono block text-[11px] opacity-80">
+              <span v-if="op.conflict?.localVersion != null" class="ac-mono block text-[12.5px] text-muted">
                 version {{ op.conflict.localVersion }}
               </span>
             </dd>
           </div>
-          <div class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-surface/60 p-2">
-            <dt class="text-[11px] uppercase tracking-wide opacity-80">Server now</dt>
-            <dd class="mt-0.5 font-medium">
+          <div class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-sunken p-2.5">
+            <dt class="text-[12.5px] leading-[18px] text-muted">Server now</dt>
+            <dd class="mt-0.5 font-medium text-ink">
               {{ op.conflict?.serverStatus ? statusLabel(op.conflict.serverStatus) : 'Not readable' }}
-              <span v-if="op.conflict?.serverVersion != null" class="ac-mono block text-[11px] opacity-80">
+              <span v-if="op.conflict?.serverVersion != null" class="ac-mono block text-[12.5px] text-muted">
                 version {{ op.conflict.serverVersion }} · {{ formatDateTime(op.conflict.serverUpdatedAt) }}
               </span>
             </dd>
@@ -230,34 +228,38 @@ onMounted(async () => {
           <UiButton variant="secondary" size="sm" class="min-h-11" :loading="busy === op.id" @click="settle(op.id, 'server')">
             Keep server version
           </UiButton>
-          <UiButton variant="danger" size="sm" class="min-h-11" @click="settle(op.id, 'local')">
+          <UiButton variant="secondary" size="sm" class="min-h-11" @click="settle(op.id, 'local')">
             Use my version
           </UiButton>
         </div>
-        <p class="mt-2 text-[11px] leading-4 opacity-80">
+        <p class="mt-2 text-[12.5px] leading-[18px] text-muted">
           The server version wins by default. Nothing is overwritten until you choose.
         </p>
       </article>
     </section>
 
     <!-- Queue -->
-    <section class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface" aria-labelledby="queue-heading">
-      <h2 id="queue-heading" class="border-b border-line px-4 py-2.5 text-[13px] font-semibold text-ink">
-        Waiting to send · {{ active.length }}
+    <section class="ac-panel overflow-hidden" aria-labelledby="queue-heading">
+      <h2
+        id="queue-heading"
+        class="flex items-baseline justify-between gap-3 border-b border-line px-4 py-2.5 text-[14.5px] font-semibold leading-[21px] text-ink"
+      >
+        <span>Waiting to send</span>
+        <span class="ac-mono text-[12.5px] leading-[18px] font-normal text-muted">{{ active.length }}</span>
       </h2>
-      <p v-if="active.length === 0" class="px-4 py-4 text-[12px] leading-5 text-muted">
+      <p v-if="active.length === 0" class="px-4 py-4 text-[14.5px] leading-[21px] text-ink-2">
         No actions waiting.
       </p>
       <ul v-else class="divide-y divide-line">
         <li v-for="op in active" :key="op.id" class="flex min-h-16 items-start gap-3 px-4 py-3">
           <span
-            class="mt-1.5 size-1.5 shrink-0 rounded-full"
+            class="mt-2 size-1.5 shrink-0 rounded-full"
             :class="op.status === 'syncing' ? 'animate-pulse bg-info-fg' : 'bg-muted'"
             aria-hidden="true"
           />
           <div class="min-w-0 flex-1">
-            <p class="truncate text-[13px] font-medium text-ink">{{ label(op) }}</p>
-            <p class="mt-0.5 text-[11px] text-muted">
+            <p class="truncate text-[14.5px] font-medium leading-[21px] text-ink">{{ label(op) }}</p>
+            <p class="mt-0.5 text-[12.5px] leading-[18px] text-muted">
               {{ op.status === 'syncing' ? 'Sending' : 'Queued' }} at {{ when(op) }}
               <template v-if="op.attempts"> · attempt {{ op.attempts + 1 }}</template>
             </p>
@@ -267,17 +269,21 @@ onMounted(async () => {
     </section>
 
     <!-- Failed -->
-    <section v-if="failed.length" class="overflow-hidden rounded-[var(--ac-radius-md)] border border-danger-line bg-surface" aria-labelledby="failed-heading">
-      <h2 id="failed-heading" class="border-b border-line px-4 py-2.5 text-[13px] font-semibold text-danger-fg">
-        Needs attention · {{ failed.length }}
+    <section v-if="failed.length" class="ac-panel overflow-hidden border-danger-line" aria-labelledby="failed-heading">
+      <h2
+        id="failed-heading"
+        class="flex items-baseline justify-between gap-3 border-b border-line px-4 py-2.5 text-[14.5px] font-semibold leading-[21px] text-danger-fg"
+      >
+        <span>Needs attention</span>
+        <span class="ac-mono text-[12.5px] leading-[18px] font-normal text-muted">{{ failed.length }}</span>
       </h2>
       <ul class="divide-y divide-line">
         <li v-for="op in failed" :key="op.id" class="px-4 py-3">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <p class="text-[13px] font-medium text-ink">{{ label(op) }}</p>
-              <p class="mt-0.5 text-[11px] leading-5 text-danger-fg">{{ op.lastError || 'Send failed' }}</p>
-              <p class="mt-0.5 ac-mono text-[10px] text-muted">{{ op.lastHttpStatus ?? 0 }} · {{ when(op) }}</p>
+              <p class="text-[14.5px] font-medium leading-[21px] text-ink">{{ label(op) }}</p>
+              <p class="mt-0.5 text-[14.5px] leading-[21px] text-danger-fg">{{ op.lastError || 'Send failed' }}</p>
+              <p class="mt-0.5 ac-mono text-[12.5px] leading-[18px] text-muted">{{ op.lastHttpStatus ?? 0 }} · {{ when(op) }}</p>
             </div>
             <UiButton variant="secondary" size="sm" class="min-h-11 shrink-0" :loading="busy === op.id" @click="retry(op.id)">
               Retry
@@ -288,23 +294,23 @@ onMounted(async () => {
     </section>
 
     <!-- Recent -->
-    <section v-if="recent.length" class="overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-surface" aria-labelledby="recent-heading">
-      <h2 id="recent-heading" class="border-b border-line px-4 py-2.5 text-[13px] font-semibold text-ink">
+    <section v-if="recent.length" class="ac-panel overflow-hidden" aria-labelledby="recent-heading">
+      <h2 id="recent-heading" class="border-b border-line px-4 py-2.5 text-[14.5px] font-semibold leading-[21px] text-ink">
         Recently synced
       </h2>
       <ul class="divide-y divide-line">
         <li v-for="op in recent" :key="op.id" class="flex min-h-14 items-start gap-2 px-4 py-2.5">
           <CircleCheck class="mt-0.5 size-4 shrink-0 text-success-fg" aria-hidden="true" />
           <div class="min-w-0 flex-1">
-            <p class="truncate text-[12px] text-ink">{{ label(op) }}</p>
-            <p class="text-[10px] text-muted">
+            <p class="truncate text-[14.5px] leading-[21px] text-ink">{{ label(op) }}</p>
+            <p class="text-[12.5px] leading-[18px] text-muted">
               {{ op.resolution === 'server' ? 'Discarded, kept server' : 'Sent' }} · {{ when(op) }}
             </p>
           </div>
         </li>
       </ul>
       <div class="border-t border-line px-4 py-2">
-        <UiButton variant="quiet" size="sm" @click="clearSynced">
+        <UiButton variant="quiet" size="sm" class="min-h-11" @click="clearSynced">
           <Trash2 class="size-3.5" aria-hidden="true" />
           Clear synced actions
         </UiButton>
@@ -312,38 +318,38 @@ onMounted(async () => {
     </section>
 
     <!-- Storage -->
-    <section class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface p-4" aria-labelledby="storage-heading">
-      <h2 id="storage-heading" class="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-        <HardDrive class="size-4" aria-hidden="true" />
+    <section class="ac-panel px-4 py-3.5" aria-labelledby="storage-heading">
+      <h2 id="storage-heading" class="flex items-center gap-1.5 text-[14.5px] font-semibold leading-[21px] text-ink">
+        <HardDrive class="size-4 text-muted" aria-hidden="true" />
         Device storage
       </h2>
-      <p class="mt-1 text-[12px] leading-5 text-muted">
+      <p class="mt-1 text-[14.5px] leading-[21px] text-ink-2">
         {{ storageLabel }} · {{ offline.jobs.length }} cached jobs
       </p>
       <div class="mt-3 flex flex-wrap gap-2">
-        <UiButton variant="secondary" size="sm" @click="offline.refreshStorage()">Refresh usage</UiButton>
-        <UiButton variant="quiet" size="sm" @click="confirmClear = true">Clear all local data</UiButton>
+        <UiButton variant="secondary" size="sm" class="min-h-11" @click="offline.refreshStorage()">Refresh usage</UiButton>
+        <UiButton variant="quiet" size="sm" class="min-h-11" @click="confirmClear = true">Clear all local data</UiButton>
       </div>
 
       <div class="mt-4 border-t border-line pt-3">
-        <p class="text-[12px] font-medium text-ink">Background sync</p>
-        <p class="mt-0.5 text-[11px] leading-5 text-muted">
+        <p class="text-[14.5px] font-medium leading-[21px] text-ink">Background sync</p>
+        <p class="mt-0.5 text-[12.5px] leading-[18px] text-muted">
           {{ swSupported ? 'Service worker is registered in the installed build.' : 'Not supported in this browser.' }}
           Chrome and Android support background sync; iOS Safari does not. On iPhone, open the app and
           press Sync now.
         </p>
-        <UiButton variant="secondary" size="sm" class="mt-2" :disabled="!swSupported" @click="registerBackgroundSync">
+        <UiButton variant="secondary" size="sm" class="mt-2 min-h-11" :disabled="!swSupported" @click="registerBackgroundSync">
           Register background sync
         </UiButton>
       </div>
 
-      <p class="mt-4 border-t border-line pt-3 text-[11px] text-muted">
+      <p class="mt-4 border-t border-line pt-3 ac-mono text-[12.5px] leading-[18px] text-muted">
         PWA shell {{ PWA_VERSION }} · data stays on this device until you sign out or clear it.
       </p>
     </section>
 
     <UiDialog v-model:open="confirmClear" title="Clear all local data?" description="Cached jobs, photos, signatures and unsent actions are removed from this device. Anything already synced stays on the server.">
-      <p class="text-[13px] leading-5 text-ink-2">
+      <p class="text-[14.5px] leading-[21px] text-ink-2">
         If actions are still queued, they are lost. Sync first unless you mean to discard them.
       </p>
       <template #footer>
@@ -353,7 +359,7 @@ onMounted(async () => {
     </UiDialog>
 
     <p v-if="!ready" class="sr-only" aria-live="polite">Loading saved actions</p>
-    <p v-if="!connection.online" class="flex items-start gap-2 text-[11px] leading-5 text-muted">
+    <p v-if="!connection.online" class="flex items-start gap-2 text-[12.5px] leading-[18px] text-muted">
       <Info class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       The queue and its reasons are readable offline. Sending needs a connection.
     </p>

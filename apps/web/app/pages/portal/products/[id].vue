@@ -82,7 +82,7 @@ async function download(document: ProductDocumentRow): Promise<void> {
         back-label="Products"
       >
         <template #meta>
-          <span class="ac-mono text-[12px] text-ink-2">{{ product.data.value.serialNumber }}</span>
+          <span class="ac-mono text-[12.5px] text-ink-2">{{ product.data.value.serialNumber }}</span>
           <UiStatusPill :tone="statusTone(product.data.value.warrantyStatus)" :dot="false">
             {{ product.data.value.warrantyStatus ? statusLabel(product.data.value.warrantyStatus) : 'No warranty' }}
           </UiStatusPill>
@@ -91,7 +91,7 @@ async function download(document: ProductDocumentRow): Promise<void> {
 
       <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <UiCard title="Registration and warranty">
-          <dl class="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
+          <dl class="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-2">
             <div><dt class="text-muted">SKU</dt><dd class="ac-mono text-ink">{{ product.data.value.sku }}</dd></div>
             <div><dt class="text-muted">Unit status</dt><dd class="text-ink">{{ statusLabel(product.data.value.status) }}</dd></div>
             <div><dt class="text-muted">Warranty start</dt><dd class="text-ink">{{ formatDate(product.data.value.registration?.warrantyStartDate, timezone) }}</dd></div>
@@ -101,8 +101,8 @@ async function download(document: ProductDocumentRow): Promise<void> {
           </dl>
 
           <div class="mt-4 border-t border-line pt-3">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Documents</p>
-            <div v-if="documents.unavailable.value" class="mt-2 text-[12px] text-muted">
+            <p class="text-[12.5px] font-semibold text-muted">Documents</p>
+            <div v-if="documents.unavailable.value" class="mt-2 text-[12.5px] text-muted">
               Documents will appear here shortly.
             </div>
             <div v-else-if="documents.rows.value.length" class="mt-2 space-y-1">
@@ -110,13 +110,13 @@ async function download(document: ProductDocumentRow): Promise<void> {
                 v-for="doc in documents.rows.value"
                 :key="doc.id"
                 type="button"
-                class="block text-[12px] text-link hover:underline"
+                class="block text-[12.5px] text-link hover:underline"
                 @click="download(doc)"
               >
                 {{ doc.title }} <span class="text-muted">· {{ statusLabel(doc.kind ?? 'file') }}</span>
               </button>
             </div>
-            <p v-else class="mt-2 text-[12px] text-muted">No public documents for this model.</p>
+            <p v-else class="mt-2 text-[12.5px] text-muted">No public documents for this model.</p>
           </div>
         </UiCard>
 
@@ -125,11 +125,11 @@ async function download(document: ProductDocumentRow): Promise<void> {
             <div class="grid size-32 place-items-center rounded-[var(--ac-radius-md)] border border-dashed border-line-control bg-sunken">
               <QrCode class="size-10 text-muted" aria-hidden="true" />
             </div>
-            <p class="text-[12px] leading-5 text-muted">
+            <p class="text-[12.5px] leading-5 text-muted">
               QR image rendering needs a QR encoder package, which is not installed. The scannable
               token is shown below so it can be printed by the label workflow.
             </p>
-            <code class="ac-mono max-w-full break-all rounded bg-sunken px-2 py-1 text-[11px] text-ink-2">
+            <code class="ac-mono max-w-full break-all rounded bg-sunken px-2 py-1 text-[12.5px] text-ink-2">
               {{ product.data.value.qrToken ?? 'No QR token assigned' }}
             </code>
             <UiButton v-if="product.data.value.qrToken" variant="secondary" size="sm" @click="copyToken">

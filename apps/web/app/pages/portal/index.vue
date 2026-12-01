@@ -71,12 +71,12 @@ function refreshAll(): void {
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-start gap-3">
             <div class="grid min-w-16 place-items-center rounded-[var(--ac-radius-md)] border border-line bg-sunken px-2 py-1.5">
-              <span class="text-[11px] uppercase tracking-[0.06em] text-muted">{{ formatDate(nextVisit.startAt, timezone).split(' ')[1] }}</span>
+              <span class="text-[12.5px] text-muted">{{ formatDate(nextVisit.startAt, timezone).split(' ')[1] }}</span>
               <span class="ac-mono text-[20px] leading-6 text-ink">{{ new Date(nextVisit.startAt).getDate() }}</span>
             </div>
             <div>
               <p class="text-[14px] font-semibold text-ink">{{ nextVisit.workOrder?.title ?? 'Service visit' }}</p>
-              <p class="text-[12px] text-muted">{{ formatTime(nextVisit.startAt, timezone) }}–{{ formatTime(nextVisit.endAt, timezone) }} · {{ nextVisit.technician?.user ? fullName(nextVisit.technician.user) : 'Technician to be confirmed' }}</p>
+              <p class="text-[12.5px] text-muted">{{ formatTime(nextVisit.startAt, timezone) }}–{{ formatTime(nextVisit.endAt, timezone) }} · {{ nextVisit.technician?.user ? fullName(nextVisit.technician.user) : 'Technician to be confirmed' }}</p>
               <UiStatusPill class="mt-1" :tone="statusTone(nextVisit.status)">{{ statusLabel(nextVisit.status) }}</UiStatusPill>
             </div>
           </div>
@@ -87,7 +87,7 @@ function refreshAll(): void {
       <div class="grid gap-4 lg:grid-cols-2">
         <UiCard title="Your products" description="Registration and warranty coverage.">
           <template #actions>
-            <NuxtLink to="/portal/products" class="ac-target inline-flex min-h-6 items-center text-[12px] text-link hover:underline">All products</NuxtLink>
+            <NuxtLink to="/portal/products" class="ac-target inline-flex min-h-6 items-center text-[12.5px] text-link hover:underline">All products</NuxtLink>
           </template>
           <div v-if="products.loading.value" class="space-y-2">
             <UiSkeleton v-for="i in 3" :key="i" height="40px" />
@@ -96,8 +96,8 @@ function refreshAll(): void {
             <li v-for="product in products.rows.value" :key="product.id">
               <NuxtLink :to="`/portal/products/${product.id}`" class="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-hover">
                 <div>
-                  <p class="text-[13px] font-medium text-ink">{{ product.model?.name ?? product.sku }}</p>
-                  <p class="ac-mono text-[11px] text-muted">{{ product.serialNumber }}</p>
+                  <p class="text-[14px] font-medium text-ink">{{ product.model?.name ?? product.sku }}</p>
+                  <p class="ac-mono text-[12.5px] text-muted">{{ product.serialNumber }}</p>
                 </div>
                 <UiStatusPill :tone="statusTone(product.warrantyStatus)" :dot="false">
                   {{ product.warrantyStatus ? statusLabel(product.warrantyStatus) : 'No cover' }}
@@ -113,7 +113,7 @@ function refreshAll(): void {
 
         <UiCard title="Open requests" description="Cases you can follow without calling.">
           <template #actions>
-            <NuxtLink to="/portal/cases" class="ac-target inline-flex min-h-6 items-center text-[12px] text-link hover:underline">All requests</NuxtLink>
+            <NuxtLink to="/portal/cases" class="ac-target inline-flex min-h-6 items-center text-[12.5px] text-link hover:underline">All requests</NuxtLink>
           </template>
           <div v-if="cases.loading.value" class="space-y-2">
             <UiSkeleton v-for="i in 3" :key="i" height="40px" />
@@ -122,8 +122,8 @@ function refreshAll(): void {
             <li v-for="item in openCases" :key="item.id">
               <NuxtLink :to="`/portal/cases/${item.id}`" class="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-hover">
                 <div class="min-w-0">
-                  <p class="truncate text-[13px] font-medium text-ink">{{ item.subject }}</p>
-                  <p class="ac-mono text-[11px] text-muted">{{ item.caseNumber }} · {{ relativeTime(item.updatedAt) }}</p>
+                  <p class="truncate text-[14px] font-medium text-ink">{{ item.subject }}</p>
+                  <p class="ac-mono text-[12.5px] text-muted">{{ item.caseNumber }} · {{ relativeTime(item.updatedAt) }}</p>
                 </div>
                 <UiStatusPill :tone="statusTone(item.status)">{{ statusLabel(item.status) }}</UiStatusPill>
               </NuxtLink>
@@ -144,8 +144,8 @@ function refreshAll(): void {
           <li v-for="report in reports.rows.value" :key="report.id">
             <NuxtLink to="/portal/reports" class="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-hover">
               <div>
-                <p class="text-[13px] text-ink">{{ report.reportNumber ?? 'Service report' }}</p>
-                <p class="text-[11px] text-muted">{{ formatDate(report.publishedAt ?? report.createdAt, timezone) }}</p>
+                <p class="text-[14px] text-ink">{{ report.reportNumber ?? 'Service report' }}</p>
+                <p class="text-[12.5px] text-muted">{{ formatDate(report.publishedAt ?? report.createdAt, timezone) }}</p>
               </div>
               <FileText class="size-4 text-muted" aria-hidden="true" />
             </NuxtLink>
