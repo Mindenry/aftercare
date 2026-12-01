@@ -102,9 +102,9 @@ const surfaces = [
         <UiLogo />
 
         <nav class="hidden items-center gap-6 md:flex" aria-label="Marketing">
-          <a href="#product" class="text-[13px] text-ink-2 transition-colors hover:text-ink">Product</a>
-          <a href="#lifecycle" class="text-[13px] text-ink-2 transition-colors hover:text-ink">Lifecycle</a>
-          <a href="#surfaces" class="text-[13px] text-ink-2 transition-colors hover:text-ink">Surfaces</a>
+          <a href="#product" class="ac-target text-[13.5px] text-ink-2 transition-colors hover:text-ink">Product</a>
+          <a href="#lifecycle" class="ac-target text-[13.5px] text-ink-2 transition-colors hover:text-ink">Lifecycle</a>
+          <a href="#surfaces" class="ac-target text-[13.5px] text-ink-2 transition-colors hover:text-ink">Surfaces</a>
         </nav>
 
         <div class="ml-auto flex items-center gap-2">
@@ -119,7 +119,7 @@ const surfaces = [
           </button>
           <NuxtLink
             to="/login"
-            class="ac-target px-2 text-[13px] text-ink-2 transition-colors hover:text-ink"
+            class="ac-target px-2 text-[13.5px] text-ink-2 transition-colors hover:text-ink"
           >
             Sign in
           </NuxtLink>
@@ -155,7 +155,7 @@ const surfaces = [
               </NuxtLink>
             </div>
 
-            <p class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-muted">
+            <p class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] text-muted">
               <span>Cookie sessions and CSRF protection</span>
               <span class="hidden text-line-control sm:inline" aria-hidden="true">·</span>
               <span>Tenant-scoped records by default</span>
@@ -167,13 +167,13 @@ const surfaces = [
             <div class="rounded-[var(--ac-radius-md)] border border-line-default bg-surface">
               <div class="flex items-center justify-between border-b border-line px-5 py-3">
                 <div class="flex items-baseline gap-2.5">
-                  <span class="ac-mono text-[11px] text-muted">CS-2481</span>
-                  <span class="text-[12px] text-ink-2">Heat pump · no cold water</span>
+                  <span class="ac-mono text-[12.5px] text-muted">CS-2481</span>
+                  <span class="text-[12.5px] text-ink-2">Heat pump · no cold water</span>
                 </div>
                 <UiStatusPill tone="success">Covered</UiStatusPill>
               </div>
 
-              <ol class="relative px-5 py-4">
+              <ol class="ac-stagger relative px-5 py-4">
                 <span class="absolute left-[26px] top-6 bottom-6 w-px bg-line" aria-hidden="true" />
                 <span
                   class="absolute left-[26px] top-6 h-[calc(100%-48px)] w-px origin-top bg-accent ac-draw"
@@ -183,25 +183,25 @@ const surfaces = [
                 <li
                   v-for="(entry, index) in record"
                   :key="entry.stage"
-                  class="ac-stagger relative flex items-center gap-4 py-2.5"
+                  class="ac-rise relative flex items-center gap-4 py-2.5"
                 >
-                  <span class="ac-rise flex w-[13px] shrink-0 justify-center">
+                  <span class="flex w-[13px] shrink-0 justify-center">
                     <span
                       class="size-[7px] rounded-full ring-4 ring-surface"
                       :class="index < 4 ? 'bg-accent' : 'bg-ink'"
                       aria-hidden="true"
                     />
                   </span>
-                  <span class="ac-rise ac-mono w-9 shrink-0 text-[11px] tabular-nums text-muted">
+                  <span class="ac-mono w-9 shrink-0 text-[12.5px] tabular-nums text-muted">
                     {{ entry.time }}
                   </span>
-                  <span class="ac-rise min-w-0 flex-1">
-                    <span class="block text-[13px] font-medium leading-5 text-ink">{{ entry.stage }}</span>
-                    <span class="block truncate text-[11px] leading-4 text-muted">{{ entry.detail }}</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[13.5px] font-medium leading-5 text-ink">{{ entry.stage }}</span>
+                    <span class="block truncate text-[12.5px] leading-4 text-muted">{{ entry.detail }}</span>
                   </span>
                   <span
                     v-if="index === 4"
-                    class="ac-rise rounded-[3px] border border-line px-1.5 py-0.5 text-[10px] text-muted"
+                    class="rounded-[3px] border border-line px-1.5 py-0.5 text-[12.5px] text-muted"
                   >
                     Signed
                   </span>
@@ -209,8 +209,8 @@ const surfaces = [
               </ol>
 
               <div class="flex items-center justify-between border-t border-line px-5 py-2.5">
-                <p class="text-[10px] text-muted">Example record</p>
-                <p class="ac-mono text-[10px] text-muted">5 events · 1 owner</p>
+                <p class="text-[12.5px] text-muted">Example record</p>
+                <p class="ac-mono text-[12.5px] text-muted">5 events · 1 owner</p>
               </div>
             </div>
           </div>
@@ -247,7 +247,7 @@ const surfaces = [
                 <span class="ac-index">{{ String(index + 1).padStart(2, '0') }}</span>
               </div>
               <h3 class="mt-4 text-[15px] font-semibold leading-6 text-ink">{{ capability.title }}</h3>
-              <p class="mt-2 text-[13px] leading-6 text-ink-2">{{ capability.body }}</p>
+              <p class="mt-2 text-[13.5px] leading-6 text-ink-2">{{ capability.body }}</p>
             </article>
           </div>
         </div>
@@ -263,7 +263,7 @@ const surfaces = [
                 From serial number to signed report.
               </h2>
             </div>
-            <p class="max-w-[42ch] text-[13px] leading-6 text-ink-2">
+            <p class="max-w-[42ch] text-[13.5px] leading-6 text-ink-2">
               Four stages, one identifier. Nothing is re-keyed between the counter, the dispatcher
               and the van.
             </p>
@@ -271,9 +271,9 @@ const surfaces = [
 
           <ol class="mt-12 grid gap-px overflow-hidden rounded-[var(--ac-radius-md)] border border-line-default bg-line sm:grid-cols-2 lg:grid-cols-4">
             <li v-for="(entry, index) in lifecycle" :key="entry.step" class="bg-surface p-5">
-              <p class="ac-index text-[11px]">{{ String(index + 1).padStart(2, '0') }}</p>
+              <p class="ac-index text-[12.5px]">{{ String(index + 1).padStart(2, '0') }}</p>
               <h3 class="mt-6 text-[15px] font-semibold leading-6 text-ink">{{ entry.step }}</h3>
-              <p class="mt-1.5 text-[13px] leading-6 text-ink-2">{{ entry.detail }}</p>
+              <p class="mt-1.5 text-[13.5px] leading-6 text-ink-2">{{ entry.detail }}</p>
               <span
                 class="mt-5 block h-px w-full bg-accent/25"
                 :style="{ width: `${(index + 1) * 25}%` }"
@@ -292,7 +292,7 @@ const surfaces = [
             <h2 class="ac-text-section mt-3 max-w-[18ch] text-ink">
               Each person sees the part of the record they act on.
             </h2>
-            <p class="mt-4 max-w-[40ch] text-[13px] leading-6 text-ink-2">
+            <p class="mt-4 max-w-[40ch] text-[13.5px] leading-6 text-ink-2">
               Permissions are enforced by the service, not hidden buttons. The interface stays quiet
               about actions a role cannot take.
             </p>
@@ -306,7 +306,7 @@ const surfaces = [
               class="group grid gap-2 py-5 transition-colors hover:bg-hover sm:grid-cols-[190px_1fr_auto] sm:items-baseline sm:gap-6"
             >
               <p class="text-[14px] font-medium text-ink">{{ surface.name }}</p>
-              <p class="text-[13px] leading-6 text-ink-2">{{ surface.body }}</p>
+              <p class="text-[13.5px] leading-6 text-ink-2">{{ surface.body }}</p>
               <ArrowRight
                 class="hidden size-4 text-line-control transition-[color,transform] duration-[var(--ac-duration-fast)] group-hover:translate-x-0.5 group-hover:text-ink sm:block"
                 :stroke-width="1.8"
@@ -318,14 +318,14 @@ const surfaces = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-ink py-16 text-inverse sm:py-20">
+      <section class="ac-cta-band border-t border-white/10 py-16 text-[#f7f9f8] sm:py-20">
         <div class="ac-container flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
           <div>
-            <p class="ac-mono text-[11px] text-white/50">Start with one organisation</p>
+            <p class="ac-mono text-[12.5px] text-white/50">Start with one organisation</p>
             <p class="ac-display mt-4 max-w-[20ch] text-[38px] leading-[40px] text-white">
               Put the next repair on the record.
             </p>
-            <p class="mt-4 max-w-[52ch] text-[13px] leading-6 text-white/60">
+            <p class="mt-4 max-w-[52ch] text-[13.5px] leading-6 text-white/60">
               Create the organisation, invite the service desk and register the first product.
               Demo data stays out of production.
             </p>
@@ -353,7 +353,7 @@ const surfaces = [
     <footer class="py-8">
       <div class="ac-container flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <UiLogo />
-        <p class="text-[11px] text-muted">
+        <p class="text-[12.5px] text-muted">
           AFTERCARE · service, on the record. Built in Bangkok for teams working across timezones.
         </p>
       </div>
