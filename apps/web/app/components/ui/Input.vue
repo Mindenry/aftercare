@@ -48,7 +48,7 @@ function onInput(event: Event): void {
     :autofocus="autofocus"
     :aria-invalid="isInvalid || undefined"
     :aria-describedby="describedBy"
-    class="w-full rounded-[var(--ac-radius-sm)] border border-line-control bg-surface px-3 text-[14px] text-ink transition-colors duration-[var(--ac-duration-fast)] hover:border-line-strong focus:border-ink disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted aria-[invalid=true]:border-danger-fg"
+    class="w-full rounded-[var(--ac-radius-sm)] border border-line-control bg-surface px-3 text-[14px] text-ink shadow-[var(--ac-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--ac-duration-fast)] placeholder:text-muted hover:border-line-strong focus:border-ink focus:outline-none focus:ring-[3px] focus:ring-accent-tint-strong disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted aria-[invalid=true]:border-danger-fg aria-[invalid=true]:ring-danger-bg"
     :class="size === 'lg' ? 'h-11' : 'h-9'"
     @input="onInput"
   />

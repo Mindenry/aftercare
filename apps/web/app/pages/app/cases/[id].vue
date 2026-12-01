@@ -262,7 +262,7 @@ function reloadAll(): void {
         <template #actions>
           <UiButton v-if="auth.hasPermission('case:assign')" variant="secondary" size="sm" @click="openAssign">Assign</UiButton>
           <UiButton
-            v-for="to in transitions.slice(0, 2)"
+            v-for="to in transitions"
             :key="to"
             size="sm"
             :variant="to === 'CLOSED' ? 'primary' : 'secondary'"
@@ -273,17 +273,7 @@ function reloadAll(): void {
         </template>
       </UiPageHeader>
 
-      <div v-if="transitions.length > 2" class="mb-4 flex flex-wrap gap-2">
-        <UiButton
-          v-for="to in transitions.slice(2)"
-          :key="to"
-          size="sm"
-          variant="quiet"
-          @click="openTransition(to)"
-        >
-          {{ statusLabel(to) }}
-        </UiButton>
-      </div>
+      <UiCaseSpine :status="caseRow.status" />
 
       <dl class="mb-5 grid gap-x-6 gap-y-2 border-y border-line py-3 text-[12px] sm:grid-cols-2 lg:grid-cols-4">
         <div><dt class="text-muted">Customer</dt><dd class="text-ink">{{ customer ? fullName(customer) : caseRow.customerUserId.slice(0, 8) + '…' }}</dd></div>

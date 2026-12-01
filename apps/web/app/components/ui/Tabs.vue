@@ -15,7 +15,7 @@ const active = defineModel<string>({ required: true })
 
 <template>
   <div class="border-b border-line" role="tablist" :aria-label="ariaLabel ?? 'Sections'">
-    <div class="flex gap-1 overflow-x-auto pb-px sm:overflow-visible">
+    <div class="flex gap-0 overflow-x-auto sm:overflow-visible">
       <button
         v-for="tab in props.tabs"
         :key="tab.key"
@@ -23,21 +23,23 @@ const active = defineModel<string>({ required: true })
         role="tab"
         :aria-selected="active === tab.key"
         :tabindex="active === tab.key ? 0 : -1"
-        class="relative -mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-[13px] transition-colors"
-        :class="
-          active === tab.key
-            ? 'border-accent text-ink'
-            : 'border-transparent text-muted hover:border-line-control hover:text-ink'
-        "
+        class="group relative -mb-px flex h-10 shrink-0 items-center gap-2 px-3 text-[13px] transition-colors duration-[var(--ac-duration-fast)]"
+        :class="active === tab.key ? 'font-medium text-ink' : 'text-muted hover:text-ink'"
         @click="active = tab.key"
       >
         {{ tab.label }}
         <span
           v-if="tab.count !== undefined"
-          class="ac-mono rounded-full bg-sunken px-1.5 text-[11px] text-ink-2"
+          class="ac-mono text-[11px] tabular-nums"
+          :class="active === tab.key ? 'text-ink-2' : 'text-muted'"
         >
           {{ tab.count }}
         </span>
+        <span
+          v-if="active === tab.key"
+          class="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-accent"
+          aria-hidden="true"
+        />
       </button>
     </div>
   </div>
