@@ -186,6 +186,7 @@ docs             architecture, API contract, database, security, testing, design
 - [Testing](docs/TESTING.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Operations](docs/OPERATIONS.md)
+- [Changelog](CHANGELOG.md)
 
 ## Known limits
 
