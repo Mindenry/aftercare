@@ -53,7 +53,7 @@ const techContext = await browser.newContext({ viewport: { width: 390, height: 8
 const techPage = await techContext.newPage()
 await login(techPage, 'tech2@meridian.test')
 await techPage.goto(`${BASE}/tech`, { waitUntil: 'networkidle' })
-await techPage.getByRole('heading', { name: 'Today' }).waitFor()
+await techPage.getByRole('heading', { name: 'Today', exact: true }).waitFor()
 await techPage.waitForTimeout(1200)
 const techAlert = await techPage.getByRole('alert').count()
 const techBody = await techPage.locator('body').innerText()
