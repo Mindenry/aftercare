@@ -1,5 +1,7 @@
 <script setup lang="ts">
-withDefaults(
+import { computed, resolveComponent } from 'vue'
+
+const props = withDefaults(
   defineProps<{
     compact?: boolean
     tone?: 'ink' | 'rail'
@@ -7,11 +9,19 @@ withDefaults(
   }>(),
   { tone: 'ink', to: '/' },
 )
+
+const route = useRoute()
+const linkComponent = resolveComponent('NuxtLink')
+
+// On its own page the brand is not a navigation target, and NuxtLink would add a
+// second aria-current next to the rail item.
+const isCurrent = computed(() => route.path === props.to)
 </script>
 
 <template>
-  <NuxtLink
-    :to="to"
+  <component
+    :is="isCurrent ? 'span' : linkComponent"
+    :to="isCurrent ? undefined : props.to"
     class="inline-flex items-center gap-2 rounded-[var(--ac-radius-xs)]"
     aria-label="AFTERCARE home"
   >
@@ -41,5 +51,5 @@ withDefaults(
     >
       aftercare
     </span>
-  </NuxtLink>
+  </component>
 </template>

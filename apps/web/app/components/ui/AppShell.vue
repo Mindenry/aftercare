@@ -80,8 +80,18 @@ function setLinkRef(to: string, el: unknown): void {
 }
 
 function measureMarker(): void {
-  const el = activeItem.value ? linkEls.get(activeItem.value.to) : undefined
-  if (el) markerTop.value = el.offsetTop + el.offsetHeight / 2
+  const nav = navRoot.value
+  const link = activeItem.value ? linkEls.get(activeItem.value.to) : undefined
+  if (!nav || !link) return
+  // Sum offsetTop to the nav: the entrance stagger translates the rows, so a rect taken
+  // during the animation would be off by the 8px rise.
+  let offset = 0
+  let node: HTMLElement | null = link
+  while (node && node !== nav) {
+    offset += node.offsetTop
+    node = node.offsetParent as HTMLElement | null
+  }
+  markerTop.value = offset + link.offsetHeight / 2
 }
 
 watch(
@@ -95,25 +105,28 @@ watch(
 onMounted(() => {
   window.addEventListener('resize', measureMarker)
   void nextTick(measureMarker)
+  requestAnimationFrame(measureMarker)
+  void document.fonts?.ready.then(measureMarker)
 })
 onBeforeUnmount(() => window.removeEventListener('resize', measureMarker))
 
 /** Parent section in the top bar: a case belongs to the inbox, not to the console. */
 const crumbSection = computed(() => {
   const path = route.path
-  if (path.startsWith('/app/cases')) return 'Inbox'
-  if (path.startsWith('/app/work-orders')) return 'Work orders'
-  if (path.startsWith('/app/settings')) return 'Settings'
-  if (path.startsWith('/app/inventory')) return 'Inventory'
+  if (path.startsWith('/app/cases/')) return 'Inbox'
+  if (path.startsWith('/app/work-orders/')) return 'Work orders'
+  if (path.startsWith('/app/settings/')) return 'Settings'
+  if (path.startsWith('/app/inventory/')) return 'Inventory'
+  if (path.startsWith('/app')) return 'Operations'
   return props.section ?? ''
 })
 
 const crumbLabel = computed(() => {
-  if (activeItem.value) return activeItem.value.label
   const path = route.path
   if (path.startsWith('/app/cases/')) return 'Case'
   if (path.startsWith('/app/work-orders/')) return 'Work order'
   if (path.startsWith('/app/settings/users')) return 'Users'
+  if (activeItem.value) return activeItem.value.label
   const last = path.split('/').filter(Boolean).pop() ?? 'Workspace'
   return last.replace(/-/g, ' ').replace(/^\w/, (character) => character.toUpperCase())
 })
