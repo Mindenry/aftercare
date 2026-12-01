@@ -354,15 +354,15 @@ const movementColumns = [
         >
           <template #cell-partId="{ row }">
             <span class="text-ink">{{ partMap.get(row.partId)?.name ?? row.partId.slice(0, 8) + '…' }}</span>
-            <span class="ac-mono block text-[11px] text-muted">{{ partMap.get(row.partId)?.sku }}</span>
+            <span class="ac-mono block text-[12.5px] text-muted">{{ partMap.get(row.partId)?.sku }}</span>
           </template>
           <template #cell-warehouseId="{ value }">
-            <span class="text-[12px] text-ink-2">{{ warehouseMap.get(String(value))?.name ?? String(value).slice(0, 8) + '…' }}</span>
+            <span class="text-[12.5px] text-ink-2">{{ warehouseMap.get(String(value))?.name ?? String(value).slice(0, 8) + '…' }}</span>
           </template>
           <template #cell-available="{ row }">
             <span class="ac-mono" :class="row.quantityOnHand - row.quantityReserved <= 0 ? 'text-danger-fg' : 'text-ink'">{{ row.quantityOnHand - row.quantityReserved }}</span>
           </template>
-          <template #cell-updatedAt="{ value }"><span class="text-[11px] text-muted">{{ relativeTime(String(value)) }}</span></template>
+          <template #cell-updatedAt="{ value }"><span class="text-[12.5px] text-muted">{{ relativeTime(String(value)) }}</span></template>
         </UiTable>
         <UiPagination v-model:page="page" v-model:page-size="pageSize" :total="balances.meta.value.total" />
         <div class="mt-3 flex flex-wrap gap-2">
@@ -380,12 +380,12 @@ const movementColumns = [
           caption="Inventory ledger"
           empty-title="No movements yet"
         >
-          <template #cell-createdAt="{ value }"><span class="text-[12px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
+          <template #cell-createdAt="{ value }"><span class="text-[12.5px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
           <template #cell-type="{ value }"><UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill></template>
           <template #cell-partId="{ value }">
-            <span class="text-[12px] text-ink">{{ partMap.get(String(value))?.name ?? String(value).slice(0, 8) + '…' }}</span>
+            <span class="text-[12.5px] text-ink">{{ partMap.get(String(value))?.name ?? String(value).slice(0, 8) + '…' }}</span>
           </template>
-          <template #cell-warehouseId="{ value }"><span class="text-[12px] text-ink-2">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
+          <template #cell-warehouseId="{ value }"><span class="text-[12.5px] text-ink-2">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
           <template #cell-quantity="{ value }"><span class="ac-mono" :class="Number(value) < 0 ? 'text-danger-fg' : 'text-success-fg'">{{ Number(value) > 0 ? '+' : '' }}{{ value }}</span></template>
           <template #cell-balanceAfter="{ value }"><span class="ac-mono">{{ value }}</span></template>
         </UiTable>
@@ -412,11 +412,11 @@ const movementColumns = [
           caption="Stock reservations"
           empty-title="No reservations"
         >
-          <template #cell-partId="{ value }"><span class="text-[12px] text-ink">{{ partMap.get(String(value))?.name ?? String(value).slice(0, 8) + '…' }}</span></template>
-          <template #cell-warehouseId="{ value }"><span class="text-[12px] text-ink-2">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
-          <template #cell-workOrderId="{ value }"><span class="ac-mono text-[11px] text-ink-2">{{ orderMap.get(String(value))?.woNumber ?? String(value).slice(0, 8) + '…' }}</span></template>
+          <template #cell-partId="{ value }"><span class="text-[12.5px] text-ink">{{ partMap.get(String(value))?.name ?? String(value).slice(0, 8) + '…' }}</span></template>
+          <template #cell-warehouseId="{ value }"><span class="text-[12.5px] text-ink-2">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
+          <template #cell-workOrderId="{ value }"><span class="ac-mono text-[12.5px] text-ink-2">{{ orderMap.get(String(value))?.woNumber ?? String(value).slice(0, 8) + '…' }}</span></template>
           <template #cell-status="{ value }"><UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill></template>
-          <template #cell-createdAt="{ value }"><span class="text-[11px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
+          <template #cell-createdAt="{ value }"><span class="text-[12.5px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
           <template #cell-actions="{ row }">
             <UiButton v-if="row.status === 'ACTIVE' && auth.hasPermission('inventory:reserve')" variant="quiet" size="sm" @click="releaseReservation(row)">Release</UiButton>
           </template>
@@ -442,10 +442,10 @@ const movementColumns = [
           caption="Inventory transfers"
           empty-title="No transfers"
         >
-          <template #cell-fromWarehouseId="{ value }"><span class="text-[12px] text-ink">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
-          <template #cell-toWarehouseId="{ value }"><span class="text-[12px] text-ink">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
+          <template #cell-fromWarehouseId="{ value }"><span class="text-[12.5px] text-ink">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
+          <template #cell-toWarehouseId="{ value }"><span class="text-[12.5px] text-ink">{{ warehouseMap.get(String(value))?.name ?? '—' }}</span></template>
           <template #cell-status="{ value }"><UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill></template>
-          <template #cell-createdAt="{ value }"><span class="text-[11px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
+          <template #cell-createdAt="{ value }"><span class="text-[12.5px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
           <template #cell-actions="{ row }">
             <UiButton v-if="row.status === 'IN_TRANSIT' && auth.hasPermission('inventory:write')" variant="secondary" size="sm" @click="receiveTransfer(row)">Receive</UiButton>
           </template>
@@ -483,8 +483,8 @@ const movementColumns = [
           caption="Reorder suggestions"
           empty-title="Nothing needs reordering"
         >
-          <template #cell-part="{ row }"><span class="text-[12px] text-ink">{{ row.part.name }}</span><span class="ac-mono block text-[11px] text-muted">{{ row.part.sku }}</span></template>
-          <template #cell-warehouse="{ row }"><span class="text-[12px] text-ink-2">{{ row.warehouse.name }}</span></template>
+          <template #cell-part="{ row }"><span class="text-[12.5px] text-ink">{{ row.part.name }}</span><span class="ac-mono block text-[12.5px] text-muted">{{ row.part.sku }}</span></template>
+          <template #cell-warehouse="{ row }"><span class="text-[12.5px] text-ink-2">{{ row.warehouse.name }}</span></template>
           <template #cell-onHand="{ value }"><span class="ac-mono">{{ value }}</span></template>
           <template #cell-reorderPoint="{ value }"><span class="ac-mono">{{ value }}</span></template>
           <template #cell-suggestedQuantity="{ value }"><span class="ac-mono text-warning-fg">{{ value }}</span></template>
@@ -493,7 +493,7 @@ const movementColumns = [
     </div>
 
     <UiDialog v-model:open="movementOpen" :title="`${statusLabel(movementType)} stock`" description="Every change is a ledger movement; balances are derived.">
-      <div v-if="movementError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ movementError }}</div>
+      <div v-if="movementError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ movementError }}</div>
       <div class="space-y-3">
         <UiField label="Warehouse" required><UiSelect v-model="movementForm.warehouseId" :options="warehouseOptions" placeholder="Choose a warehouse" /></UiField>
         <UiField label="Part" required><UiSelect v-model="movementForm.partId" :options="partOptions" placeholder="Choose a part" /></UiField>
@@ -514,7 +514,7 @@ const movementColumns = [
     </UiDialog>
 
     <UiDialog v-model:open="transferOpen" title="New transfer" description="Creates an in-transit transfer; receive it to add stock at the destination.">
-      <div v-if="transferError" class="mb-3 text-[12px] text-danger-fg" role="alert">{{ transferError }}</div>
+      <div v-if="transferError" class="mb-3 text-[12.5px] text-danger-fg" role="alert">{{ transferError }}</div>
       <div class="space-y-3">
         <UiField label="From warehouse" required><UiSelect v-model="transferForm.fromWarehouseId" :options="warehouseOptions" placeholder="From" /></UiField>
         <UiField label="To warehouse" required><UiSelect v-model="transferForm.toWarehouseId" :options="warehouseOptions" placeholder="To" /></UiField>
@@ -528,7 +528,7 @@ const movementColumns = [
     </UiDialog>
 
     <UiDialog v-model:open="reservationOpen" title="Reserve stock" description="Reservations hold stock for a work order without removing it from hand.">
-      <div v-if="reservationError" class="mb-3 text-[12px] text-danger-fg" role="alert">{{ reservationError }}</div>
+      <div v-if="reservationError" class="mb-3 text-[12.5px] text-danger-fg" role="alert">{{ reservationError }}</div>
       <div class="space-y-3">
         <UiField label="Warehouse" required><UiSelect v-model="reservationForm.warehouseId" :options="warehouseOptions" placeholder="Choose a warehouse" /></UiField>
         <UiField label="Part" required><UiSelect v-model="reservationForm.partId" :options="partOptions" placeholder="Choose a part" /></UiField>

@@ -28,8 +28,8 @@ const paddingClass: Record<string, string> = {
     >
       <div class="min-w-0">
         <slot name="header">
-          <h2 class="text-[13px] font-semibold leading-5 tracking-[-0.01em] text-ink">{{ title }}</h2>
-          <p v-if="description" class="mt-0.5 text-[12px] leading-4 text-muted">{{ description }}</p>
+          <h2 class="text-[13.5px] font-semibold leading-5 tracking-[-0.01em] text-ink">{{ title }}</h2>
+          <p v-if="description" class="mt-0.5 text-[12.5px] leading-4 text-muted">{{ description }}</p>
         </slot>
       </div>
       <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">

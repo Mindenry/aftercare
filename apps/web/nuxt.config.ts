@@ -35,7 +35,6 @@ export default defineNuxtConfig({
           content:
             'AFTERCARE keeps warranty, service cases, dispatch and repair records in one accountable system.',
         },
-        { name: 'theme-color', content: '#f1f3f2' },
         { name: 'color-scheme', content: 'light dark' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },

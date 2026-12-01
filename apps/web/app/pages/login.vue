@@ -134,13 +134,13 @@ onBeforeUnmount(() => {
   <div>
     <p class="ac-eyebrow">Operations console</p>
     <h1 class="mt-2 text-[28px] font-semibold leading-9 tracking-[-0.03em] text-ink">Sign in</h1>
-    <p class="mt-2 text-[13px] leading-5 text-muted">
+    <p class="mt-2 text-[13.5px] leading-5 text-muted">
       Use the work email your organisation has on file.
     </p>
 
     <div
       v-if="apiState === 'down'"
-      class="mt-5 rounded-[var(--ac-radius-sm)] border border-warning-line bg-warning-bg px-3 py-2.5 text-[12px] leading-5 text-warning-fg"
+      class="mt-5 rounded-[var(--ac-radius-sm)] border border-warning-line bg-warning-bg px-3 py-2.5 text-[12.5px] leading-5 text-warning-fg"
       role="status"
     >
       <p class="font-medium">AFTERCARE can't be reached right now</p>
@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
       </p>
       <button
         type="button"
-        class="mt-2 text-[12px] font-medium underline underline-offset-4"
+        class="mt-2 text-[12.5px] font-medium underline underline-offset-4"
         @click="probeApi"
       >
         Retry connection
@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
     <form class="ac-auth-form mt-8 space-y-4" novalidate @submit.prevent="submit">
       <div
         v-if="formError"
-        class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] leading-5 text-danger-fg"
+        class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] leading-5 text-danger-fg"
         role="alert"
       >
         {{ formError }}
@@ -224,14 +224,14 @@ onBeforeUnmount(() => {
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1">
         <button
           type="button"
-          class="ac-target text-[12px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          class="ac-target text-[12.5px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
           @click="showOrganization = !showOrganization"
         >
           Use a different organisation
         </button>
         <NuxtLink
           to="/forgot-password"
-          class="ac-target text-[12px] text-link underline-offset-4 hover:underline"
+          class="ac-target text-[12.5px] text-link underline-offset-4 hover:underline"
         >
           Forgot password?
         </NuxtLink>
@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
       </UiButton>
     </form>
 
-    <p class="mt-6 text-[12px] leading-5 text-ink-2">
+    <p class="mt-6 text-[12.5px] leading-5 text-ink-2">
       New to AFTERCARE?
       <NuxtLink
         to="/register"
@@ -252,7 +252,7 @@ onBeforeUnmount(() => {
       </NuxtLink>
     </p>
 
-    <p class="mt-10 border-t border-line pt-4 text-[11px] leading-5 text-muted">
+    <p class="mt-10 border-t border-line pt-4 text-[12.5px] leading-5 text-muted">
       Access is managed by your organisation. If your account is suspended, contact your service
       manager.
     </p>

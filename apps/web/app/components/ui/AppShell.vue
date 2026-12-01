@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { Bell, ChevronDown, LogOut, Menu, Moon, Search, Sun, UserRound } from '@lucide/vue'
-import type { NavGroup } from '~/utils/navigation'
+import { consoleAccountNav, type NavGroup } from '~/utils/navigation'
+
+const accountNav = consoleAccountNav
 
 const props = defineProps<{
   surface: 'console' | 'portal' | 'tech'
@@ -17,6 +20,9 @@ const drawerOpen = ref(false)
 const userMenuOpen = ref(false)
 const commandOpen = ref(false)
 const userMenu = ref<HTMLElement | null>(null)
+const navRoot = ref<HTMLElement | null>(null)
+const linkEls = new Map<string, HTMLElement>()
+const markerTop = ref(0)
 
 onClickOutside(userMenu, () => {
   userMenuOpen.value = false
@@ -62,11 +68,55 @@ function indexOf(to: string): string {
 }
 
 const activeItem = computed(() => topNavItems.value.find((item) => isActive(item.to)))
-const crumbLabel = computed(
-  () =>
-    activeItem.value?.label ??
-    (props.surface === 'console' ? 'Dashboard' : (props.section ?? 'Workspace')),
+
+/**
+ * The rail marks position with one moving rule, so the current page is a place you
+ * travel to rather than a block that appears.
+ */
+function setLinkRef(to: string, el: unknown): void {
+  const node = el instanceof HTMLElement ? el : (el as { $el?: unknown } | null)?.$el
+  if (node instanceof HTMLElement) linkEls.set(to, node)
+  else linkEls.delete(to)
+}
+
+function measureMarker(): void {
+  const el = activeItem.value ? linkEls.get(activeItem.value.to) : undefined
+  if (el) markerTop.value = el.offsetTop + el.offsetHeight / 2
+}
+
+watch(
+  () => [route.fullPath, activeItem.value?.to],
+  async () => {
+    await nextTick()
+    measureMarker()
+  },
 )
+
+onMounted(() => {
+  window.addEventListener('resize', measureMarker)
+  void nextTick(measureMarker)
+})
+onBeforeUnmount(() => window.removeEventListener('resize', measureMarker))
+
+/** Parent section in the top bar: a case belongs to the inbox, not to the console. */
+const crumbSection = computed(() => {
+  const path = route.path
+  if (path.startsWith('/app/cases')) return 'Inbox'
+  if (path.startsWith('/app/work-orders')) return 'Work orders'
+  if (path.startsWith('/app/settings')) return 'Settings'
+  if (path.startsWith('/app/inventory')) return 'Inventory'
+  return props.section ?? ''
+})
+
+const crumbLabel = computed(() => {
+  if (activeItem.value) return activeItem.value.label
+  const path = route.path
+  if (path.startsWith('/app/cases/')) return 'Case'
+  if (path.startsWith('/app/work-orders/')) return 'Work order'
+  if (path.startsWith('/app/settings/users')) return 'Users'
+  const last = path.split('/').filter(Boolean).pop() ?? 'Workspace'
+  return last.replace(/-/g, ' ').replace(/^\w/, (character) => character.toUpperCase())
+})
 const roleLabel = computed(() => {
   const role = auth.user?.roles[0]
   if (!role) return ''
@@ -114,27 +164,38 @@ async function signOut(): Promise<void> {
       aria-label="Primary navigation"
     >
       <div class="flex h-14 items-center px-4 xl:px-5">
-        <UiLogo :compact="true" class="xl:hidden" :to="homeRoute" />
-        <UiLogo class="hidden xl:inline-flex" :to="homeRoute" />
+        <span class="xl:hidden">
+          <UiLogo :compact="true" :to="homeRoute" />
+        </span>
+        <span class="hidden xl:block">
+          <UiLogo :to="homeRoute" />
+        </span>
       </div>
 
       <div v-if="auth.user" class="mx-3 mb-3 hidden border-b border-rail-line pb-4 pt-1 xl:block">
-        <p class="truncate text-[13px] font-medium leading-5 text-on-rail">
+        <p class="truncate text-[13.5px] font-medium leading-5 text-on-rail">
           {{ auth.user.organizationName }}
         </p>
-        <p class="mt-0.5 truncate text-[11px] leading-4 text-rail-muted">{{ roleLabel }}</p>
+        <p class="mt-0.5 truncate text-[12.5px] leading-4 text-rail-muted">{{ roleLabel }}</p>
       </div>
 
-      <nav class="flex-1 overflow-y-auto px-2 pb-4 pt-1 xl:px-3" aria-label="Workspace">
+      <nav ref="navRoot" class="relative flex-1 overflow-y-auto px-2 pb-4 pt-1 xl:px-3" aria-label="Workspace">
+        <span
+          v-if="activeItem"
+          class="pointer-events-none absolute left-2 top-0 z-10 h-[18px] w-[2px] rounded-full bg-accent transition-transform duration-[var(--ac-duration-base)] ease-[var(--ac-ease-standard)] xl:left-3"
+          :style="{ transform: `translateY(${markerTop}px) translateY(-9px)` }"
+          aria-hidden="true"
+        />
         <div v-for="(group, index) in nav" :key="group.label ?? index" class="mb-5">
-          <p v-if="group.label" class="mb-1 hidden px-2 text-[10px] leading-4 text-rail-muted xl:block">
+          <p v-if="group.label" class="mb-1.5 hidden px-2 text-[12.5px] leading-4 text-rail-muted xl:block">
             {{ group.label }}
           </p>
           <ul class="ac-stagger space-y-px">
             <li v-for="item in group.items" :key="item.to" class="ac-rise">
               <NuxtLink
+                :ref="(el) => setLinkRef(item.to, el)"
                 :to="item.to"
-                class="group relative flex h-9 items-center gap-2.5 rounded-[var(--ac-radius-sm)] px-2 text-[13px] transition-[background-color,color] duration-[var(--ac-duration-fast)] ease-[var(--ac-ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ac-focus-rail)]"
+                class="group relative flex h-9 items-center gap-2.5 rounded-[var(--ac-radius-sm)] px-2 text-[13.5px] transition-[background-color,color] duration-[var(--ac-duration-fast)] ease-[var(--ac-ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ac-focus-rail)]"
                 :class="
                   isActive(item.to)
                     ? 'bg-rail-active font-medium text-on-rail'
@@ -143,10 +204,9 @@ async function signOut(): Promise<void> {
                 :title="item.label"
                 :aria-current="isActive(item.to) ? 'page' : undefined"
               >
-                <span v-if="isActive(item.to)" class="ac-tick" aria-hidden="true" />
                 <span
                   class="ac-index hidden w-4 shrink-0 transition-colors xl:inline"
-                  :class="isActive(item.to) ? 'text-accent-text' : ''"
+                  :class="isActive(item.to) ? 'text-ink' : ''"
                   aria-hidden="true"
                 >
                   {{ indexOf(item.to) }}
@@ -155,7 +215,7 @@ async function signOut(): Promise<void> {
                 <span class="hidden truncate xl:inline">{{ item.label }}</span>
                 <span
                   v-if="item.badge !== undefined"
-                  class="ac-mono ml-auto hidden text-[11px] tabular-nums text-rail-muted xl:inline"
+                  class="ac-mono ml-auto hidden text-[12.5px] tabular-nums text-rail-muted xl:inline"
                 >
                   {{ item.badge }}
                 </span>
@@ -168,13 +228,13 @@ async function signOut(): Promise<void> {
       <div class="border-t border-rail-line p-2 xl:p-3">
         <div v-if="auth.user" class="hidden items-center gap-2.5 px-1 py-1 xl:flex">
           <span
-            class="grid size-7 shrink-0 place-items-center rounded-full bg-rail-active text-[10px] font-semibold text-on-rail"
+            class="grid size-7 shrink-0 place-items-center rounded-full bg-rail-active text-[12.5px] font-semibold text-on-rail"
           >
             {{ auth.initials || 'A' }}
           </span>
           <div class="min-w-0 flex-1">
-            <p class="truncate text-[12px] font-medium leading-4 text-on-rail">{{ auth.displayName }}</p>
-            <p class="truncate text-[10px] leading-4 text-rail-muted">{{ roleLabel }}</p>
+            <p class="truncate text-[12.5px] font-medium leading-4 text-on-rail">{{ auth.displayName }}</p>
+            <p class="truncate text-[12.5px] leading-4 text-rail-muted">{{ roleLabel }}</p>
           </div>
           <button
             type="button"
@@ -217,13 +277,13 @@ async function signOut(): Promise<void> {
 
           <div class="min-w-0 flex-1">
             <template v-if="surface === 'portal'">
-              <p v-if="section" class="hidden text-[12px] text-muted sm:block">{{ section }}</p>
-              <p v-else class="truncate text-[13px] font-medium text-ink-2">AFTERCARE</p>
+              <p v-if="section" class="hidden text-[12.5px] text-muted sm:block">{{ section }}</p>
+              <p v-else class="truncate text-[13.5px] font-medium text-ink-2">AFTERCARE</p>
             </template>
             <template v-else>
-              <p class="flex items-center gap-2 text-[13px] leading-4">
-                <span v-if="section" class="hidden text-muted sm:inline">{{ section }}</span>
-                <span v-if="section" class="hidden text-line-control sm:inline" aria-hidden="true">/</span>
+              <p class="flex items-center gap-2 text-[13.5px] leading-4">
+                <span v-if="crumbSection" class="hidden text-muted sm:inline">{{ crumbSection }}</span>
+                <span v-if="crumbSection" class="hidden text-line-control sm:inline" aria-hidden="true">/</span>
                 <span class="truncate font-medium text-ink">{{ crumbLabel }}</span>
               </p>
             </template>
@@ -231,7 +291,7 @@ async function signOut(): Promise<void> {
 
           <button
             type="button"
-            class="ml-auto hidden h-8 w-[228px] items-center gap-2 rounded-[var(--ac-radius-sm)] border border-line bg-sunken/60 px-2.5 text-left text-[12px] text-muted transition-colors hover:border-line-control hover:text-ink xl:flex"
+            class="ml-auto hidden h-8 w-[228px] items-center gap-2 rounded-[var(--ac-radius-sm)] border border-line bg-sunken/60 px-2.5 text-left text-[12.5px] text-muted transition-colors hover:border-line-control hover:text-ink xl:flex"
             @click="commandOpen = true"
           >
             <Search class="size-3.5 shrink-0" :stroke-width="1.7" aria-hidden="true" />
@@ -254,7 +314,7 @@ async function signOut(): Promise<void> {
               v-for="item in topNavItems"
               :key="item.to"
               :to="item.to"
-              class="group relative flex h-16 items-center px-3 text-[13px] transition-colors"
+              class="group relative flex h-16 items-center px-3 text-[13.5px] transition-colors"
               :class="isActive(item.to) ? 'font-medium text-ink' : 'text-muted hover:text-ink'"
               :aria-current="isActive(item.to) ? 'page' : undefined"
             >
@@ -296,12 +356,12 @@ async function signOut(): Promise<void> {
               @click="userMenuOpen = !userMenuOpen"
             >
               <span
-                class="grid size-7 place-items-center rounded-full border border-line bg-surface text-[10px] font-semibold text-ink"
+                class="grid size-7 place-items-center rounded-full border border-line bg-surface text-[12.5px] font-semibold text-ink"
                 aria-hidden="true"
               >
                 {{ auth.initials || 'A' }}
               </span>
-              <span class="hidden max-w-32 truncate text-[13px] font-medium text-ink sm:inline">
+              <span class="hidden max-w-32 truncate text-[13.5px] font-medium text-ink sm:inline">
                 {{ auth.displayName }}
               </span>
               <ChevronDown class="hidden size-3.5 text-muted sm:inline" :stroke-width="1.7" aria-hidden="true" />
@@ -314,14 +374,24 @@ async function signOut(): Promise<void> {
                 role="menu"
               >
                 <div class="px-3 py-2.5">
-                  <p class="truncate text-[13px] font-medium text-ink">{{ auth.displayName }}</p>
-                  <p class="truncate text-[11px] text-muted">{{ auth.user.email }}</p>
-                  <p class="mt-0.5 truncate text-[11px] text-muted">{{ auth.user.organizationName }}</p>
+                  <p class="truncate text-[13.5px] font-medium text-ink">{{ auth.displayName }}</p>
+                  <p class="truncate text-[12.5px] text-muted">{{ auth.user.email }}</p>
+                  <p class="mt-0.5 truncate text-[12.5px] text-muted">{{ auth.user.organizationName }}</p>
                 </div>
                 <div class="border-t border-line py-1">
                   <NuxtLink
+                    v-for="entry in accountNav"
+                    :key="entry.to"
+                    :to="entry.to"
+                    class="flex items-center gap-2 px-3 py-2 text-[13.5px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+                    role="menuitem"
+                  >
+                    <component :is="entry.icon" class="size-4" :stroke-width="1.7" aria-hidden="true" />
+                    {{ entry.label }}
+                  </NuxtLink>
+                  <NuxtLink
                     :to="profileRoute"
-                    class="flex items-center gap-2 px-3 py-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+                    class="flex items-center gap-2 px-3 py-2 text-[13.5px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
                     role="menuitem"
                   >
                     <UserRound class="size-4" :stroke-width="1.7" aria-hidden="true" />
@@ -329,7 +399,7 @@ async function signOut(): Promise<void> {
                   </NuxtLink>
                   <button
                     type="button"
-                    class="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+                    class="flex w-full items-center gap-2 px-3 py-2 text-left text-[13.5px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
                     role="menuitem"
                     @click="signOut"
                   >
@@ -354,7 +424,7 @@ async function signOut(): Promise<void> {
         </div>
       </main>
 
-      <footer v-if="surface !== 'tech'" class="border-t border-line py-4 text-[11px] text-muted">
+      <footer v-if="surface !== 'tech'" class="border-t border-line py-4 text-[12.5px] text-muted">
         <div :class="containerClass">
           <p>AFTERCARE · service, on the record</p>
         </div>
@@ -371,7 +441,7 @@ async function signOut(): Promise<void> {
         <li v-for="item in topNavItems.slice(0, 4)" :key="item.to" class="flex-1">
           <NuxtLink
             :to="item.to"
-            class="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px]"
+            class="flex h-16 flex-col items-center justify-center gap-0.5 text-[12.5px]"
             :class="isActive(item.to) ? 'text-accent-text' : 'text-muted'"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >
@@ -392,7 +462,7 @@ async function signOut(): Promise<void> {
         <li v-for="item in topNavItems.slice(0, 3)" :key="item.to" class="flex-1">
           <NuxtLink
             :to="item.to"
-            class="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]"
+            class="flex h-14 flex-col items-center justify-center gap-0.5 text-[12.5px]"
             :class="isActive(item.to) ? 'text-accent-text' : 'text-muted'"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >
@@ -407,7 +477,7 @@ async function signOut(): Promise<void> {
     <UiDrawer v-model:open="drawerOpen" title="Navigation" size="sm">
       <nav aria-label="Mobile navigation">
         <div v-for="(group, index) in nav" :key="group.label ?? index" class="mb-5">
-          <p v-if="group.label" class="mb-1 px-2 text-[10px] text-muted">{{ group.label }}</p>
+          <p v-if="group.label" class="mb-1 px-2 text-[12.5px] text-muted">{{ group.label }}</p>
           <ul class="space-y-px">
             <li v-for="item in group.items" :key="item.to">
               <NuxtLink

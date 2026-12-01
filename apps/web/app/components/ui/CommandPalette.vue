@@ -54,6 +54,20 @@ const filtered = computed(() => {
   return items.value.filter((item) => `${item.group} ${item.label}`.toLowerCase().includes(term))
 })
 
+/** Group label appears once, above its rows. */
+const grouped = computed(() => {
+  const groups: Array<{ label: string; rows: Array<{ item: CommandItem; index: number }> }> = []
+  filtered.value.forEach((item, index) => {
+    let group = groups.find((entry) => entry.label === item.group)
+    if (!group) {
+      group = { label: item.group, rows: [] }
+      groups.push(group)
+    }
+    group.rows.push({ item, index })
+  })
+  return groups
+})
+
 watch(
   () => props.open,
   async (open) => {
@@ -157,28 +171,37 @@ function onKeydown(event: KeyboardEvent): void {
                 aria-controls="command-results"
                 :aria-activedescendant="filtered[activeIndex] ? `command-${activeIndex}` : undefined"
               />
-              <kbd class="rounded border border-line px-1.5 py-0.5 text-[10px] text-muted">Esc</kbd>
+              <kbd class="rounded border border-line px-1.5 py-0.5 text-[12.5px] text-muted">Esc</kbd>
             </div>
 
-            <ul v-if="filtered.length" id="command-results" class="max-h-[52vh] overflow-y-auto py-2" role="listbox">
-              <li v-for="(item, index) in filtered" :key="`${item.group}-${item.to}`" role="option" :aria-selected="index === activeIndex">
+            <div v-if="filtered.length" id="command-results" class="max-h-[52vh] overflow-y-auto py-1.5" role="listbox">
+              <div v-for="group in grouped" :key="group.label">
+                <p class="px-4 pb-1 pt-2 text-[12px] leading-4 text-muted">{{ group.label }}</p>
                 <button
-                  :id="`command-${index}`"
+                  v-for="row in group.rows"
+                  :id="`command-${row.index}`"
+                  :key="`${row.item.group}-${row.item.to}`"
                   type="button"
-                  class="flex w-full items-center gap-3 px-4 py-2.5 text-left"
-                  :class="index === activeIndex ? 'bg-selected text-ink' : 'text-ink-2 hover:bg-hover'"
-                  @mouseenter="activeIndex = index"
-                  @click="select(item)"
+                  role="option"
+                  :aria-selected="row.index === activeIndex"
+                  class="relative flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors"
+                  :class="row.index === activeIndex ? 'bg-selected text-ink' : 'text-ink-2 hover:bg-hover'"
+                  @mouseenter="activeIndex = row.index"
+                  @click="select(row.item)"
                 >
-                  <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
-                  <span class="min-w-0 flex-1 truncate text-[13px]">{{ item.label }}</span>
-                  <span class="shrink-0 text-[10px] uppercase tracking-[0.08em] text-muted">{{ item.group }}</span>
+                  <span
+                    v-if="row.index === activeIndex"
+                    class="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
+                  <component :is="row.item.icon" class="size-4 shrink-0" :stroke-width="1.7" aria-hidden="true" />
+                  <span class="min-w-0 flex-1 truncate text-[13.5px]">{{ row.item.label }}</span>
                 </button>
-              </li>
-            </ul>
-            <p v-else class="px-4 py-8 text-center text-[12px] text-muted">No page matches “{{ query }}”.</p>
+              </div>
+            </div>
+            <p v-else class="px-4 py-8 text-center text-[12.5px] text-muted">No page matches “{{ query }}”.</p>
 
-            <div class="flex items-center gap-4 border-t border-line bg-sunken px-4 py-2 text-[10px] text-muted">
+            <div class="flex items-center gap-4 border-t border-line bg-sunken px-4 py-2 text-[12.5px] text-muted">
               <span>↑ ↓ move</span>
               <span>Enter open</span>
               <span class="ml-auto">Ctrl / ⌘ K</span>

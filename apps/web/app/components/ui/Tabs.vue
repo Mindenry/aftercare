@@ -15,7 +15,7 @@ const active = defineModel<string>({ required: true })
 
 <template>
   <div class="border-b border-line" role="tablist" :aria-label="ariaLabel ?? 'Sections'">
-    <div class="flex gap-0 overflow-x-auto sm:overflow-visible">
+    <div class="flex flex-wrap gap-x-0 sm:flex-nowrap sm:overflow-visible">
       <button
         v-for="tab in props.tabs"
         :key="tab.key"
@@ -23,14 +23,14 @@ const active = defineModel<string>({ required: true })
         role="tab"
         :aria-selected="active === tab.key"
         :tabindex="active === tab.key ? 0 : -1"
-        class="group relative -mb-px flex h-10 shrink-0 items-center gap-2 px-3 text-[13px] transition-colors duration-[var(--ac-duration-fast)]"
+        class="group relative -mb-px flex h-10 shrink-0 items-center gap-2 px-3 text-[13.5px] transition-colors duration-[var(--ac-duration-fast)]"
         :class="active === tab.key ? 'font-medium text-ink' : 'text-muted hover:text-ink'"
         @click="active = tab.key"
       >
         {{ tab.label }}
         <span
           v-if="tab.count !== undefined"
-          class="ac-mono text-[11px] tabular-nums"
+          class="ac-mono text-[12.5px] tabular-nums"
           :class="active === tab.key ? 'text-ink-2' : 'text-muted'"
         >
           {{ tab.count }}

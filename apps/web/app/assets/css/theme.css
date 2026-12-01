@@ -25,7 +25,15 @@
   --ac-text-on-rail: #17201c;
   --ac-text-rail-muted: #4f5a55;
   --ac-text-inverse: #f7f9f8;
-  --ac-text-link: #1f37a8;
+  --ac-text-link: #0e1211;
+
+  /* Reading sizes for the console. Metadata never drops below 12.5. */
+  --ac-font-size-body: 14.5px;
+  --ac-line-body: 21px;
+  --ac-font-size-body-sm: 13.5px;
+  --ac-line-body-sm: 20px;
+  --ac-font-size-caption: 12.5px;
+  --ac-line-caption: 18px;
 
   --ac-border-subtle: #e3e7e5;
   --ac-border-default: #d3d8d6;
@@ -135,7 +143,7 @@
   --ac-text-on-rail: #e2e8e5;
   --ac-text-rail-muted: #8b968f;
   --ac-text-inverse: #0b0e0d;
-  --ac-text-link: #9eb1ff;
+  --ac-text-link: #e9eeeb;
 
   --ac-border-subtle: #232927;
   --ac-border-default: #323936;
@@ -213,8 +221,8 @@
   /* Sentence-case label. Replaces the uppercase 11px eyebrow. */
   .ac-eyebrow {
     font-family: var(--ac-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: 12px;
+    line-height: 18px;
     font-weight: 400;
     letter-spacing: 0.02em;
     text-transform: none;
@@ -278,9 +286,9 @@
   /* Mono index used on nav rows, section headers and the case spine. */
   .ac-index {
     font-family: var(--ac-font-mono);
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     color: var(--ac-text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -298,8 +306,26 @@
     background: var(--ac-bg-surface);
     color: var(--ac-text-muted);
     font-family: var(--ac-font-mono);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1;
+  }
+
+  /* A quiet single-line empty state. */
+  .ac-empty-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    padding: 12px 20px;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--ac-text-muted);
+  }
+
+  /* Case spine: the drawn segment reaches the current stage and stops. */
+  .ac-spine-fill {
+    transform-origin: left center;
+    transition: width var(--ac-duration-panel) var(--ac-ease-standard);
   }
 
   .ac-skeleton {
@@ -439,8 +465,53 @@
     .ac-skeleton {
       animation: none;
     }
+
+    /* Route changes cut, they do not slide. */
+    .page-enter-active,
+    .page-leave-active {
+      transition: none !important;
+    }
+
+    .page-enter-from,
+    .page-leave-to {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .ac-spine-fill {
+      transition: none !important;
+    }
+
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
   }
 }
+
+/* Links read as ink with a rule, not as a second accent. */.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--ac-text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--ac-border-control);
+  text-underline-offset: 3px;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The closing band stays an ink surface in both themes, lifted a step in dark. */
+.ac-cta-band {
+  background: #0e1211;
+}
+
+[data-theme='dark'] .ac-cta-band {
+  background: #161c19;
+}
+
 
 /* Theme change: a circular reveal from the toggle when the browser supports it. */
 ::view-transition-old(root),

@@ -19,7 +19,7 @@ const tones: Record<string, { pill: string; dot: string }> = {
 
 <template>
   <span
-    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-[3px] text-[11px] font-medium leading-3"
+    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-[3px] text-[12.5px] font-medium leading-3"
     :class="tones[tone].pill"
   >
     <span v-if="dot" class="size-1.5 shrink-0 rounded-full" :class="tones[tone].dot" aria-hidden="true" />

@@ -54,22 +54,22 @@ const record = [
                 "
                 aria-hidden="true"
               />
-              <span class="ac-mono w-10 shrink-0 text-[11px] tabular-nums text-muted">
+              <span class="ac-mono w-10 shrink-0 text-[12.5px] tabular-nums text-muted">
                 {{ entry.time }}
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-[13px] font-medium leading-5 text-ink">{{ entry.title }}</span>
-                <span class="block truncate text-[12px] leading-5 text-muted">{{ entry.detail }}</span>
+                <span class="block text-[13.5px] font-medium leading-5 text-ink">{{ entry.title }}</span>
+                <span class="block truncate text-[12.5px] leading-5 text-muted">{{ entry.detail }}</span>
               </span>
-              <span class="shrink-0 text-[11px] text-muted">{{ entry.tag }}</span>
+              <span class="shrink-0 text-[12.5px] text-muted">{{ entry.tag }}</span>
             </li>
           </ol>
         </div>
 
-        <p class="mt-4 text-[10px] text-muted">Example record</p>
+        <p class="mt-4 text-[12.5px] text-muted">Example record</p>
       </div>
 
-      <p class="max-w-[42ch] text-[11px] leading-5 text-rail-muted">
+      <p class="max-w-[42ch] text-[12.5px] leading-5 text-rail-muted">
         Built for teams that still answer for the product after the sale.
       </p>
     </aside>
@@ -96,7 +96,7 @@ const record = [
       </main>
 
       <footer
-        class="mx-auto flex w-full max-w-[360px] flex-wrap items-center gap-x-4 gap-y-1 px-5 pb-6 text-[11px] text-muted sm:px-10 lg:px-0"
+        class="mx-auto flex w-full max-w-[360px] flex-wrap items-center gap-x-4 gap-y-1 px-5 pb-6 text-[12.5px] text-muted sm:px-10 lg:px-0"
       >
         <span>© 2026 AFTERCARE</span>
         <NuxtLink to="/" class="ac-target text-muted transition-colors hover:text-ink">Home</NuxtLink>

@@ -100,7 +100,7 @@ watch(rangeDays, refresh)
             v-for="option in rangeOptions"
             :key="option.days"
             type="button"
-            class="h-9 px-3 text-[12px] transition-colors"
+            class="h-9 px-3 text-[12.5px] transition-colors"
             :class="rangeDays === option.days ? 'bg-ink text-inverse' : 'bg-surface text-ink-2 hover:bg-hover'"
             :aria-pressed="rangeDays === option.days"
             @click="rangeDays = option.days"
@@ -116,19 +116,19 @@ watch(rangeDays, refresh)
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <UiCard title="Cases" padding="sm">
         <p class="ac-mono text-[26px] font-semibold leading-8 text-ink">{{ overview.data.value?.cases?.total ?? '—' }}</p>
-        <p class="text-[11px] text-muted">{{ overview.data.value?.cases?.open ?? '—' }} open · {{ overview.data.value?.cases?.resolved ?? '—' }} resolved</p>
+        <p class="text-[12.5px] text-muted">{{ overview.data.value?.cases?.open ?? '—' }} open · {{ overview.data.value?.cases?.resolved ?? '—' }} resolved</p>
       </UiCard>
       <UiCard title="Work orders" padding="sm">
         <p class="ac-mono text-[26px] font-semibold leading-8 text-ink">{{ overview.data.value?.workOrders?.total ?? '—' }}</p>
-        <p class="text-[11px] text-muted">{{ overview.data.value?.workOrders?.completed ?? '—' }} completed · avg {{ overview.data.value?.workOrders?.averageMinutes ?? '—' }} min</p>
+        <p class="text-[12.5px] text-muted">{{ overview.data.value?.workOrders?.completed ?? '—' }} completed · avg {{ overview.data.value?.workOrders?.averageMinutes ?? '—' }} min</p>
       </UiCard>
       <UiCard title="SLA breach rate" padding="sm">
         <p class="ac-mono text-[26px] font-semibold leading-8" :class="(sla.data.value?.breachRate ?? 0) > 20 ? 'text-danger-fg' : 'text-ink'">{{ percent(sla.data.value?.breachRate) }}</p>
-        <p class="text-[11px] text-muted">{{ sla.data.value?.breached ?? '—' }} breached · {{ sla.data.value?.met ?? '—' }} met</p>
+        <p class="text-[12.5px] text-muted">{{ sla.data.value?.breached ?? '—' }} breached · {{ sla.data.value?.met ?? '—' }} met</p>
       </UiCard>
       <UiCard title="Inventory value" padding="sm">
         <p class="ac-mono text-[26px] font-semibold leading-8 text-ink">{{ inventory.data.value?.onHandValue ? formatMoney(inventory.data.value.onHandValue) : '—' }}</p>
-        <p class="text-[11px] text-muted">{{ inventory.data.value?.lowStock ?? '—' }} low stock</p>
+        <p class="text-[12.5px] text-muted">{{ inventory.data.value?.lowStock ?? '—' }} low stock</p>
       </UiCard>
     </div>
 
@@ -138,11 +138,11 @@ watch(rangeDays, refresh)
         <div v-else-if="cases.loading.value" class="space-y-2"><UiSkeleton v-for="i in 4" :key="i" height="28px" /></div>
         <div v-else-if="cases.data.value?.series.length" class="space-y-2">
           <div v-for="row in cases.data.value.series" :key="row.key" class="grid grid-cols-[130px_1fr_40px] items-center gap-2">
-            <span class="truncate text-[12px] text-ink-2">{{ statusLabel(row.key) }}</span>
+            <span class="truncate text-[12.5px] text-ink-2">{{ statusLabel(row.key) }}</span>
             <span class="h-2 overflow-hidden rounded-full bg-sunken">
-              <span class="block h-full rounded-full bg-accent" :style="{ width: `${Math.max(4, (row.count / seriesMax(cases.data.value.series)) * 100)}%` }" />
+              <span class="block h-full rounded-full bg-ink" :style="{ width: `${Math.max(4, (row.count / seriesMax(cases.data.value.series)) * 100)}%` }" />
             </span>
-            <span class="ac-mono text-right text-[12px] text-ink">{{ row.count }}</span>
+            <span class="ac-mono text-right text-[12.5px] text-ink">{{ row.count }}</span>
           </div>
         </div>
         <UiEmptyState v-else title="No case data" description="No cases were applied to this range." compact />
@@ -153,20 +153,20 @@ watch(rangeDays, refresh)
         <div v-else-if="orders.loading.value" class="space-y-2"><UiSkeleton v-for="i in 4" :key="i" height="28px" /></div>
         <div v-else-if="orders.data.value?.series.length" class="space-y-2">
           <div v-for="row in orders.data.value.series" :key="row.key" class="grid grid-cols-[130px_1fr_40px] items-center gap-2">
-            <span class="truncate text-[12px] text-ink-2">{{ statusLabel(row.key) }}</span>
+            <span class="truncate text-[12.5px] text-ink-2">{{ statusLabel(row.key) }}</span>
             <span class="h-2 overflow-hidden rounded-full bg-sunken">
               <span class="block h-full rounded-full bg-info-fg" :style="{ width: `${Math.max(4, (row.count / seriesMax(orders.data.value.series)) * 100)}%` }" />
             </span>
-            <span class="ac-mono text-right text-[12px] text-ink">{{ row.count }}</span>
+            <span class="ac-mono text-right text-[12.5px] text-ink">{{ row.count }}</span>
           </div>
-          <p class="pt-1 text-[11px] text-muted">First-time fix {{ percent(orders.data.value.firstTimeFixRate) }}</p>
+          <p class="pt-1 text-[12.5px] text-muted">First-time fix {{ percent(orders.data.value.firstTimeFixRate) }}</p>
         </div>
         <UiEmptyState v-else title="No work-order data" description="No work orders were applied to this range." compact />
       </UiCard>
 
       <UiCard title="Warranty" description="Claims and approved value.">
         <UiErrorState v-if="warranty.error.value" compact title="Warranty report unavailable" :request-id="warranty.error.value.requestId" @retry="warranty.load" />
-        <dl v-else class="grid grid-cols-2 gap-3 text-[13px]">
+        <dl v-else class="grid grid-cols-2 gap-3 text-[13.5px]">
           <div><dt class="text-muted">Claims</dt><dd class="ac-mono text-ink">{{ warranty.data.value?.claims ?? '—' }}</dd></div>
           <div><dt class="text-muted">Approved</dt><dd class="ac-mono text-success-fg">{{ warranty.data.value?.approved ?? '—' }}</dd></div>
           <div><dt class="text-muted">Rejected</dt><dd class="ac-mono text-danger-fg">{{ warranty.data.value?.rejected ?? '—' }}</dd></div>
@@ -176,7 +176,7 @@ watch(rangeDays, refresh)
 
       <UiCard title="SLA" description="Response and resolution attainment.">
         <UiErrorState v-if="sla.error.value" compact title="SLA report unavailable" :request-id="sla.error.value.requestId" @retry="sla.load" />
-        <dl v-else class="grid grid-cols-2 gap-3 text-[13px]">
+        <dl v-else class="grid grid-cols-2 gap-3 text-[13.5px]">
           <div><dt class="text-muted">Instances</dt><dd class="ac-mono text-ink">{{ sla.data.value?.instances ?? '—' }}</dd></div>
           <div><dt class="text-muted">At risk</dt><dd class="ac-mono text-warning-fg">{{ sla.data.value?.atRisk ?? '—' }}</dd></div>
           <div><dt class="text-muted">Average response</dt><dd class="ac-mono text-ink">{{ sla.data.value?.averageResponseMinutes ?? '—' }} min</dd></div>
@@ -195,8 +195,8 @@ watch(rangeDays, refresh)
           Export CSV
         </UiButton>
       </div>
-      <p v-if="exporter.error.value" class="mt-2 text-[12px] text-danger-fg" role="alert">{{ exporter.error.value }}</p>
-      <p class="mt-2 text-[11px] text-muted">Range {{ formatDate(range.from, timezone) }} – {{ formatDate(range.to, timezone) }}.</p>
+      <p v-if="exporter.error.value" class="mt-2 text-[12.5px] text-danger-fg" role="alert">{{ exporter.error.value }}</p>
+      <p class="mt-2 text-[12.5px] text-muted">Range {{ formatDate(range.from, timezone) }} – {{ formatDate(range.to, timezone) }}.</p>
     </UiCard>
   </div>
 </template>

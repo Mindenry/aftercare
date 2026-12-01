@@ -1,37 +1,23 @@
 <script setup lang="ts">
-import { ClipboardList } from '@lucide/vue'
+import { computed } from 'vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
-    title: string
+    title?: string
     description?: string
     compact?: boolean
   }>(),
   { compact: false },
 )
+
+const line = computed(() => (props.description ? `${props.title} · ${props.description}` : props.title))
 </script>
 
 <template>
-  <div
-    class="flex flex-col items-center justify-center text-center"
-    :class="compact ? 'gap-2 py-6' : 'gap-3 px-6 py-14'"
-  >
-    <div
-      class="grid size-10 place-items-center rounded-[var(--ac-radius-md)] border border-line bg-sunken text-muted"
-      aria-hidden="true"
-    >
-      <slot name="icon">
-        <ClipboardList class="size-5" />
-      </slot>
-    </div>
-    <div class="space-y-1">
-      <p class="text-[14px] font-semibold text-ink">{{ title }}</p>
-      <p v-if="description" class="mx-auto max-w-[46ch] text-[13px] leading-5 text-muted">
-        {{ description }}
-      </p>
-    </div>
-    <div v-if="$slots.action" class="pt-1">
-      <slot name="action" />
-    </div>
-  </div>
+  <!-- Empty is a sentence, not a panel with an illustration. -->
+  <p class="ac-empty-line">
+    <span class="font-medium text-ink-2">{{ title }}</span>
+    <span v-if="description" class="text-muted">{{ description }}</span>
+    <slot name="action" />
+  </p>
 </template>

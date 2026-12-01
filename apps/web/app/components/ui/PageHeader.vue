@@ -16,7 +16,7 @@ withDefaults(
     <NuxtLink
       v-if="backTo"
       :to="backTo"
-      class="mb-3 inline-flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-ink"
+      class="ac-target mb-3 inline-flex items-center gap-1.5 text-[12.5px] text-muted transition-colors hover:text-ink"
     >
       <span aria-hidden="true">&#8592;</span> {{ backLabel }}
     </NuxtLink>
@@ -25,12 +25,12 @@ withDefaults(
       <div class="min-w-0">
         <p v-if="eyebrow" class="ac-eyebrow">{{ eyebrow }}</p>
         <h1
-          class="text-[26px] font-semibold leading-[32px] tracking-[-0.03em] text-ink"
-          :class="eyebrow ? 'mt-1.5' : ''"
+          class="text-[30px] font-semibold leading-[36px] tracking-[-0.03em] text-ink sm:text-[34px] sm:leading-[40px]"
+          :class="eyebrow ? 'mt-2' : ''"
         >
           {{ title }}
         </h1>
-        <p v-if="description" class="mt-1.5 max-w-[68ch] text-[13px] leading-5 text-muted">
+        <p v-if="description" class="mt-2 max-w-[68ch] text-[13.5px] leading-5 text-muted">
           {{ description }}
         </p>
         <div v-if="$slots.meta" class="mt-2.5 flex flex-wrap items-center gap-2">

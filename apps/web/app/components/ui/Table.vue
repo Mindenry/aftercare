@@ -62,7 +62,7 @@ function onSort(column: TableColumn): void {
     role="region"
     :aria-label="caption ?? 'Data table'"
   >
-    <table class="w-full border-collapse text-[13px]">
+    <table class="w-full border-collapse text-[13.5px]">
       <caption class="sr-only">{{ caption ?? 'Data table' }}</caption>
 
       <thead class="bg-sunken">
@@ -126,7 +126,7 @@ function onSort(column: TableColumn): void {
               class="px-3 text-ink"
               :class="[
                 alignClass[column.align ?? 'left'],
-                column.mono ? 'ac-mono text-[12px]' : '',
+                column.mono ? 'ac-mono text-[12.5px]' : '',
                 density === 'compact' ? 'py-1' : 'py-[7.5px]',
               ]"
             >

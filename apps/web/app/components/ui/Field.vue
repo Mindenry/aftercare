@@ -29,21 +29,21 @@ provide(FIELD_KEY, {
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <label :for="id" class="flex items-baseline gap-1.5 text-[12px] font-medium text-ink-2">
+    <label :for="id" class="flex items-baseline gap-1.5 text-[12.5px] font-medium text-ink-2">
       <span>{{ label }}</span>
-      <span v-if="required" class="text-[11px] font-normal text-muted">required</span>
-      <span v-else-if="optional" class="text-[11px] font-normal text-muted">optional</span>
+      <span v-if="required" class="text-[12.5px] font-normal text-muted">required</span>
+      <span v-else-if="optional" class="text-[12.5px] font-normal text-muted">optional</span>
     </label>
 
     <slot />
 
-    <p v-if="hint && !error" :id="`${id}-hint`" class="text-[11px] leading-4 text-muted">
+    <p v-if="hint && !error" :id="`${id}-hint`" class="text-[12.5px] leading-4 text-muted">
       {{ hint }}
     </p>
     <p
       v-if="error"
       :id="`${id}-error`"
-      class="flex items-start gap-1.5 text-[11px] leading-4 text-danger-fg"
+      class="flex items-start gap-1.5 text-[12.5px] leading-4 text-danger-fg"
     >
       <CircleExclamationPoint class="mt-px size-3 shrink-0" :stroke-width="1.8" aria-hidden="true" />
       <span>{{ error }}</span>

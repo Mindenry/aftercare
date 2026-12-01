@@ -49,21 +49,27 @@ export function useTheme() {
       startViewTransition?: (callback: () => void) => { finished: Promise<void> }
     }
     if (!reduce && typeof doc.startViewTransition === 'function') {
-      doc.startViewTransition(() => write(next))
-      return
+      try {
+        doc.startViewTransition(() => write(next))
+        return
+      } catch {
+        // A transition is already running; apply without one.
+      }
     }
     write(next)
   }
 
   /** `event` sets the centre of the reveal; without it the reveal starts top right. */
   function toggle(event?: MouseEvent): void {
-    if (import.meta.client) {
-      const x = event ? (event.clientX / window.innerWidth) * 100 : 92
-      const y = event ? (event.clientY / window.innerHeight) * 100 : 3
-      document.documentElement.style.setProperty('--ac-theme-x', `${x}%`)
-      document.documentElement.style.setProperty('--ac-theme-y', `${y}%`)
-    }
-    apply(theme.value === 'dark' ? 'light' : 'dark')
+    if (!import.meta.client) return
+    // Flip the shared state before the transition so a second click sees the new theme.
+    const next: Theme = theme.value === 'dark' ? 'light' : 'dark'
+    theme.value = next
+    const x = event ? (event.clientX / window.innerWidth) * 100 : 92
+    const y = event ? (event.clientY / window.innerHeight) * 100 : 3
+    document.documentElement.style.setProperty('--ac-theme-x', `${x}%`)
+    document.documentElement.style.setProperty('--ac-theme-y', `${y}%`)
+    apply(next)
   }
 
   return { theme, hydrate, restore, apply, toggle, isDark: computed(() => theme.value === 'dark') }
