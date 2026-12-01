@@ -16,11 +16,14 @@ const props = withDefaults(
   { variant: 'primary', size: 'md', type: 'button' },
 )
 
+// One solid ink button per screen. Colour lives in the tick, not the chrome.
 const variants: Record<string, string> = {
+  // The primary is ink in both themes; opacity keeps the hover readable instead of
+  // swapping to a dark accent under dark-theme text.
   primary:
-    'border border-transparent bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed disabled:border-transparent disabled:bg-disabled disabled:text-muted',
+    'border border-transparent bg-ink text-inverse hover:opacity-90 active:opacity-80 disabled:border-transparent disabled:bg-disabled disabled:text-muted disabled:opacity-100',
   secondary:
-    'border border-line-control bg-surface text-ink hover:bg-hover hover:border-line-strong active:bg-sunken disabled:border-line disabled:bg-disabled disabled:text-muted',
+    'border border-line-control bg-surface text-ink hover:border-ink hover:bg-surface active:bg-sunken disabled:border-line disabled:bg-disabled disabled:text-muted',
   quiet:
     'border border-transparent text-ink-2 hover:bg-hover hover:text-ink active:bg-sunken disabled:text-muted',
   danger:
@@ -29,15 +32,15 @@ const variants: Record<string, string> = {
 }
 
 const sizes: Record<string, string> = {
-  sm: 'h-7 px-2.5 text-[13px]',
-  md: 'h-9 px-3.5 text-[14px]',
-  lg: 'h-11 px-[18px] text-[14px]',
+  sm: 'h-8 px-3 text-[12.5px]',
+  md: 'h-9 px-3.5 text-[13.5px]',
+  lg: 'h-11 px-4 text-[14px]',
 }
 
 const linkComponent = resolveComponent('NuxtLink')
 
 const classes = computed(() => [
-  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--ac-radius-sm)] font-medium transition-[background-color,border-color,color,opacity] duration-[var(--ac-duration-fast)] disabled:cursor-not-allowed',
+  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--ac-radius-sm)] font-medium tracking-[-0.005em] transition-[background-color,border-color,color,opacity,transform] duration-[var(--ac-duration-fast)] ease-[var(--ac-ease-standard)] active:translate-y-px disabled:cursor-not-allowed',
   variants[props.variant],
   props.variant === 'link' ? '' : sizes[props.size],
   props.iconOnly && props.variant !== 'link' ? 'aspect-square px-0' : '',

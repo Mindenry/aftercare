@@ -105,7 +105,7 @@ const customerOptions = computed(() =>
     .filter((user) => (user.roles ?? []).some((role) => role.key === 'CUSTOMER'))
     .map((user) => ({
       value: user.id,
-      label: `${user.firstName} ${user.lastName}`.trim() + ` · ${user.email}`,
+      label: `${user.firstName} ${user.lastName}`.trim() + ` Â· ${user.email}`,
     })),
 )
 
@@ -132,7 +132,7 @@ async function lookupProduct(): Promise<void> {
   try {
     const product = await api.get<ProductRow>('/products/lookup', { query: { serial: form.serial.trim() } })
     form.productId = product.id
-    form.productLabel = `${product.model?.name ?? product.sku} · ${product.serialNumber}`
+    form.productLabel = `${product.model?.name ?? product.sku} Â· ${product.serialNumber}`
   } catch (caught) {
     if (caught instanceof ApiClientError && caught.status === 404) {
       fieldErrors.serial = 'No product matches that serial number.'
@@ -195,8 +195,8 @@ onMounted(() => {
       description="Every service case in this organisation, newest first. Filters and pagination are server-side."
     >
       <template #meta>
-        <span class="ac-mono text-[11px] text-muted">{{ list.meta.value.total }} cases</span>
-        <span v-if="auth.user" class="text-[11px] text-muted">· {{ auth.user.organizationName }}</span>
+        <span class="ac-mono text-[12.5px] text-muted">{{ list.meta.value.total }} cases</span>
+        <span v-if="auth.user" class="text-[12.5px] text-muted">Â· {{ auth.user.organizationName }}</span>
       </template>
       <template #actions>
         <UiButton @click="openCreate">New case</UiButton>
@@ -241,16 +241,16 @@ onMounted(() => {
         empty-description="Clear the filters or create the first case."
       >
         <template #cell-caseNumber="{ row }">
-          <NuxtLink :to="`/app/cases/${row.id}`" class="ac-target ac-mono text-[12px] text-link hover:underline">{{ row.caseNumber }}</NuxtLink>
+          <NuxtLink :to="`/app/cases/${row.id}`" class="ac-target ac-mono text-[12.5px] text-link hover:underline">{{ row.caseNumber }}</NuxtLink>
         </template>
         <template #cell-subject="{ row }">
-          <NuxtLink :to="`/app/cases/${row.id}`" class="ac-target block max-w-full truncate font-medium text-ink hover:text-accent-text">
+          <NuxtLink :to="`/app/cases/${row.id}`" class="ac-target block max-w-full truncate font-medium text-ink hover:text-ink">
             {{ row.subject }}
           </NuxtLink>
         </template>
         <template #cell-customerUserId="{ value }">
           <span class="text-ink-2">
-            {{ userMap.get(String(value)) ? fullName(userMap.get(String(value))) : String(value).slice(0, 8) + '…' }}
+            {{ userMap.get(String(value)) ? fullName(userMap.get(String(value))) : String(value).slice(0, 8) + 'â€¦' }}
           </span>
         </template>
         <template #cell-priority="{ value }">
@@ -263,10 +263,10 @@ onMounted(() => {
           <UiStatusPill v-if="row.sla" :tone="statusTone(row.sla.status)" :dot="false">
             {{ statusLabel(row.sla.status) }}
           </UiStatusPill>
-          <span v-else class="text-[11px] text-muted">No policy</span>
+          <span v-else class="text-[12.5px] text-muted">No policy</span>
         </template>
         <template #cell-updatedAt="{ value }">
-          <span class="text-[12px] text-muted" :title="formatDateTime(String(value))">{{ relativeTime(String(value)) }}</span>
+          <span class="text-[12.5px] text-muted" :title="formatDateTime(String(value))">{{ relativeTime(String(value)) }}</span>
         </template>
         <template #empty>
           <UiEmptyState title="No cases match these filters" description="Clear the filters or create the first case." compact>
@@ -282,7 +282,7 @@ onMounted(() => {
 
     <UiDialog v-model:open="createOpen" title="New case" description="The case starts its service clock when a matching policy exists." size="md">
       <form id="new-case-form" class="space-y-4" novalidate @submit.prevent="submitCreate">
-        <div v-if="createError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">
+        <div v-if="createError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">
           {{ createError }}
         </div>
 
@@ -300,7 +300,7 @@ onMounted(() => {
             <UiInput v-model="form.serial" placeholder="e.g. MSXY25-2026-0003" :invalid="Boolean(fieldErrors.serial)" />
             <UiButton variant="secondary" :loading="lookingUpProduct" @click="lookupProduct">Find</UiButton>
           </div>
-          <p v-if="form.productLabel" class="mt-1 text-[11px] text-success-fg">{{ form.productLabel }}</p>
+          <p v-if="form.productLabel" class="mt-1 text-[12.5px] text-success-fg">{{ form.productLabel }}</p>
         </UiField>
 
         <UiField label="Subject" :error="fieldErrors.subject" required>
@@ -317,7 +317,7 @@ onMounted(() => {
         </div>
 
         <UiField label="Description" optional>
-          <UiTextarea v-model="form.description" :rows="3" placeholder="Symptoms, access notes, prior contact…" />
+          <UiTextarea v-model="form.description" :rows="3" placeholder="Symptoms, access notes, prior contactâ€¦" />
         </UiField>
       </form>
 

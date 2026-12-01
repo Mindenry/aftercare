@@ -15,11 +15,9 @@ const showOrganization = ref(false)
 const showPassword = ref(false)
 const submitting = ref(false)
 const formError = ref('')
-const isDev = import.meta.dev
 const fieldErrors = reactive<{ email?: string; password?: string; organizationSlug?: string }>({})
 
 const apiState = ref<'checking' | 'ready' | 'down'>('checking')
-const apiLatency = ref<number | null>(null)
 const retryIn = ref(0)
 let retryTimer: number | undefined
 
@@ -29,7 +27,6 @@ async function probeApi(): Promise<void> {
   apiState.value = 'checking'
   const probe = await api.probe()
   apiState.value = probe.ok ? 'ready' : 'down'
-  apiLatency.value = probe.ok ? probe.latencyMs : null
 }
 
 function validate(): boolean {
@@ -135,35 +132,34 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <h1 class="ac-display ac-text-display-sm text-ink">Sign in</h1>
-    <p class="mt-2 max-w-[34ch] text-[13px] leading-6 text-ink-2">
-      Use the work email your organisation has on file. One sign-in opens the console,
-      customer portal or field workspace your role allows.
+    <p class="ac-eyebrow">Operations console</p>
+    <h1 class="mt-2 text-[28px] font-semibold leading-9 tracking-[-0.03em] text-ink">Sign in</h1>
+    <p class="mt-2 text-[13.5px] leading-5 text-muted">
+      Use the work email your organisation has on file.
     </p>
 
     <div
       v-if="apiState === 'down'"
-      class="mt-5 rounded-[var(--ac-radius-sm)] border border-warning-line bg-warning-bg p-3 text-[12px] leading-5 text-warning-fg"
+      class="mt-5 rounded-[var(--ac-radius-sm)] border border-warning-line bg-warning-bg px-3 py-2.5 text-[12.5px] leading-5 text-warning-fg"
       role="status"
     >
-      <p class="font-semibold">AFTERCARE can't be reached right now.</p>
-      <p class="mt-0.5">
-        Check your connection and try again. Nothing was submitted and no session was created.
+      <p class="font-medium">AFTERCARE can't be reached right now</p>
+      <p class="mt-0.5 opacity-90">
+        Nothing was submitted and no session was created.
       </p>
-      <UiButton variant="secondary" size="sm" class="mt-2" @click="probeApi">
+      <button
+        type="button"
+        class="mt-2 text-[12.5px] font-medium underline underline-offset-4"
+        @click="probeApi"
+      >
         Retry connection
-      </UiButton>
+      </button>
     </div>
 
-    <p v-else-if="apiState === 'ready' && isDev" class="mt-4 flex items-center gap-1.5 text-[11px] text-muted">
-      <span class="size-1.5 rounded-full bg-success-fg" aria-hidden="true" />
-      API online<span v-if="apiLatency !== null" class="ac-mono"> · {{ apiLatency }} ms</span>
-    </p>
-
-    <form class="ac-auth-form mt-7 space-y-4" novalidate @submit.prevent="submit">
+    <form class="ac-auth-form mt-8 space-y-4" novalidate @submit.prevent="submit">
       <div
         v-if="formError"
-        class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] leading-5 text-danger-fg"
+        class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] leading-5 text-danger-fg"
         role="alert"
       >
         {{ formError }}
@@ -196,13 +192,13 @@ onBeforeUnmount(() => {
           />
           <button
             type="button"
-            class="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded text-muted transition-colors hover:text-ink"
+            class="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-[var(--ac-radius-sm)] text-muted transition-colors hover:text-ink"
             :aria-label="showPassword ? 'Hide password' : 'Show password'"
             :aria-pressed="showPassword"
             @click="showPassword = !showPassword"
           >
-            <EyeOff v-if="showPassword" class="size-4" aria-hidden="true" />
-            <Eye v-else class="size-4" aria-hidden="true" />
+            <EyeOff v-if="showPassword" class="size-4" :stroke-width="1.7" aria-hidden="true" />
+            <Eye v-else class="size-4" :stroke-width="1.7" aria-hidden="true" />
           </button>
         </div>
       </UiField>
@@ -225,15 +221,18 @@ onBeforeUnmount(() => {
         </UiField>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1">
         <button
           type="button"
-          class="ac-target rounded text-[12px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          class="ac-target text-[12.5px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
           @click="showOrganization = !showOrganization"
         >
           Use a different organisation
         </button>
-        <NuxtLink to="/forgot-password" class="ac-target text-[12px] text-link underline-offset-4 hover:underline">
+        <NuxtLink
+          to="/forgot-password"
+          class="ac-target text-[12.5px] text-link underline-offset-4 hover:underline"
+        >
           Forgot password?
         </NuxtLink>
       </div>
@@ -243,12 +242,17 @@ onBeforeUnmount(() => {
       </UiButton>
     </form>
 
-    <p class="mt-5 text-[12px] leading-5 text-ink-2">
+    <p class="mt-6 text-[12.5px] leading-5 text-ink-2">
       New to AFTERCARE?
-      <NuxtLink to="/register" class="ac-target text-link underline-offset-4 hover:underline">Create an organisation</NuxtLink>
+      <NuxtLink
+        to="/register"
+        class="ac-target font-medium text-link underline-offset-4 hover:underline"
+      >
+        Create an organisation
+      </NuxtLink>
     </p>
 
-    <p class="mt-8 border-t border-line pt-4 text-[11px] leading-5 text-muted">
+    <p class="mt-10 border-t border-line pt-4 text-[12.5px] leading-5 text-muted">
       Access is managed by your organisation. If your account is suspended, contact your service
       manager.
     </p>

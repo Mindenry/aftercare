@@ -51,8 +51,8 @@ const lists = computed(() => toasts.value.slice(-4))
             <Info v-else class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 
             <div class="min-w-0 flex-1">
-              <p class="text-[13px] font-semibold leading-5">{{ toast.title }}</p>
-              <p v-if="toast.message" class="text-[12px] leading-5 opacity-85">{{ toast.message }}</p>
+              <p class="text-[13.5px] font-semibold leading-5">{{ toast.title }}</p>
+              <p v-if="toast.message" class="text-[12.5px] leading-5 opacity-85">{{ toast.message }}</p>
             </div>
 
             <button

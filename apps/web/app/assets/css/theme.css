@@ -1,0 +1,536 @@
+/* AFTERCARE v3 — service-bay theme layer.
+   Overrides the generated tokens so the whole app moves to one world without touching
+   docs/design/tokens.json (PIXEL owns that source). Imported after tokens.css. */
+
+:root {
+  color-scheme: light;
+
+  /* Ink and steel: a cool neutral ramp, one cobalt tick. */
+  --ac-bg-canvas: #f1f3f2;
+  --ac-bg-surface: #ffffff;
+  --ac-bg-sunken: #ebeEec;
+  --ac-bg-raised: #ffffff;
+  --ac-bg-hover: #eef1ef;
+  --ac-bg-selected: #e9eefc;
+  --ac-bg-rail: #fbfcfb;
+  --ac-bg-rail-hover: #eff2f0;
+  --ac-bg-rail-active: #e4e9e7;
+  --ac-bg-disabled: #ebeeec;
+  --ac-bg-scrim: rgba(10, 14, 12, 0.5);
+
+  --ac-text-primary: #0e1211;
+  --ac-text-secondary: #4a534f;
+  --ac-text-muted: #737d78;
+  --ac-text-on-accent: #ffffff;
+  --ac-text-on-rail: #17201c;
+  --ac-text-rail-muted: #4f5a55;
+  --ac-text-inverse: #f7f9f8;
+  --ac-text-link: #0e1211;
+
+  /* Reading sizes for the console. Metadata never drops below 12.5. */
+  --ac-font-size-body: 14.5px;
+  --ac-line-body: 21px;
+  --ac-font-size-body-sm: 13.5px;
+  --ac-line-body-sm: 20px;
+  --ac-font-size-caption: 12.5px;
+  --ac-line-caption: 18px;
+
+  --ac-border-subtle: #e3e7e5;
+  --ac-border-default: #d3d8d6;
+  --ac-border-control: #a5aeaa;
+  --ac-border-strong: #77817c;
+  --ac-border-rail: #e1e6e3;
+
+  --ac-accent: #2746d6;
+  --ac-accent-hover: #2039b8;
+  --ac-accent-pressed: #1a2f96;
+  --ac-accent-text: #1f37a8;
+  --ac-accent-tint: #eef1fd;
+  --ac-accent-tint-strong: #dbe1fb;
+  --ac-accent-on-tint: #1a2f8f;
+
+  --ac-status-success-fg: #14624a;
+  --ac-status-success-bg: #e6f2ec;
+  --ac-status-success-border: #bcdccc;
+  --ac-status-warning-fg: #77520a;
+  --ac-status-warning-bg: #f8eed6;
+  --ac-status-warning-border: #e5d3a2;
+  --ac-status-danger-fg: #9d2334;
+  --ac-status-danger-bg: #fbe7ea;
+  --ac-status-danger-border: #efc3c9;
+  --ac-status-danger-solid: #9d2334;
+  --ac-status-danger-on-solid: #ffffff;
+  --ac-status-info-fg: #1d4a7a;
+  --ac-status-info-bg: #e7eef7;
+  --ac-status-info-border: #c2d5e7;
+  --ac-status-neutral-fg: #4a534f;
+  --ac-status-neutral-bg: #edf0ee;
+  --ac-status-neutral-border: #d9dedb;
+
+  --ac-chart-1: #2746d6;
+  --ac-chart-2: #4c6a7a;
+  --ac-chart-3: #2c6b52;
+  --ac-chart-4: #8a6a1f;
+  --ac-chart-5: #6a4a63;
+  --ac-chart-6: #2c6660;
+  --ac-chart-7: #7a5b3a;
+  --ac-chart-8: #6b7470;
+  --ac-chart-grid: #e6eae8;
+  --ac-chart-axis: #737d78;
+
+  --ac-focus-ring: #0e1211;
+  --ac-focus-rail: #0e1211;
+
+  /* Type: one grotesque for the interface, mono for indexes and figures.
+     The serif leaves the chrome; hierarchy comes from size and space. */
+  --ac-font-display: var(--ac-font-sans);
+  --ac-font-size-display-lg: 56px;
+  --ac-line-display-lg: 58px;
+  --ac-tracking-display-lg: -0.04em;
+  --ac-font-size-display: 44px;
+  --ac-line-display: 46px;
+  --ac-tracking-display: -0.035em;
+  --ac-font-size-display-sm: 32px;
+  --ac-line-display-sm: 36px;
+  --ac-weight-display-sm: 600;
+  --ac-tracking-display-sm: -0.03em;
+
+  /* Shape: tighter than v2. Controls 6, panels 8. */
+  --ac-radius-xs: 2px;
+  --ac-radius-sm: 4px;
+  --ac-radius-md: 6px;
+  --ac-radius-lg: 10px;
+
+  /* Elevation: hairlines carry depth; shadows only for floating layers. */
+  --ac-shadow-xs: 0 1px 0 rgba(14, 18, 17, 0.04);
+  --ac-shadow-sm: 0 1px 2px rgba(14, 18, 17, 0.06);
+  --ac-shadow-md: 0 8px 24px rgba(14, 18, 17, 0.1), 0 1px 2px rgba(14, 18, 17, 0.06);
+  --ac-shadow-lg: 0 24px 48px -12px rgba(14, 18, 17, 0.22), 0 2px 6px rgba(14, 18, 17, 0.06);
+
+  /* Motion */
+  --ac-duration-instant: 80ms;
+  --ac-duration-fast: 140ms;
+  --ac-duration-base: 220ms;
+  --ac-duration-slow: 340ms;
+  --ac-duration-panel: 420ms;
+  --ac-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ac-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ac-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --ac-layout-rail: 240px;
+  --ac-layout-topbar: 56px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ac-bg-canvas: #0b0e0d;
+  --ac-bg-surface: #121615;
+  --ac-bg-sunken: #080a09;
+  --ac-bg-raised: #181d1b;
+  --ac-bg-hover: #1a1f1d;
+  --ac-bg-selected: #17203c;
+  --ac-bg-rail: #090c0b;
+  --ac-bg-rail-hover: #131816;
+  --ac-bg-rail-active: #1a201d;
+  --ac-bg-disabled: #121615;
+  --ac-bg-scrim: rgba(0, 0, 0, 0.66);
+
+  --ac-text-primary: #e9eeeb;
+  --ac-text-secondary: #a3ada8;
+  --ac-text-muted: #7e8a84;
+  --ac-text-on-accent: #ffffff;
+  --ac-text-on-rail: #e2e8e5;
+  --ac-text-rail-muted: #8b968f;
+  --ac-text-inverse: #0b0e0d;
+  --ac-text-link: #e9eeeb;
+
+  --ac-border-subtle: #232927;
+  --ac-border-default: #323936;
+  --ac-border-control: #55605b;
+  --ac-border-strong: #7a857f;
+  --ac-border-rail: #1e2422;
+
+  --ac-accent: #5b78ff;
+  --ac-accent-hover: #7089ff;
+  --ac-accent-pressed: #4a66e6;
+  --ac-accent-text: #9eb1ff;
+  --ac-accent-tint: #141a33;
+  --ac-accent-tint-strong: #1e294f;
+  --ac-accent-on-tint: #c3cfff;
+
+  --ac-status-success-fg: #6fd3a2;
+  --ac-status-success-bg: #0f2a20;
+  --ac-status-success-border: #1d4a36;
+  --ac-status-warning-fg: #e6b25a;
+  --ac-status-warning-bg: #291f0c;
+  --ac-status-warning-border: #48381a;
+  --ac-status-danger-fg: #f0939f;
+  --ac-status-danger-bg: #2a1116;
+  --ac-status-danger-border: #51232b;
+  --ac-status-danger-solid: #b33146;
+  --ac-status-info-fg: #8fc0ea;
+  --ac-status-info-bg: #0f1e2c;
+  --ac-status-info-border: #223f55;
+  --ac-status-neutral-fg: #b3bcb7;
+  --ac-status-neutral-bg: #1c2220;
+  --ac-status-neutral-border: #2e3532;
+
+  --ac-chart-1: #7e94ff;
+  --ac-chart-2: #7fa3b8;
+  --ac-chart-3: #6fbf95;
+  --ac-chart-4: #d3ae62;
+  --ac-chart-5: #b99ab4;
+  --ac-chart-6: #74bdb4;
+  --ac-chart-7: #c09a72;
+  --ac-chart-8: #a6ada9;
+  --ac-chart-grid: #232927;
+  --ac-chart-axis: #7e8a84;
+
+  --ac-focus-ring: #e9eeeb;
+  --ac-focus-rail: #e9eeeb;
+}
+
+/* ------------------------------------------------------------------ */
+/* Primitives                                                          */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  body {
+    background-color: var(--ac-bg-canvas);
+    letter-spacing: -0.006em;
+  }
+
+  ::selection {
+    background: var(--ac-accent-tint-strong);
+    color: var(--ac-text-primary);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Sentence-case label. Replaces the uppercase 11px eyebrow. */
+  .ac-eyebrow {
+    font-family: var(--ac-font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--ac-text-muted);
+  }
+
+  .ac-display {
+    font-family: var(--ac-font-sans);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+
+  .ac-text-display-lg {
+    font-family: var(--ac-font-sans);
+    font-size: var(--ac-font-size-display-lg);
+    line-height: var(--ac-line-display-lg);
+    font-weight: 600;
+    letter-spacing: var(--ac-tracking-display-lg);
+  }
+
+  .ac-text-display-sm {
+    font-family: var(--ac-font-sans);
+    font-size: var(--ac-font-size-display-sm);
+    line-height: var(--ac-line-display-sm);
+    font-weight: 600;
+    letter-spacing: var(--ac-tracking-display-sm);
+  }
+
+  .ac-text-section {
+    font-family: var(--ac-font-sans);
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 767px) {
+    .ac-text-display-lg {
+      font-size: 36px;
+      line-height: 38px;
+    }
+
+    .ac-text-section {
+      font-size: 25px;
+      line-height: 31px;
+    }
+  }
+
+  /* A panel is a hairline and a little air, not a bordered card with a header bar. */
+  .ac-panel {
+    border: 1px solid var(--ac-border-default);
+    border-radius: var(--ac-radius-md);
+    background: var(--ac-bg-surface);
+  }
+
+  .ac-divide > * + * {
+    border-top: 1px solid var(--ac-border-subtle);
+  }
+
+  /* Mono index used on nav rows, section headers and the case spine. */
+  .ac-index {
+    font-family: var(--ac-font-mono);
+    font-size: 11.5px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--ac-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ac-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border: 1px solid var(--ac-border-default);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--ac-bg-surface);
+    color: var(--ac-text-muted);
+    font-family: var(--ac-font-mono);
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  /* A quiet single-line empty state. */
+  .ac-empty-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    padding: 12px 20px;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--ac-text-muted);
+  }
+
+  /* Case spine: the drawn segment reaches the current stage and stops. */
+  .ac-spine-fill {
+    transform-origin: left center;
+    transition: width var(--ac-duration-panel) var(--ac-ease-standard);
+  }
+
+  .ac-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--ac-bg-sunken) 0%,
+      var(--ac-bg-hover) 45%,
+      var(--ac-bg-sunken) 90%
+    );
+    background-size: 220% 100%;
+    border-radius: var(--ac-radius-xs);
+    animation: ac-skeleton-sweep 1400ms var(--ac-ease-in-out) infinite;
+  }
+
+  @keyframes ac-skeleton-sweep {
+    0% {
+      background-position: 120% 0;
+    }
+    100% {
+      background-position: -20% 0;
+    }
+  }
+
+  .ac-ledger-rule {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--ac-border-subtle) 0,
+      var(--ac-border-subtle) 1px,
+      transparent 1px,
+      transparent 10px
+    );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Motion                                                              */
+  /* ------------------------------------------------------------------ */
+
+  /* Route change: content fades and rises a few pixels. One entrance, no bounce. */
+  .page-enter-active {
+    transition:
+      opacity var(--ac-duration-base) var(--ac-ease-standard),
+      transform var(--ac-duration-base) var(--ac-ease-standard);
+  }
+
+  .page-leave-active {
+    transition:
+      opacity var(--ac-duration-fast) var(--ac-ease-exit),
+      transform var(--ac-duration-fast) var(--ac-ease-exit);
+  }
+
+  .page-enter-from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .page-leave-to {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+
+  /* Lists arrive as a sequence, not as one block. Children opt in with .ac-rise. */
+  .ac-stagger > .ac-rise {
+    opacity: 0;
+    animation: ac-rise-in var(--ac-duration-panel) var(--ac-ease-standard) forwards;
+  }
+
+  .ac-stagger > .ac-rise:nth-child(1) { animation-delay: 0ms; }
+  .ac-stagger > .ac-rise:nth-child(2) { animation-delay: 40ms; }
+  .ac-stagger > .ac-rise:nth-child(3) { animation-delay: 80ms; }
+  .ac-stagger > .ac-rise:nth-child(4) { animation-delay: 120ms; }
+  .ac-stagger > .ac-rise:nth-child(5) { animation-delay: 160ms; }
+  .ac-stagger > .ac-rise:nth-child(6) { animation-delay: 200ms; }
+  .ac-stagger > .ac-rise:nth-child(7) { animation-delay: 240ms; }
+  .ac-stagger > .ac-rise:nth-child(8) { animation-delay: 280ms; }
+  .ac-stagger > .ac-rise:nth-child(n + 9) { animation-delay: 320ms; }
+
+  @keyframes ac-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The tick: the one signature mark. Slides in when a row becomes current. */
+  .ac-tick {
+    position: absolute;
+    left: -1px;
+    top: 50%;
+    width: 2px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 2px;
+    background: var(--ac-accent);
+    transform-origin: center;
+    animation: ac-tick-in var(--ac-duration-base) var(--ac-ease-standard);
+  }
+
+  @keyframes ac-tick-in {
+    from {
+      transform: scaleY(0.2);
+      opacity: 0;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  /* Draw-on rule used by the case spine and the login record. */
+  .ac-draw {
+    transform-origin: left center;
+    animation: ac-draw-in 620ms var(--ac-ease-standard) both;
+  }
+
+  @keyframes ac-draw-in {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ac-stagger > .ac-rise,
+    .ac-draw,
+    .ac-tick {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+
+    .ac-skeleton {
+      animation: none;
+    }
+
+    /* Route changes cut, they do not slide. */
+    .page-enter-active,
+    .page-leave-active {
+      transition: none !important;
+    }
+
+    .page-enter-from,
+    .page-leave-to {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .ac-spine-fill {
+      transition: none !important;
+    }
+
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
+  }
+}
+
+/* Links read as ink with a rule, not as a second accent. */.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--ac-text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--ac-border-control);
+  text-underline-offset: 3px;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The closing band stays an ink surface in both themes, lifted a step in dark. */
+.ac-cta-band {
+  background: #0e1211;
+}
+
+[data-theme='dark'] .ac-cta-band {
+  background: #161c19;
+}
+
+
+/* Theme change: a circular reveal from the toggle when the browser supports it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: ac-theme-reveal 420ms var(--ac-ease-standard);
+  }
+}
+
+@keyframes ac-theme-reveal {
+  from {
+    clip-path: circle(0% at var(--ac-theme-x, 90%) var(--ac-theme-y, 4%));
+  }
+  to {
+    clip-path: circle(150% at var(--ac-theme-x, 90%) var(--ac-theme-y, 4%));
+  }
+}

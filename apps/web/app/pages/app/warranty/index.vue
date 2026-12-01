@@ -194,13 +194,13 @@ async function submitDecision(): Promise<void> {
             empty-title="No warranty policies"
           >
             <template #cell-name="{ row }">
-              <span class="text-[13px] font-medium text-ink">{{ row.name }}</span>
-              <span class="ac-mono block text-[11px] text-muted">{{ row.code }}</span>
+              <span class="text-[13.5px] font-medium text-ink">{{ row.name }}</span>
+              <span class="ac-mono block text-[12.5px] text-muted">{{ row.code }}</span>
             </template>
             <template #cell-durationMonths="{ value }"><span class="ac-mono">{{ value }} mo</span></template>
-            <template #cell-startFrom="{ value }"><span class="text-[12px] text-ink-2">{{ statusLabel(String(value)) }}</span></template>
+            <template #cell-startFrom="{ value }"><span class="text-[12.5px] text-ink-2">{{ statusLabel(String(value)) }}</span></template>
             <template #cell-covers="{ row }">
-              <span class="text-[12px] text-ink-2">{{ row.coversParts ? 'Parts' : '' }}{{ row.coversParts && row.coversLabor ? ' + ' : '' }}{{ row.coversLabor ? 'Labour' : '' }}</span>
+              <span class="text-[12.5px] text-ink-2">{{ row.coversParts ? 'Parts' : '' }}{{ row.coversParts && row.coversLabor ? ' + ' : '' }}{{ row.coversLabor ? 'Labour' : '' }}</span>
             </template>
             <template #cell-maxClaims="{ value }"><span class="ac-mono">{{ value ?? '—' }}</span></template>
             <template #cell-isActive="{ value }"><UiStatusPill :tone="value ? 'success' : 'neutral'">{{ value ? 'Active' : 'Inactive' }}</UiStatusPill></template>
@@ -230,9 +230,9 @@ async function submitDecision(): Promise<void> {
             caption="Warranty claims"
             empty-title="No warranty claims"
           >
-            <template #cell-claimedAt="{ value }"><span class="text-[12px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
-            <template #cell-caseId="{ value }"><NuxtLink :to="`/app/cases/${value}`" class="ac-mono text-[11px] text-link hover:underline">{{ String(value).slice(0, 8) }}…</NuxtLink></template>
-            <template #cell-productId="{ value }"><span class="ac-mono text-[11px] text-ink-2">{{ String(value).slice(0, 8) }}…</span></template>
+            <template #cell-claimedAt="{ value }"><span class="text-[12.5px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
+            <template #cell-caseId="{ value }"><NuxtLink :to="`/app/cases/${value}`" class="ac-mono text-[12.5px] text-link hover:underline">{{ String(value).slice(0, 8) }}…</NuxtLink></template>
+            <template #cell-productId="{ value }"><span class="ac-mono text-[12.5px] text-ink-2">{{ String(value).slice(0, 8) }}…</span></template>
             <template #cell-status="{ value }"><UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill></template>
             <template #cell-amountApproved="{ value }"><span class="ac-mono">{{ value ? formatMoney(String(value)) : '—' }}</span></template>
             <template #cell-actions="{ row }">
@@ -246,7 +246,7 @@ async function submitDecision(): Promise<void> {
     </div>
 
     <UiDialog v-model:open="policyOpen" title="New warranty policy" description="Eligibility is evaluated from the policy, dates and exclusions; this form only stores the rules.">
-      <div v-if="policyError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ policyError }}</div>
+      <div v-if="policyError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ policyError }}</div>
       <div class="space-y-3">
         <div class="grid gap-3 sm:grid-cols-2">
           <UiField label="Name" required><UiInput v-model="policyForm.name" /></UiField>
@@ -258,13 +258,13 @@ async function submitDecision(): Promise<void> {
         </div>
         <UiField label="Terms" optional><UiTextarea v-model="policyForm.terms" :rows="2" /></UiField>
         <UiField label="Exclusions" optional hint="Comma-separated"><UiInput v-model="policyForm.exclusions" /></UiField>
-        <div class="flex flex-wrap items-center gap-4 text-[13px] text-ink-2">
+        <div class="flex flex-wrap items-center gap-4 text-[13.5px] text-ink-2">
           <label class="flex items-center gap-2"><input v-model="policyForm.coversParts" type="checkbox" class="size-4 accent-[var(--ac-accent)]" /> Covers parts</label>
           <label class="flex items-center gap-2"><input v-model="policyForm.coversLabor" type="checkbox" class="size-4 accent-[var(--ac-accent)]" /> Covers labour</label>
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <UiField label="Max claims" optional><UiInput v-model="policyForm.maxClaims" inputmode="numeric" /></UiField>
-          <label class="flex items-center gap-2 pt-6 text-[13px] text-ink-2"><input v-model="policyForm.isActive" type="checkbox" class="size-4 accent-[var(--ac-accent)]" /> Active</label>
+          <label class="flex items-center gap-2 pt-6 text-[13.5px] text-ink-2"><input v-model="policyForm.isActive" type="checkbox" class="size-4 accent-[var(--ac-accent)]" /> Active</label>
         </div>
       </div>
       <template #footer>
@@ -274,16 +274,16 @@ async function submitDecision(): Promise<void> {
     </UiDialog>
 
     <UiDialog v-model:open="claimOpen" :title="claimTarget ? `Claim ${claimTarget.id.slice(0, 8)}…` : 'Warranty claim'" description="A claim can be decided once; the decision and rule trace are immutable.">
-      <div v-if="claimError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ claimError }}</div>
+      <div v-if="claimError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ claimError }}</div>
       <div v-if="claimLoading" class="py-4"><UiSkeleton height="80px" /></div>
       <div v-else-if="claimTarget" class="space-y-3">
-        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px]">
           <div><dt class="text-muted">Status</dt><dd><UiStatusPill :tone="statusTone(claimTarget.status)">{{ statusLabel(claimTarget.status) }}</UiStatusPill></dd></div>
           <div><dt class="text-muted">Approved amount</dt><dd class="ac-mono">{{ claimTarget.amountApproved ? formatMoney(claimTarget.amountApproved, claimTarget.currency) : '—' }}</dd></div>
         </dl>
-        <div v-if="claimTarget.decisions?.length" class="rounded-[var(--ac-radius-sm)] border border-line bg-sunken p-3 text-[12px]">
+        <div v-if="claimTarget.decisions?.length" class="rounded-[var(--ac-radius-sm)] border border-line bg-sunken p-3 text-[12.5px]">
           <p class="font-medium text-ink">Recorded decision</p>
-          <pre class="ac-mono mt-1 max-h-40 overflow-auto text-[11px] text-ink-2">{{ JSON.stringify(claimTarget.decisions, null, 2) }}</pre>
+          <pre class="ac-mono mt-1 max-h-40 overflow-auto text-[12.5px] text-ink-2">{{ JSON.stringify(claimTarget.decisions, null, 2) }}</pre>
         </div>
         <div v-if="claimTarget.status === 'PENDING' && auth.hasPermission('warranty:decide')" class="space-y-3 border-t border-line pt-3">
           <UiField label="Outcome" required>

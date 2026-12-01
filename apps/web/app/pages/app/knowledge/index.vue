@@ -184,21 +184,21 @@ async function archive(article: KnowledgeArticleRow): Promise<void> {
       >
         <template #cell-title="{ row }">
           <button type="button" class="block w-full text-left" @click="openViewer(row)">
-            <span class="block truncate font-medium text-ink hover:text-accent-text">{{ row.title }}</span>
-            <span class="block truncate text-[11px] text-muted">{{ row.summary }}</span>
+            <span class="block truncate font-medium text-ink hover:text-ink">{{ row.title }}</span>
+            <span class="block truncate text-[12.5px] text-muted">{{ row.summary }}</span>
           </button>
         </template>
-        <template #cell-categoryId="{ value }"><span class="text-[12px] text-ink-2">{{ value ? categoryMap.get(String(value))?.name ?? '—' : 'Uncategorised' }}</span></template>
+        <template #cell-categoryId="{ value }"><span class="text-[12.5px] text-ink-2">{{ value ? categoryMap.get(String(value))?.name ?? 'â€”' : 'Uncategorised' }}</span></template>
         <template #cell-visibility="{ value }"><UiStatusPill :tone="value === 'PUBLIC' ? 'info' : 'neutral'">{{ statusLabel(String(value)) }}</UiStatusPill></template>
         <template #cell-status="{ value }"><UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill></template>
         <template #cell-version="{ value }"><span class="ac-mono">{{ value }}</span></template>
-        <template #cell-updatedAt="{ value }"><span class="text-[11px] text-muted">{{ relativeTime(String(value)) }}</span></template>
+        <template #cell-updatedAt="{ value }"><span class="text-[12.5px] text-muted">{{ relativeTime(String(value)) }}</span></template>
       </UiTable>
       <UiPagination v-model:page="page" v-model:page-size="pageSize" :total="articles.meta.value.total" />
     </template>
 
     <UiDialog v-model:open="editorOpen" :title="editingId ? 'Edit article' : 'New article'" description="Drafts stay internal until published.">
-      <div v-if="editorError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ editorError }}</div>
+      <div v-if="editorError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ editorError }}</div>
       <div class="space-y-3">
         <UiField label="Title" required><UiInput v-model="form.title" /></UiField>
         <div class="grid gap-3 sm:grid-cols-2">
@@ -221,10 +221,10 @@ async function archive(article: KnowledgeArticleRow): Promise<void> {
         <div class="flex flex-wrap items-center gap-2">
           <UiStatusPill :tone="statusTone(viewer.status)">{{ statusLabel(viewer.status) }}</UiStatusPill>
           <UiStatusPill :tone="viewer.visibility === 'PUBLIC' ? 'info' : 'neutral'">{{ statusLabel(viewer.visibility) }}</UiStatusPill>
-          <span class="ac-mono text-[11px] text-muted">v{{ viewer.version }}</span>
+          <span class="ac-mono text-[12.5px] text-muted">v{{ viewer.version }}</span>
         </div>
-        <p class="text-[12px] text-muted">{{ viewer.summary }}</p>
-        <pre class="whitespace-pre-wrap border-t border-line pt-3 font-sans text-[13px] leading-6 text-ink-2">{{ viewer.bodyMarkdown }}</pre>
+        <p class="text-[12.5px] text-muted">{{ viewer.summary }}</p>
+        <pre class="whitespace-pre-wrap border-t border-line pt-3 font-sans text-[13.5px] leading-6 text-ink-2">{{ viewer.bodyMarkdown }}</pre>
       </div>
       <template #footer>
         <UiButton v-if="viewer && auth.hasPermission('knowledge:write')" variant="secondary" @click="openEdit(viewer)">Edit</UiButton>

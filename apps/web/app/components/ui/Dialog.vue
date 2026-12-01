@@ -105,7 +105,7 @@ function onKeydown(event: KeyboardEvent): void {
             <header class="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
               <div class="space-y-1">
                 <h2 :id="titleId" class="text-[16px] font-semibold leading-6 text-ink">{{ title }}</h2>
-                <p v-if="description" :id="descriptionId" class="text-[13px] leading-5 text-muted">
+                <p v-if="description" :id="descriptionId" class="text-[13.5px] leading-5 text-muted">
                   {{ description }}
                 </p>
               </div>

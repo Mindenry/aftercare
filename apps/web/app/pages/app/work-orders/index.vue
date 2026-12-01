@@ -91,7 +91,7 @@ function techName(id: string | null | undefined): string {
 }
 
 function technicIdShort(id: string): string {
-  return `${id.slice(0, 8)}…`
+  return `${id.slice(0, 8)}â€¦`
 }
 </script>
 
@@ -103,7 +103,7 @@ function technicIdShort(id: string): string {
       description="The dispatch board. Filter by state, then open a job to work its checklist."
     >
       <template #meta>
-        <span class="ac-mono text-[11px] text-muted">{{ orders.meta.value.total }} work orders</span>
+        <span class="ac-mono text-[12.5px] text-muted">{{ orders.meta.value.total }} work orders</span>
       </template>
       <template #actions>
         <UiButton to="/app/dispatch" variant="secondary" size="sm">Dispatch calendar</UiButton>
@@ -133,18 +133,18 @@ function technicIdShort(id: string): string {
         empty-title="No work orders match these filters"
       >
         <template #cell-woNumber="{ row }">
-          <NuxtLink :to="`/app/work-orders/${row.id}`" class="ac-mono text-[12px] text-link hover:underline">
+          <NuxtLink :to="`/app/work-orders/${row.id}`" class="ac-mono text-[12.5px] text-link hover:underline">
             {{ row.woNumber }}
           </NuxtLink>
         </template>
         <template #cell-title="{ row }">
           <NuxtLink :to="`/app/work-orders/${row.id}`" class="block">
-            <p class="font-medium text-ink hover:text-accent-text">{{ row.title }}</p>
-            <p class="text-[11px] text-muted">{{ statusLabel(row.type) }}<template v-if="row.case"> · {{ row.case.caseNumber }}</template></p>
+            <p class="font-medium text-ink hover:text-ink">{{ row.title }}</p>
+            <p class="text-[12.5px] text-muted">{{ statusLabel(row.type) }}<template v-if="row.case"> Â· {{ row.case.caseNumber }}</template></p>
           </NuxtLink>
         </template>
         <template #cell-technicianId="{ value }">
-          <span class="text-[12px] text-ink-2">{{ techName(value as string | null) }}</span>
+          <span class="text-[12.5px] text-ink-2">{{ techName(value as string | null) }}</span>
         </template>
         <template #cell-priority="{ value }">
           <DomainPriorityMark :value="String(value)" />
@@ -153,7 +153,7 @@ function technicIdShort(id: string): string {
           <UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill>
         </template>
         <template #cell-scheduledStart="{ value }">
-          <span class="text-[12px] text-muted">{{ value ? formatDateTime(String(value)) : 'Not scheduled' }}</span>
+          <span class="text-[12.5px] text-muted">{{ value ? formatDateTime(String(value)) : 'Not scheduled' }}</span>
         </template>
       </UiTable>
 

@@ -135,14 +135,14 @@ function pretty(value: unknown): string {
         caption="Audit log"
         empty-title="No audit entries match these filters"
       >
-        <template #cell-createdAt="{ value }"><span class="text-[11px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
+        <template #cell-createdAt="{ value }"><span class="text-[12.5px] text-muted">{{ formatDateTime(String(value), timezone) }}</span></template>
         <template #cell-actorUserId="{ value }">
-          <span class="text-[12px] text-ink">{{ value ? (userMap.get(String(value)) ? fullName(userMap.get(String(value))) : String(value).slice(0, 8) + '…') : 'System' }}</span>
+          <span class="text-[12.5px] text-ink">{{ value ? (userMap.get(String(value)) ? fullName(userMap.get(String(value))) : String(value).slice(0, 8) + '…') : 'System' }}</span>
         </template>
-        <template #cell-action="{ value }"><span class="ac-mono text-[11px] text-ink-2">{{ value }}</span></template>
-        <template #cell-entityType="{ value }"><span class="text-[12px] text-ink-2">{{ value ?? '—' }}</span></template>
-        <template #cell-entityId="{ value }"><span class="ac-mono text-[11px] text-muted">{{ value ? String(value).slice(0, 8) + '…' : '—' }}</span></template>
-        <template #cell-requestId="{ value }"><span class="ac-mono text-[10px] text-muted">{{ value ? String(value).slice(0, 10) + '…' : '—' }}</span></template>
+        <template #cell-action="{ value }"><span class="ac-mono text-[12.5px] text-ink-2">{{ value }}</span></template>
+        <template #cell-entityType="{ value }"><span class="text-[12.5px] text-ink-2">{{ value ?? '—' }}</span></template>
+        <template #cell-entityId="{ value }"><span class="ac-mono text-[12.5px] text-muted">{{ value ? String(value).slice(0, 8) + '…' : '—' }}</span></template>
+        <template #cell-requestId="{ value }"><span class="ac-mono text-[12.5px] text-muted">{{ value ? String(value).slice(0, 10) + '…' : '—' }}</span></template>
         <template #cell-actions="{ row }">
           <UiButton variant="quiet" size="sm" :aria-label="`View audit entry ${row.id}`" @click="openDetail(row)">
             <Eye class="size-3.5" aria-hidden="true" />
@@ -156,7 +156,7 @@ function pretty(value: unknown): string {
       <div v-if="detailLoading"><UiSkeleton height="200px" /></div>
       <UiErrorState v-else-if="detailError" title="Could not load the entry" message="The audit entry could not be opened. Try again." />
       <div v-else-if="detail" class="space-y-3">
-        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px]">
           <div><dt class="text-muted">When</dt><dd>{{ formatDateTime(detail.createdAt, timezone) }}</dd></div>
           <div><dt class="text-muted">Actor</dt><dd>{{ detail.actorUserId ? (userMap.get(detail.actorUserId) ? fullName(userMap.get(detail.actorUserId)) : detail.actorUserId) : 'System' }}</dd></div>
           <div><dt class="text-muted">Action</dt><dd class="ac-mono">{{ detail.action }}</dd></div>
@@ -165,12 +165,12 @@ function pretty(value: unknown): string {
           <div><dt class="text-muted">IP</dt><dd class="ac-mono">{{ detail.ip ?? '—' }}</dd></div>
         </dl>
         <div class="border-t border-line pt-3">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Before</p>
-          <pre class="ac-mono mt-1 max-h-48 overflow-auto rounded bg-sunken p-2 text-[11px] text-ink-2">{{ pretty(detail.before) }}</pre>
+          <p class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-muted">Before</p>
+          <pre class="ac-mono mt-1 max-h-48 overflow-auto rounded bg-sunken p-2 text-[12.5px] text-ink-2">{{ pretty(detail.before) }}</pre>
         </div>
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">After</p>
-          <pre class="ac-mono mt-1 max-h-64 overflow-auto rounded bg-sunken p-2 text-[11px] text-ink-2">{{ pretty(detail.after) }}</pre>
+          <p class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-muted">After</p>
+          <pre class="ac-mono mt-1 max-h-64 overflow-auto rounded bg-sunken p-2 text-[12.5px] text-ink-2">{{ pretty(detail.after) }}</pre>
         </div>
       </div>
     </UiDrawer>

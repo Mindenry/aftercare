@@ -137,8 +137,8 @@ const canInvite = computed(() => auth.hasPermission('user:invite') && auth.hasPe
       description="People in this organisation, the roles attached to them, and pending invitations."
     >
       <template #meta>
-        <span class="ac-mono text-[11px] text-muted">{{ users.meta.value.total }} users</span>
-        <span class="ac-mono text-[11px] text-muted">· {{ invitations.meta.value.total }} pending invitations</span>
+        <span class="ac-mono text-[12.5px] text-muted">{{ users.meta.value.total }} users</span>
+        <span class="ac-mono text-[12.5px] text-muted">· {{ invitations.meta.value.total }} pending invitations</span>
       </template>
       <template #actions>
         <UiButton v-if="canInvite" @click="openInvite">
@@ -171,19 +171,19 @@ const canInvite = computed(() => auth.hasPermission('user:invite') && auth.hasPe
       >
         <template #cell-name="{ row }">
           <p class="font-medium text-ink">{{ fullName(row) }}</p>
-          <p class="text-[11px] text-muted">{{ row.email }}</p>
+          <p class="text-[12.5px] text-muted">{{ row.email }}</p>
         </template>
         <template #cell-roles="{ row }">
           <div class="flex flex-wrap gap-1">
             <UiBadge v-for="role in row.roles ?? []" :key="role.id" tone="neutral">{{ role.name ?? role.key }}</UiBadge>
-            <span v-if="!row.roles?.length" class="text-[11px] text-muted">No role</span>
+            <span v-if="!row.roles?.length" class="text-[12.5px] text-muted">No role</span>
           </div>
         </template>
         <template #cell-status="{ value }">
           <UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill>
         </template>
         <template #cell-lastLoginAt="{ value }">
-          <span class="text-[12px] text-muted">{{ value ? relativeTime(String(value)) : 'Never' }}</span>
+          <span class="text-[12.5px] text-muted">{{ value ? relativeTime(String(value)) : 'Never' }}</span>
         </template>
       </UiTable>
 
@@ -201,8 +201,8 @@ const canInvite = computed(() => auth.hasPermission('user:invite') && auth.hasPe
       <ul v-else-if="invitations.rows.value.length" class="divide-y divide-line">
         <li v-for="invitation in invitations.rows.value" :key="invitation.id" class="flex flex-wrap items-center justify-between gap-2 py-3">
           <div>
-            <p class="text-[13px] text-ink">{{ invitation.email }}</p>
-            <p class="text-[11px] text-muted">
+            <p class="text-[13.5px] text-ink">{{ invitation.email }}</p>
+            <p class="text-[12.5px] text-muted">
               {{ invitation.role?.name ?? 'Role pending' }} · expires {{ formatDate(invitation.expiresAt) }}
             </p>
           </div>
@@ -216,7 +216,7 @@ const canInvite = computed(() => auth.hasPermission('user:invite') && auth.hasPe
     </UiCard>
 
     <UiDialog v-model:open="inviteOpen" title="Invite a user" description="An invitation email is created with a secure, expiring link.">
-      <div v-if="inviteError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ inviteError }}</div>
+      <div v-if="inviteError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ inviteError }}</div>
       <div class="space-y-4">
         <UiField label="Email" required>
           <UiInput v-model="inviteEmail" type="email" placeholder="teammate@company.com" autocomplete="off" />

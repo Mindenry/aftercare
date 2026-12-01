@@ -54,17 +54,17 @@ function changeSize(event: Event): void {
 
 <template>
   <nav class="flex flex-wrap items-center justify-between gap-3 py-3" aria-label="Pagination">
-    <p class="text-[12px] text-muted">
+    <p class="text-[12.5px] text-muted">
       <span class="ac-mono text-ink-2">{{ from }}–{{ to }}</span>
       of <span class="ac-mono text-ink-2">{{ total }}</span>
     </p>
 
     <div class="flex items-center gap-1">
-      <label class="mr-2 flex items-center gap-1.5 text-[12px] text-muted">
+      <label class="mr-2 flex items-center gap-1.5 text-[12.5px] text-muted">
         <span>{{ label }}</span>
         <select
           :value="pageSize"
-          class="h-7 rounded-[var(--ac-radius-xs)] border border-line-control bg-surface px-1.5 text-[12px] text-ink"
+          class="h-7 rounded-[var(--ac-radius-xs)] border border-line-control bg-surface px-1.5 text-[12.5px] text-ink"
           aria-label="Rows per page"
           @change="changeSize"
         >
@@ -83,11 +83,11 @@ function changeSize(event: Event): void {
       </button>
 
       <template v-for="(item, index) in pages" :key="`${item}-${index}`">
-        <span v-if="item === 'gap'" class="px-1 text-[12px] text-muted" aria-hidden="true">…</span>
+        <span v-if="item === 'gap'" class="px-1 text-[12.5px] text-muted" aria-hidden="true">…</span>
         <button
           v-else
           type="button"
-          class="grid h-7 min-w-7 place-items-center rounded-[var(--ac-radius-xs)] border px-1.5 text-[12px] transition-colors"
+          class="grid h-7 min-w-7 place-items-center rounded-[var(--ac-radius-xs)] border px-1.5 text-[12.5px] transition-colors"
           :class="
             item === page
               ? 'border-ink bg-ink text-inverse'

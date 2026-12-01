@@ -8,7 +8,6 @@ import {
   FolderOpen,
   Inbox,
   LayoutDashboard,
-  LifeBuoy,
   MapPin,
   ScrollText,
   Settings,
@@ -32,6 +31,10 @@ export interface NavGroup {
   items: NavItem[]
 }
 
+/**
+ * The rail is a contents page, so it stays short: four groups, ten entries.
+ * Knowledge, reports and audit sit together in Records; settings and help live in the user menu.
+ */
 export const consoleNav: NavGroup[] = [
   {
     items: [
@@ -55,22 +58,19 @@ export const consoleNav: NavGroup[] = [
     ],
   },
   {
-    label: 'Knowledge',
-    items: [{ label: 'Articles', to: '/app/knowledge', icon: BookOpen }],
-  },
-  {
-    label: 'Business',
+    label: 'Records',
     items: [
       { label: 'Reports', to: '/app/reports', icon: ChartColumn },
       { label: 'Audit', to: '/app/audit', icon: ScrollText },
+      { label: 'Articles', to: '/app/knowledge', icon: BookOpen },
     ],
   },
-  {
-    items: [
-      { label: 'Settings', to: '/app/settings', icon: Settings },
-      { label: 'Help', to: '/app/help', icon: LifeBuoy },
-    ],
-  },
+]
+
+/** Reached from the user menu rather than the rail. */
+export const consoleAccountNav: NavItem[] = [
+  { label: 'Settings', to: '/app/settings', icon: Settings },
+  { label: 'Help', to: '/app/help', icon: Building },
 ]
 
 export const portalNav: NavGroup[] = [

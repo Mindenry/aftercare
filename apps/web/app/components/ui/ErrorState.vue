@@ -35,9 +35,9 @@ const friendlyCopy = computed(
     <div class="flex items-start gap-2.5">
       <OctagonX class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div class="space-y-1">
-        <p class="text-[13px] font-semibold leading-5">{{ title }}</p>
-        <p class="text-[12px] leading-5 opacity-90">{{ friendlyCopy }}</p>
-        <p v-if="requestId" class="ac-mono text-[11px] leading-5 opacity-80">
+        <p class="text-[13.5px] font-semibold leading-5">{{ title }}</p>
+        <p class="text-[12.5px] leading-5 opacity-90">{{ friendlyCopy }}</p>
+        <p v-if="requestId" class="ac-mono text-[12.5px] leading-5 opacity-80">
           Reference: {{ requestId }}
         </p>
       </div>

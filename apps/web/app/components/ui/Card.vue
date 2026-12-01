@@ -12,7 +12,7 @@ withDefaults(
 const paddingClass: Record<string, string> = {
   none: '',
   sm: 'p-3',
-  md: 'p-4',
+  md: 'p-4 sm:p-5',
   lg: 'p-6',
 }
 </script>
@@ -24,12 +24,12 @@ const paddingClass: Record<string, string> = {
   >
     <header
       v-if="title || description || $slots.header || $slots.actions"
-      class="flex items-start justify-between gap-4 border-b border-line px-4 py-3"
+      class="flex items-start justify-between gap-4 border-b border-line px-4 py-3 sm:px-5"
     >
       <div class="min-w-0">
         <slot name="header">
-          <h2 class="text-[14px] font-semibold leading-5 text-ink">{{ title }}</h2>
-          <p v-if="description" class="mt-0.5 text-[12px] leading-4 text-muted">{{ description }}</p>
+          <h2 class="text-[13.5px] font-semibold leading-5 tracking-[-0.01em] text-ink">{{ title }}</h2>
+          <p v-if="description" class="mt-0.5 text-[12.5px] leading-4 text-muted">{{ description }}</p>
         </slot>
       </div>
       <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">
@@ -41,7 +41,7 @@ const paddingClass: Record<string, string> = {
       <slot />
     </div>
 
-    <footer v-if="$slots.footer" class="border-t border-line px-4 py-3">
+    <footer v-if="$slots.footer" class="border-t border-line px-4 py-3 sm:px-5">
       <slot name="footer" />
     </footer>
   </section>

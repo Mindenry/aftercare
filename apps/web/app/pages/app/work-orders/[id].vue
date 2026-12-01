@@ -215,7 +215,7 @@ function openMap(): void {
         <template #meta>
           <UiStatusPill :tone="statusTone(order.status)">{{ statusLabel(order.status) }}</UiStatusPill>
           <UiStatusPill :tone="priorityTone(order.priority)">{{ statusLabel(order.priority) }}</UiStatusPill>
-          <span class="text-[11px] text-muted">{{ statusLabel(order.type) }}</span>
+          <span class="text-[12.5px] text-muted">{{ statusLabel(order.type) }}</span>
         </template>
         <template #actions>
           <UiButton
@@ -230,7 +230,7 @@ function openMap(): void {
         </template>
       </UiPageHeader>
 
-      <dl class="mb-5 grid gap-x-6 gap-y-2 border-y border-line py-3 text-[12px] sm:grid-cols-2 lg:grid-cols-4">
+      <dl class="mb-5 grid gap-x-6 gap-y-2 border-y border-line py-3 text-[12.5px] sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <dt class="text-muted">Schedule</dt>
           <dd class="text-ink">{{ order.scheduledStart ? `${formatDateTime(order.scheduledStart, timezone)} – ${formatTime(order.scheduledEnd, timezone)}` : 'Not scheduled' }}</dd>
@@ -244,13 +244,13 @@ function openMap(): void {
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex items-start gap-2">
             <MapPin class="mt-0.5 size-4 text-muted" aria-hidden="true" />
-            <p class="text-[13px] leading-5 text-ink">{{ order.serviceAddress || 'No service address recorded' }}<span v-if="order.serviceCity">, {{ order.serviceCity }}</span></p>
+            <p class="text-[13.5px] leading-5 text-ink">{{ order.serviceAddress || 'No service address recorded' }}<span v-if="order.serviceCity">, {{ order.serviceCity }}</span></p>
           </div>
           <div class="flex gap-2">
             <UiButton variant="secondary" size="sm" :disabled="!order.serviceAddress" @click="openMap">Navigate</UiButton>
           </div>
         </div>
-        <p v-if="order.description" class="mt-3 whitespace-pre-line border-t border-line pt-3 text-[13px] leading-6 text-ink-2">{{ order.description }}</p>
+        <p v-if="order.description" class="mt-3 whitespace-pre-line border-t border-line pt-3 text-[13.5px] leading-6 text-ink-2">{{ order.description }}</p>
       </div>
 
       <UiTabs
@@ -278,9 +278,9 @@ function openMap(): void {
                   @change="toggleTask(task.id, ($event.target as HTMLInputElement).checked)"
                 />
                 <label :for="`task-${task.id}`" class="flex-1 cursor-pointer">
-                  <span class="block text-[13px] text-ink" :class="task.isDone ? 'line-through text-muted' : ''">{{ task.title }}</span>
-                  <span v-if="task.description" class="block text-[11px] text-muted">{{ task.description }}</span>
-                  <span v-if="task.doneAt" class="block text-[11px] text-muted">{{ formatDateTime(task.doneAt, timezone) }}</span>
+                  <span class="block text-[13.5px] text-ink" :class="task.isDone ? 'line-through text-muted' : ''">{{ task.title }}</span>
+                  <span v-if="task.description" class="block text-[12.5px] text-muted">{{ task.description }}</span>
+                  <span v-if="task.doneAt" class="block text-[12.5px] text-muted">{{ formatDateTime(task.doneAt, timezone) }}</span>
                 </label>
                 <Check v-if="task.isDone" class="size-4 text-success-fg" aria-hidden="true" />
               </li>
@@ -289,7 +289,7 @@ function openMap(): void {
           </UiCard>
 
           <UiCard title="Job notes" description="Internal working notes stay on the ops console.">
-            <ul class="space-y-2 text-[13px] text-ink-2">
+            <ul class="space-y-2 text-[13.5px] text-ink-2">
               <li class="flex justify-between gap-3"><span class="text-muted">Status</span><span>{{ statusLabel(order.status) }}</span></li>
               <li class="flex justify-between gap-3"><span class="text-muted">Version</span><span class="ac-mono">{{ order.version }}</span></li>
               <li class="flex justify-between gap-3"><span class="text-muted">Customer confirmed</span><span>{{ order.customerConfirmedAt ? formatDateTime(order.customerConfirmedAt, timezone) : 'Not yet' }}</span></li>
@@ -302,10 +302,10 @@ function openMap(): void {
           <UiCard title="Recorded diagnoses">
             <ol v-if="order.diagnoses?.length" class="space-y-4">
               <li v-for="item in order.diagnoses" :key="item.id" class="border-b border-line pb-3 last:border-0 last:pb-0">
-                <p class="text-[13px] font-medium text-ink">{{ item.diagnosis }}</p>
-                <p class="mt-1 text-[12px] leading-5 text-ink-2"><span class="text-muted">Symptoms:</span> {{ item.symptoms }}</p>
-                <p class="text-[12px] leading-5 text-ink-2"><span class="text-muted">Findings:</span> {{ item.findings }}</p>
-                <p v-if="item.recommendedAction" class="text-[12px] leading-5 text-ink-2"><span class="text-muted">Action:</span> {{ item.recommendedAction }}</p>
+                <p class="text-[13.5px] font-medium text-ink">{{ item.diagnosis }}</p>
+                <p class="mt-1 text-[12.5px] leading-5 text-ink-2"><span class="text-muted">Symptoms:</span> {{ item.symptoms }}</p>
+                <p class="text-[12.5px] leading-5 text-ink-2"><span class="text-muted">Findings:</span> {{ item.findings }}</p>
+                <p v-if="item.recommendedAction" class="text-[12.5px] leading-5 text-ink-2"><span class="text-muted">Action:</span> {{ item.recommendedAction }}</p>
               </li>
             </ol>
             <UiEmptyState v-else title="No diagnosis recorded" description="The technician records symptoms, findings and the recommended action." compact />
@@ -313,7 +313,7 @@ function openMap(): void {
 
           <UiCard v-if="canWork && auth.hasPermission('work_order:execute')" title="Add diagnosis">
             <form class="space-y-3" @submit.prevent="submitDiagnosis">
-              <div v-if="diagnosisError" class="text-[12px] text-danger-fg" role="alert">{{ diagnosisError }}</div>
+              <div v-if="diagnosisError" class="text-[12.5px] text-danger-fg" role="alert">{{ diagnosisError }}</div>
               <UiField label="Symptoms" required><UiTextarea v-model="diagnosis.symptoms" :rows="2" /></UiField>
               <UiField label="Findings" required><UiTextarea v-model="diagnosis.findings" :rows="2" /></UiField>
               <UiField label="Diagnosis" required><UiTextarea v-model="diagnosis.diagnosis" :rows="2" /></UiField>
@@ -339,14 +339,14 @@ function openMap(): void {
             >
               <template #cell-part="{ row }">
                 <span class="text-ink">{{ row.part?.name ?? row.partId.slice(0, 8) + '…' }}</span>
-                <span class="ac-mono block text-[11px] text-muted">{{ row.part?.sku }}</span>
+                <span class="ac-mono block text-[12.5px] text-muted">{{ row.part?.sku }}</span>
               </template>
               <template #cell-status="{ value }"><UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill></template>
               <template #cell-unitCost="{ value }">{{ formatMoney(value as string) }}</template>
             </UiTable>
             <UiEmptyState v-else title="No parts reserved" description="Parts are reserved from the inventory module; this phase shows what the work order holds." compact />
 
-            <p v-if="order.parts?.length" class="mt-3 border-t border-line pt-3 text-right text-[12px] text-muted">
+            <p v-if="order.parts?.length" class="mt-3 border-t border-line pt-3 text-right text-[12.5px] text-muted">
               Parts value <span class="ac-mono text-ink">{{ formatMoney(partsTotal) }}</span>
             </p>
           </UiCard>
@@ -354,7 +354,7 @@ function openMap(): void {
 
         <section v-else-if="activeTab === 'result'" class="grid gap-4 lg:grid-cols-2">
           <UiCard title="Repair result">
-            <dl v-if="repairResult" class="space-y-2 text-[13px]">
+            <dl v-if="repairResult" class="space-y-2 text-[13.5px]">
               <div><dt class="text-muted">Work performed</dt><dd class="mt-0.5 text-ink">{{ repairResult.workPerformed }}</dd></div>
               <div><dt class="text-muted">Root cause</dt><dd class="mt-0.5 text-ink">{{ repairResult.rootCause || '—' }}</dd></div>
               <div><dt class="text-muted">Resolution</dt><dd class="mt-0.5 text-ink">{{ repairResult.resolution || '—' }}</dd></div>
@@ -365,7 +365,7 @@ function openMap(): void {
           </UiCard>
 
           <UiCard title="Report">
-            <div v-if="order.report" class="space-y-2 text-[13px]">
+            <div v-if="order.report" class="space-y-2 text-[13.5px]">
               <p class="font-medium text-ink">{{ order.report.reportNumber ?? 'Service report' }}</p>
               <p class="text-ink-2">{{ order.report.summary }}</p>
               <UiStatusPill :tone="order.report.publishedAt ? 'success' : 'warning'" :dot="false">
@@ -382,8 +382,8 @@ function openMap(): void {
               <li v-for="event in order.history" :key="event.id" class="flex gap-3">
                 <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                 <div>
-                  <p class="text-[12px] text-ink">{{ event.fromStatus ? `${statusLabel(event.fromStatus)} → ` : '' }}{{ statusLabel(event.toStatus) }}</p>
-                  <p class="text-[11px] text-muted">{{ formatDateTime(event.createdAt, timezone) }}<template v-if="event.reason"> · {{ event.reason }}</template></p>
+                  <p class="text-[12.5px] text-ink">{{ event.fromStatus ? `${statusLabel(event.fromStatus)} → ` : '' }}{{ statusLabel(event.toStatus) }}</p>
+                  <p class="text-[12.5px] text-muted">{{ formatDateTime(event.createdAt, timezone) }}<template v-if="event.reason"> · {{ event.reason }}</template></p>
                 </div>
               </li>
             </ol>
@@ -394,7 +394,7 @@ function openMap(): void {
     </template>
 
     <UiDialog v-model:open="transitionOpen" :title="`Move work order to ${statusLabel(transitionTo)}`" description="AFTERCARE re-checks the transition, your role and the record version.">
-      <div v-if="transitionError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">{{ transitionError }}</div>
+      <div v-if="transitionError" class="mb-3 rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">{{ transitionError }}</div>
       <UiField label="Reason" optional><UiTextarea v-model="transitionReason" :rows="3" /></UiField>
       <template #footer>
         <UiButton variant="secondary" @click="transitionOpen = false">Cancel</UiButton>

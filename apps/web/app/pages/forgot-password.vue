@@ -53,7 +53,7 @@ async function submit(): Promise<void> {
 
     <div v-if="accepted" class="mt-4 space-y-4">
       <div
-        class="rounded-[var(--ac-radius-md)] border border-success-line bg-success-bg p-3 text-[12px] leading-5 text-success-fg"
+        class="rounded-[var(--ac-radius-md)] border border-success-line bg-success-bg p-3 text-[12.5px] leading-5 text-success-fg"
         role="status"
       >
         If that address belongs to an account, a reset link is on its way. The link expires after
@@ -63,7 +63,7 @@ async function submit(): Promise<void> {
     </div>
 
     <template v-else>
-      <p class="mt-2 text-[13px] leading-6 text-ink-2">
+      <p class="mt-2 text-[13.5px] leading-6 text-ink-2">
         Enter the email on your account. The response is the same whether or not the address is
         registered.
       </p>
@@ -71,7 +71,7 @@ async function submit(): Promise<void> {
       <form class="mt-6 space-y-4 ac-auth-form" novalidate @submit.prevent="submit">
         <div
           v-if="formError"
-          class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] leading-5 text-danger-fg"
+          class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] leading-5 text-danger-fg"
           role="alert"
         >
           {{ formError }}
@@ -99,7 +99,7 @@ async function submit(): Promise<void> {
 
         <button
           type="button"
-          class="ac-target rounded text-[12px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          class="ac-target rounded text-[12.5px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
           @click="showOrganization = !showOrganization"
         >
           I belong to more than one organisation
@@ -110,7 +110,7 @@ async function submit(): Promise<void> {
         </UiButton>
       </form>
 
-      <p class="mt-4 text-[12px] text-ink-2">
+      <p class="mt-4 text-[12.5px] text-ink-2">
         <NuxtLink to="/login" class="text-link underline-offset-4 hover:underline">Back to sign in</NuxtLink>
       </p>
     </template>
