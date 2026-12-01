@@ -325,7 +325,7 @@ function reloadAll(): void {
                   :key="to"
                   type="button"
                   role="menuitem"
-                  class="flex w-full items-center px-3 py-2 text-left text-[13.5px] text-danger-fg transition-colors hover:bg-danger-bg"
+                  class="flex w-full items-center px-3 py-2 text-left text-[14.5px] text-danger-fg transition-colors hover:bg-danger-bg"
                   @click="chooseTransition(to)"
                 >
                   {{ statusLabel(to) }}
@@ -338,7 +338,7 @@ function reloadAll(): void {
 
       <!-- The spine is the record's headline, not a footnote under the title. -->
       <div class="mb-5 rounded-[var(--ac-radius-md)] border border-line-default bg-surface px-5 pb-1 pt-5">
-        <UiCaseSpine :status="caseRow.status" />
+        <UiCaseSpine :status="caseRow.status" :history="history" />
       </div>
 
       <dl class="mb-5 grid gap-x-6 gap-y-2 border-y border-line py-3 text-[12.5px] sm:grid-cols-2 lg:grid-cols-4">
@@ -362,7 +362,7 @@ function reloadAll(): void {
       <div class="pt-4">
         <section v-if="activeTab === 'overview'" class="grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
           <UiCard title="Description">
-            <p class="whitespace-pre-line text-[13.5px] leading-6 text-ink-2">
+            <p class="whitespace-pre-line text-[14.5px] leading-6 text-ink-2">
               {{ caseRow.description || 'No description was recorded.' }}
             </p>
 
@@ -417,7 +417,7 @@ function reloadAll(): void {
                   </UiBadge>
                   <span class="text-[12.5px] text-muted">{{ formatDateTime(comment.createdAt, timezone) }}</span>
                 </div>
-                <p class="mt-1 whitespace-pre-line text-[13.5px] leading-6 text-ink-2">{{ comment.body }}</p>
+                <p class="mt-1 whitespace-pre-line text-[14.5px] leading-6 text-ink-2">{{ comment.body }}</p>
               </li>
             </ol>
             <UiEmptyState v-else title="No comments" description="Internal and customer-visible comments appear here." compact />
@@ -447,7 +447,7 @@ function reloadAll(): void {
                 class="flex flex-wrap items-center justify-between gap-2 py-3 transition-colors hover:bg-hover"
               >
                 <div>
-                  <p class="text-[13.5px] font-medium text-ink">{{ order.title }}</p>
+                  <p class="text-[14.5px] font-medium text-ink">{{ order.title }}</p>
                   <p class="ac-mono text-[12.5px] text-muted">{{ order.woNumber }} · {{ statusLabel(order.type) }}</p>
                 </div>
                 <UiStatusPill :tone="statusTone(order.status)">{{ statusLabel(order.status) }}</UiStatusPill>
@@ -464,7 +464,7 @@ function reloadAll(): void {
           <UiErrorState v-else-if="claims.error.value" title="Could not load claims" :request-id="claims.error.value.requestId" @retry="claims.load" />
           <template v-else>
             <UiCard v-for="claim in claims.rows.value" :key="claim.id" title="Warranty claim">
-              <dl class="grid gap-3 text-[13.5px] sm:grid-cols-3">
+              <dl class="grid gap-3 text-[14.5px] sm:grid-cols-3">
                 <div><dt class="text-muted">Status</dt><dd><UiStatusPill :tone="statusTone(claim.status)">{{ statusLabel(claim.status) }}</UiStatusPill></dd></div>
                 <div><dt class="text-muted">Claimed</dt><dd>{{ formatDateTime(claim.claimedAt, timezone) }}</dd></div>
                 <div><dt class="text-muted">Approved</dt><dd>{{ claim.amountApproved ? formatMoney(claim.amountApproved, claim.currency) : '—' }}</dd></div>
@@ -488,7 +488,7 @@ function reloadAll(): void {
 
         <section v-else-if="activeTab === 'sla'" class="grid gap-4 lg:grid-cols-2">
           <UiCard title="SLA instance">
-            <dl v-if="caseRow.sla" class="space-y-2 text-[13.5px]">
+            <dl v-if="caseRow.sla" class="space-y-2 text-[14.5px]">
               <div class="flex justify-between gap-4"><dt class="text-muted">Status</dt><dd><UiStatusPill :tone="statusTone(caseRow.sla.status)">{{ statusLabel(caseRow.sla.status) }}</UiStatusPill></dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted">Response due</dt><dd>{{ formatDateTime(caseRow.sla.responseDueAt, timezone) }}</dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted">Resolution due</dt><dd>{{ formatDateTime(caseRow.sla.resolutionDueAt, timezone) }}</dd></div>
@@ -499,7 +499,7 @@ function reloadAll(): void {
             <UiEmptyState v-else title="No SLA policy applied" description="Priority and category determine whether an SLA instance is created." compact />
           </UiCard>
           <UiCard title="How the clock runs" description="Business calendar and organisation timezone, not wall clock.">
-            <p class="text-[13.5px] leading-6 text-ink-2">
+            <p class="text-[14.5px] leading-6 text-ink-2">
               Resolution targets pause while the case waits on the customer or parts. AFTERCARE owns
               the calculation; this screen only displays the stored instance.
             </p>

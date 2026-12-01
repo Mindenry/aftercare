@@ -1,41 +1,51 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import {
+  CASE_STAGES,
+  caseStage,
+  isTerminalCase,
+  terminalCaseStage,
+} from '~/utils/case-progress'
 
-const props = defineProps<{ status: string }>()
-
-const stages = ['Reported', 'Triaged', 'Visit', 'Repair', 'Report'] as const
-
-const TERMINAL: Record<string, { label: string; reached: number }> = {
-  REJECTED: { label: 'Rejected', reached: 1 },
-  CANCELLED: { label: 'Cancelled', reached: 1 },
+interface HistoryRow {
+  fromStatus?: string | null
+  toStatus: string
 }
 
-const terminal = computed(() => TERMINAL[props.status] ?? null)
+const props = withDefaults(
+  defineProps<{
+    status: string
+    history?: HistoryRow[]
+  }>(),
+  { history: () => [] },
+)
 
-const position = computed(() => {
-  switch (props.status) {
-    case 'NEW':
-    case 'REOPENED':
-      return 0
-    case 'TRIAGED':
-    case 'APPROVED':
-      return 1
-    case 'IN_PROGRESS':
-    case 'WAITING_FOR_CUSTOMER':
-    case 'WAITING_FOR_PARTS':
-    case 'ESCALATED':
-      return 2
-    case 'RESOLVED':
-      return 3
-    case 'CLOSED':
-      return 4
-    default:
-      return 0
-  }
-})
+const stages = CASE_STAGES
 
-const reached = computed(() => terminal.value?.reached ?? position.value)
+const terminal = computed(() => isTerminalCase(props.status))
+const position = computed(() => caseStage(props.status))
+
+/**
+ * A terminal case can stop after any stage, so the stage comes from the last real
+ * transition in the history. Without history, the component says nothing about a stage.
+ */
+const reached = computed(() =>
+  terminal.value
+    ? (terminalCaseStage(props.history) ?? 0)
+    : position.value,
+)
+
 const percent = computed(() => (reached.value / (stages.length - 1)) * 100)
+
+const terminalLabel = computed(() => (props.status === 'CANCELLED' ? 'Cancelled' : 'Rejected'))
+
+const terminalStage = computed(() => terminalCaseStage(props.history))
+
+const terminalNote = computed(() =>
+  terminalStage.value === null
+    ? 'This case ended before it reached a service stage.'
+    : `Ended after ${stages[terminalStage.value]}.`,
+)
 
 // Draw to the current stage once on arrival; later status changes slide the fill.
 const drawn = ref(false)
@@ -50,10 +60,8 @@ onMounted(() => {
   <div class="mb-7">
     <div v-if="terminal" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-line py-3">
       <span class="size-2 rounded-full bg-danger-fg" aria-hidden="true" />
-      <span class="text-[14px] font-medium text-ink">{{ terminal.label }}</span>
-      <span class="text-[12.5px] text-muted">
-        The case stopped at {{ stages[terminal.reached] }} and will not move further.
-      </span>
+      <span class="text-[14.5px] font-medium text-ink">{{ terminalLabel }}</span>
+      <span class="text-[12.5px] text-muted">{{ terminalNote }}</span>
     </div>
 
     <template v-else>
