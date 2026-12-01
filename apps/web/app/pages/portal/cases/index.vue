@@ -56,19 +56,19 @@ watch([status, pageSize], () => {
         empty-title="No requests yet"
       >
         <template #cell-caseNumber="{ row }">
-          <NuxtLink :to="`/portal/cases/${row.id}`" class="ac-mono text-[12px] text-link hover:underline">{{ row.caseNumber }}</NuxtLink>
+          <NuxtLink :to="`/portal/cases/${row.id}`" class="ac-mono text-[12.5px] text-link hover:underline">{{ row.caseNumber }}</NuxtLink>
         </template>
         <template #cell-subject="{ row }">
-          <NuxtLink :to="`/portal/cases/${row.id}`" class="block text-ink hover:text-accent-text">
+          <NuxtLink :to="`/portal/cases/${row.id}`" class="block text-ink hover:text-ink">
             <span class="block truncate">{{ row.subject }}</span>
-            <span class="text-[11px] text-muted">{{ statusLabel(row.category) }}</span>
+            <span class="text-[12.5px] text-muted">{{ statusLabel(row.category) }}</span>
           </NuxtLink>
         </template>
         <template #cell-status="{ value }">
           <UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill>
         </template>
         <template #cell-updatedAt="{ value }">
-          <span class="text-[12px] text-muted">{{ relativeTime(String(value)) }}</span>
+          <span class="text-[12.5px] text-muted">{{ relativeTime(String(value)) }}</span>
         </template>
         <template #empty>
           <UiEmptyState title="No requests yet" description="Open a request when something needs attention." compact>

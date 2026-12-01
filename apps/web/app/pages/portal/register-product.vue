@@ -103,7 +103,7 @@ async function submit(): Promise<void> {
 
     <UiCard>
       <form class="space-y-5" novalidate @submit.prevent="submit">
-        <div v-if="formError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">
+        <div v-if="formError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">
           {{ formError }}
         </div>
 
@@ -117,7 +117,7 @@ async function submit(): Promise<void> {
           </div>
         </UiField>
 
-        <div v-if="product" class="rounded-[var(--ac-radius-md)] border border-success-line bg-success-bg p-3 text-[12px] text-success-fg">
+        <div v-if="product" class="rounded-[var(--ac-radius-md)] border border-success-line bg-success-bg p-3 text-[12.5px] text-success-fg">
           <p class="font-semibold">{{ product.model?.name ?? product.sku }}</p>
           <p class="ac-mono mt-0.5">{{ product.serialNumber }} · {{ statusLabel(product.status) }}</p>
         </div>
@@ -136,7 +136,7 @@ async function submit(): Promise<void> {
         </UiField>
 
         <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
-          <p class="max-w-[38ch] text-[11px] leading-5 text-muted">
+          <p class="max-w-[38ch] text-[12.5px] leading-5 text-muted">
             Submitting creates a PENDING registration. Approval attaches the policy and dates.
           </p>
           <UiButton type="submit" :loading="submitting" :disabled="!product">Submit registration</UiButton>

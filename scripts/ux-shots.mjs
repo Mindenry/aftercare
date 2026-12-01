@@ -12,6 +12,7 @@ mkdirSync(out, { recursive: true })
 const ACCOUNTS = {
   owner: { email: 'owner@meridian.test', password: 'Aftercare!2026', home: '/app' },
   customer: { email: 'customer1@example.test', password: 'Aftercare!2026', home: '/portal' },
+  tech: { email: 'tech1@meridian.test', password: 'Aftercare!2026', home: '/tech' },
 }
 
 const failures = []
@@ -31,6 +32,19 @@ async function signIn(context, account) {
   await page.waitForURL(`**${account.home}`, { timeout: 20000 })
   await page.waitForTimeout(900)
   return page
+}
+
+// One real sign-in per role, reused as storage state. The API rate-limits logins,
+// and a capture run should not look like a brute-force attempt.
+const savedStates = new Map()
+async function stateFor(role) {
+  if (savedStates.has(role)) return savedStates.get(role)
+  const context = await browser.newContext()
+  await signIn(context, ACCOUNTS[role])
+  const state = await context.storageState()
+  await context.close()
+  savedStates.set(role, state)
+  return state
 }
 
 async function capture(page, name, route, errors, { full = true } = {}) {
@@ -75,6 +89,7 @@ async function scenario({ width, height, theme, label, routes, mobile = false, a
     deviceScaleFactor: mobile ? 2 : 1,
     isMobile: mobile,
     hasTouch: mobile,
+    storageState: await stateFor(account),
   })
   await context.addInitScript((value) => {
     try {
@@ -84,7 +99,7 @@ async function scenario({ width, height, theme, label, routes, mobile = false, a
     }
   }, theme)
 
-  const page = await signIn(context, ACCOUNTS[account])
+  const page = await context.newPage()
   const errors = watchErrors(page)
   await page.goto(`${base}${ACCOUNTS[account].home}`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(900)
@@ -186,8 +201,8 @@ await scenario({
 
 // Case record: needs a real case id.
 {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-  const page = await signIn(context, ACCOUNTS.owner)
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: await stateFor('owner') })
+  const page = await context.newPage()
   const errors = watchErrors(page)
   await page.goto(`${base}/app/inbox`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(500)
@@ -202,8 +217,9 @@ await scenario({
       deviceScaleFactor: 2,
       isMobile: true,
       hasTouch: true,
+      storageState: await stateFor('owner'),
     })
-    const phonePage = await signIn(phone, ACCOUNTS.owner)
+    const phonePage = await phone.newPage()
     const phoneErrors = watchErrors(phonePage)
     await capture(phonePage, 'console-case-390-light', href, phoneErrors)
     await phone.close()
@@ -219,8 +235,8 @@ await scenario({
   await page.keyboard.press('Escape')
 
   // Reduced motion: no slide, no page transition.
-  const reduced = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
-  const reducedPage = await signIn(reduced, ACCOUNTS.owner)
+  const reduced = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', storageState: await stateFor('owner') })
+  const reducedPage = await reduced.newPage()
   const transform = await reducedPage.evaluate(() => {
     const main = document.querySelector('#main > div')
     return main ? getComputedStyle(main).transform : 'none'
@@ -238,14 +254,75 @@ await scenario({
   theme: 'light',
   label: 'portal',
   account: 'customer',
+  routes: [
+    { name: 'home', path: '/portal' },
+    { name: 'products', path: '/portal/products' },
+    { name: 'requests', path: '/portal/cases' },
+    { name: 'reports', path: '/portal/reports' },
+  ],
+})
+
+await scenario({
+  width: 390,
+  height: 844,
+  theme: 'light',
+  label: 'portal',
+  account: 'customer',
+  mobile: true,
   routes: [{ name: 'home', path: '/portal' }],
+})
+
+await scenario({
+  width: 1440,
+  height: 900,
+  theme: 'dark',
+  label: 'portal',
+  account: 'customer',
+  routes: [{ name: 'home', path: '/portal' }],
+})
+
+// Technician workspace, including the phone shell and its dense sync screen.
+await scenario({
+  width: 1440,
+  height: 900,
+  theme: 'light',
+  label: 'tech',
+  account: 'tech',
+  routes: [
+    { name: 'today', path: '/tech' },
+    { name: 'jobs', path: '/tech/jobs' },
+    { name: 'sync', path: '/tech/sync' },
+  ],
+})
+
+await scenario({
+  width: 390,
+  height: 844,
+  theme: 'light',
+  label: 'tech',
+  account: 'tech',
+  mobile: true,
+  routes: [
+    { name: 'today', path: '/tech' },
+    { name: 'sync', path: '/tech/sync' },
+  ],
+})
+
+await scenario({
+  width: 390,
+  height: 844,
+  theme: 'dark',
+  label: 'tech',
+  account: 'tech',
+  mobile: true,
+  routes: [{ name: 'today', path: '/tech' }],
 })
 
 // Signature behaviour: the rail marker tracks the current item, and only one rail
 // item claims aria-current.
 {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-  const page = await signIn(context, ACCOUNTS.owner)
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: await stateFor('owner') })
+  const page = await context.newPage()
   for (const route of ['/app', '/app/work-orders', '/app/reports']) {
     await page.goto(base + route, { waitUntil: 'networkidle' })
     await page.waitForTimeout(500)

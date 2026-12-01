@@ -55,8 +55,8 @@ async function download(report: ServiceReportRow): Promise<void> {
         <ul class="divide-y divide-line">
           <li v-for="report in reports.rows.value" :key="report.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
             <div>
-              <p class="text-[13px] font-medium text-ink">{{ report.summary || report.reportNumber || 'Service report' }}</p>
-              <p class="mt-0.5 text-[11px] text-muted">
+              <p class="text-[14px] font-medium text-ink">{{ report.summary || report.reportNumber || 'Service report' }}</p>
+              <p class="mt-0.5 text-[12.5px] text-muted">
                 {{ report.reportNumber ?? 'Report' }} · {{ formatDate(report.publishedAt ?? report.createdAt, timezone) }}
               </p>
             </div>

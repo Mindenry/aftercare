@@ -145,7 +145,7 @@ async function sendFeedback(order: WorkOrderRow): Promise<void> {
       <UiPageHeader :title="caseRow.subject" :eyebrow="caseRow.caseNumber" back-to="/portal/cases" back-label="Requests">
         <template #meta>
           <UiStatusPill :tone="statusTone(caseRow.status)">{{ statusLabel(caseRow.status) }}</UiStatusPill>
-          <span class="text-[11px] text-muted">Updated {{ relativeTime(caseRow.updatedAt) }}</span>
+          <span class="text-[12.5px] text-muted">Updated {{ relativeTime(caseRow.updatedAt) }}</span>
         </template>
       </UiPageHeader>
 
@@ -160,10 +160,10 @@ async function sendFeedback(order: WorkOrderRow): Promise<void> {
       <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div class="space-y-4">
           <UiCard title="What you reported">
-            <p class="whitespace-pre-line text-[13px] leading-6 text-ink-2">{{ caseRow.description || 'No description recorded.' }}</p>
+            <p class="whitespace-pre-line text-[14px] leading-6 text-ink-2">{{ caseRow.description || 'No description recorded.' }}</p>
             <div v-if="caseRow.attachments?.length" class="mt-3 border-t border-line pt-3">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Attachments</p>
-              <p v-for="file in caseRow.attachments" :key="file.id" class="mt-1 flex items-center gap-1.5 text-[12px] text-ink-2">
+              <p class="text-[12.5px] font-semibold text-muted">Attachments</p>
+              <p v-for="file in caseRow.attachments" :key="file.id" class="mt-1 flex items-center gap-1.5 text-[12.5px] text-ink-2">
                 <Paperclip class="size-3.5 text-muted" aria-hidden="true" />
                 {{ file.file?.originalName ?? 'Attachment' }}
               </p>
@@ -175,12 +175,12 @@ async function sendFeedback(order: WorkOrderRow): Promise<void> {
               <div v-for="order in workOrders" :key="order.id" class="rounded-[var(--ac-radius-sm)] border border-line p-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p class="text-[13px] font-medium text-ink">{{ order.title }}</p>
-                    <p class="ac-mono text-[11px] text-muted">{{ order.woNumber }}</p>
+                    <p class="text-[14px] font-medium text-ink">{{ order.title }}</p>
+                    <p class="ac-mono text-[12.5px] text-muted">{{ order.woNumber }}</p>
                   </div>
                   <UiStatusPill :tone="statusTone(order.status)">{{ statusLabel(order.status) }}</UiStatusPill>
                 </div>
-                <p class="mt-1 text-[12px] text-muted">
+                <p class="mt-1 text-[12.5px] text-muted">
                   {{ order.scheduledStart ? `${formatDate(order.scheduledStart, timezone)} · ${formatTime(order.scheduledStart, timezone)}` : 'Not scheduled' }}
                 </p>
 
@@ -213,8 +213,8 @@ async function sendFeedback(order: WorkOrderRow): Promise<void> {
           <UiCard title="Conversation">
             <ol v-if="comments.length" class="space-y-3">
               <li v-for="comment in comments" :key="comment.id" class="border-b border-line pb-3 last:border-0 last:pb-0">
-                <p class="text-[11px] text-muted">{{ formatDateTime(comment.createdAt, timezone) }}</p>
-                <p class="mt-1 whitespace-pre-line text-[13px] leading-6 text-ink-2">{{ comment.body }}</p>
+                <p class="text-[12.5px] text-muted">{{ formatDateTime(comment.createdAt, timezone) }}</p>
+                <p class="mt-1 whitespace-pre-line text-[14px] leading-6 text-ink-2">{{ comment.body }}</p>
               </li>
             </ol>
             <UiEmptyState v-else title="No messages yet" description="Updates from the service desk appear here." compact />
@@ -222,7 +222,7 @@ async function sendFeedback(order: WorkOrderRow): Promise<void> {
 
           <UiCard title="Add a message">
             <form class="space-y-3" @submit.prevent="addComment">
-              <div v-if="commentError" class="text-[12px] text-danger-fg" role="alert">{{ commentError }}</div>
+              <div v-if="commentError" class="text-[12.5px] text-danger-fg" role="alert">{{ commentError }}</div>
               <UiField label="Message"><UiTextarea v-model="commentBody" :rows="3" /></UiField>
               <UiButton type="submit" :loading="posting">Send message</UiButton>
             </form>
@@ -231,8 +231,8 @@ async function sendFeedback(order: WorkOrderRow): Promise<void> {
       </div>
 
       <UiDialog v-model:open="confirmOpen" title="Confirm the work is complete" description="This records your acceptance on the work order.">
-        <p class="text-[13px] leading-6 text-ink-2">Confirm only after the visit finished and the repair matches what was agreed.</p>
-        <p v-if="actionError" class="mt-2 text-[12px] text-danger-fg" role="alert">{{ actionError }}</p>
+        <p class="text-[14px] leading-6 text-ink-2">Confirm only after the visit finished and the repair matches what was agreed.</p>
+        <p v-if="actionError" class="mt-2 text-[12.5px] text-danger-fg" role="alert">{{ actionError }}</p>
         <template #footer>
           <UiButton variant="secondary" @click="confirmOpen = false">Not yet</UiButton>
           <UiButton :loading="confirming" :disabled="!confirmTarget" @click="confirmTarget && confirmWork(confirmTarget)">Confirm completion</UiButton>
@@ -247,7 +247,7 @@ async function sendFeedback(order: WorkOrderRow): Promise<void> {
                 v-for="value in 5"
                 :key="value"
                 type="button"
-                class="grid size-9 place-items-center rounded border text-[13px]"
+                class="grid size-9 place-items-center rounded border text-[14px]"
                 :class="value <= rating ? 'border-accent bg-accent-tint text-accent-on-tint' : 'border-line-control text-muted'"
                 :aria-pressed="value === rating"
                 @click="rating = value"

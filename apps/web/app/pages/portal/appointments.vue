@@ -63,15 +63,15 @@ watch([from, to, status, pageSize], () => {
         empty-title="No appointments in this range"
       >
         <template #cell-startAt="{ value }">
-          <p class="text-[13px] text-ink">{{ formatDate(String(value), timezone) }}</p>
-          <p class="ac-mono text-[11px] text-muted">{{ formatTime(String(value), timezone) }}</p>
+          <p class="text-[14px] text-ink">{{ formatDate(String(value), timezone) }}</p>
+          <p class="ac-mono text-[12.5px] text-muted">{{ formatTime(String(value), timezone) }}</p>
         </template>
         <template #cell-visit="{ row }">
-          <p class="text-[13px] text-ink">{{ row.workOrder?.title ?? 'Service visit' }}</p>
-          <p class="ac-mono text-[11px] text-muted">{{ row.workOrder?.woNumber ?? row.workOrderId.slice(0, 8) + '…' }}</p>
+          <p class="text-[14px] text-ink">{{ row.workOrder?.title ?? 'Service visit' }}</p>
+          <p class="ac-mono text-[12.5px] text-muted">{{ row.workOrder?.woNumber ?? row.workOrderId.slice(0, 8) + '…' }}</p>
         </template>
         <template #cell-technician="{ row }">
-          <span class="text-[12px] text-ink-2">{{ row.technician?.user ? fullName(row.technician.user) : 'To be confirmed' }}</span>
+          <span class="text-[12.5px] text-ink-2">{{ row.technician?.user ? fullName(row.technician.user) : 'To be confirmed' }}</span>
         </template>
         <template #cell-status="{ value }">
           <UiStatusPill :tone="statusTone(String(value))">{{ statusLabel(String(value)) }}</UiStatusPill>

@@ -129,13 +129,13 @@ async function submit(): Promise<void> {
 
     <UiCard>
       <form class="space-y-5" novalidate @submit.prevent="submit">
-        <div v-if="formError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12px] text-danger-fg" role="alert">
+        <div v-if="formError" class="rounded-[var(--ac-radius-sm)] border border-danger-line bg-danger-bg px-3 py-2 text-[12.5px] text-danger-fg" role="alert">
           {{ formError }}
         </div>
 
         <UiField label="Product" optional hint="Leave blank when the issue is not tied to one unit.">
           <UiSelect v-model="form.productId" :options="productOptions" placeholder="Choose a product" />
-          <p v-if="products.unavailable.value" class="mt-1 text-[11px] text-warning-fg">
+          <p v-if="products.unavailable.value" class="mt-1 text-[12.5px] text-warning-fg">
             Your product list will appear here shortly. You can submit the request without choosing a product.
           </p>
         </UiField>
@@ -153,16 +153,16 @@ async function submit(): Promise<void> {
         </UiField>
 
         <div>
-          <p class="text-[13px] font-medium text-ink-2">Attachments</p>
-          <p class="text-[11px] text-muted">Photos or a short video still, up to 10 MB each.</p>
-          <label class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-[var(--ac-radius-sm)] border border-line-control px-3 py-1.5 text-[12px] text-ink-2 hover:bg-hover">
+          <p class="text-[14px] font-medium text-ink-2">Attachments</p>
+          <p class="text-[12.5px] text-muted">Photos or a short video still, up to 10 MB each.</p>
+          <label class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-[var(--ac-radius-sm)] border border-line-control px-3 py-1.5 text-[12.5px] text-ink-2 hover:bg-hover">
             <Paperclip class="size-3.5" aria-hidden="true" />
             {{ uploading ? 'Uploading…' : 'Add files' }}
             <input type="file" multiple class="sr-only" accept="image/*,application/pdf" :disabled="uploading" @change="onFiles" />
           </label>
 
           <ul v-if="files.length" class="mt-2 space-y-1">
-            <li v-for="(file, index) in files" :key="file.fileId" class="flex items-center justify-between gap-2 rounded border border-line px-2 py-1 text-[11px] text-ink-2">
+            <li v-for="(file, index) in files" :key="file.fileId" class="flex items-center justify-between gap-2 rounded border border-line px-2 py-1 text-[12.5px] text-ink-2">
               <span class="truncate">{{ file.name }}</span>
               <button type="button" class="text-muted hover:text-danger-fg" aria-label="Remove attachment" @click="removeFile(index)">
                 <X class="size-3.5" aria-hidden="true" />

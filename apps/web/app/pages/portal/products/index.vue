@@ -32,7 +32,7 @@ watch(pageSize, () => {
   <div>
     <UiPageHeader title="Products" eyebrow="Customer portal" description="Products registered to you, with their current warranty state.">
       <template #meta>
-        <span class="ac-mono text-[11px] text-muted">{{ products.meta.value.total }} products</span>
+        <span class="ac-mono text-[12.5px] text-muted">{{ products.meta.value.total }} products</span>
       </template>
       <template #actions>
         <UiButton to="/portal/register-product" variant="secondary" size="sm">Register a product</UiButton>
@@ -63,17 +63,17 @@ watch(pageSize, () => {
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <p class="truncate text-[14px] font-semibold text-ink group-hover:text-accent-text">{{ product.model?.name ?? product.sku }}</p>
-              <p class="ac-mono mt-0.5 text-[11px] text-muted">{{ product.serialNumber }}</p>
+              <p class="truncate text-[14px] font-semibold text-ink group-hover:text-ink">{{ product.model?.name ?? product.sku }}</p>
+              <p class="ac-mono mt-0.5 text-[12.5px] text-muted">{{ product.serialNumber }}</p>
             </div>
             <UiStatusPill :tone="statusTone(product.warrantyStatus)" :dot="false">
               {{ product.warrantyStatus ? statusLabel(product.warrantyStatus) : 'No cover' }}
             </UiStatusPill>
           </div>
-          <p v-if="product.registration?.warrantyEndDate" class="mt-3 text-[12px] text-muted">
+          <p v-if="product.registration?.warrantyEndDate" class="mt-3 text-[12.5px] text-muted">
             Covered until <span class="text-ink">{{ formatDate(product.registration.warrantyEndDate, timezone) }}</span>
           </p>
-          <p v-else class="mt-3 text-[12px] text-muted">No active warranty registration.</p>
+          <p v-else class="mt-3 text-[12.5px] text-muted">No active warranty registration.</p>
         </NuxtLink>
       </div>
 
